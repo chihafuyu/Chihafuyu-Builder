@@ -42,7 +42,7 @@
 "castle-for-tv" = false
 "catzy" = false
 "chess-scanner" = true
-"chollometro" = true
+"chollometro" = false
 "citra" = false
 "classdojo" = false
 "clink" = false
@@ -103,7 +103,7 @@
 "mangatime" = false
 "may-beautiful-bullet-journal" = false
 "mbc-shahid" = false
-"medal" = true
+"medal" = false
 "medicneet" = false
 "memoneet" = false
 "minishare" = false
@@ -134,7 +134,7 @@
 "outlook" = false
 "patreon" = false
 "pcapdroid" = true
-"pepper" = true
+"pepper" = false
 "period-tracker-and-calendar" = false
 "perplexity" = false
 "photo-editor-pro" = true
@@ -176,7 +176,7 @@
 "sheytoon" = false
 "showly" = false
 "shttps-marketless" = false
-"spike-stats-valorant-tracker" = true
+"spike-stats-valorant-tracker" = false
 "sqcom" = false
 "steezy" = false
 "storywise" = false
@@ -207,8 +207,8 @@
 "watch-it" = false
 "wattpad" = true
 "weather24" = false
-"what3words" = true
-"write-it-learn-languages" = true
+"what3words" = false
+"write-it-learn-languages" = false
 "x-plore-file-manager" = true
 "xianyu" = false
 "xtream-player" = false
