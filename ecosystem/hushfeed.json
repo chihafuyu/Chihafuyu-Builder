@@ -131,7 +131,9 @@
                             "video_buttons_over_rail": false,
                             "save_episodes_button": false,
                             "profile_picture_viewer": false,
-                            "delete_picked_posts": false
+                            "delete_picked_posts": false,
+                            "save_whole_profile": false,
+                            "follow_list_export_button": false
                         }
                     },
                     "Allow Duet and Stitch": {
@@ -291,7 +293,24 @@
                         "options": {
                             "account_facts": false,
                             "country_on_profiles": false,
-                            "bio_social_links": false
+                            "bio_social_links": false,
+                            "copy_sheets": false,
+                            "account_facts_bars": false,
+                            "account_facts_hide_joined": false,
+                            "account_facts_hide_region": false,
+                            "account_facts_hide_language": false,
+                            "account_facts_hide_gifter_level": false,
+                            "account_facts_hide_gifter_points": false,
+                            "account_facts_hide_posts": false,
+                            "account_facts_hide_liked": false,
+                            "account_facts_hide_favorites": false,
+                            "account_facts_hide_reposts": false,
+                            "account_facts_hide_username_change": false,
+                            "account_facts_hide_name_change": false,
+                            "account_facts_hide_private": false,
+                            "account_facts_hide_sec_uid": false,
+                            "account_facts_hide_pictures": false,
+                            "account_facts_hide_cover": false
                         }
                     },
                     "Custom offline videos limit": {
@@ -430,7 +449,8 @@
                             "hide_tako_ai": false,
                             "shared_video_alone": false,
                             "hide_feed_tab_strip": false,
-                            "exit_with_one_back": false
+                            "exit_with_one_back": false,
+                            "community_bottom_tab": false
                         }
                     },
                     "Fit the video to the screen": {
@@ -659,7 +679,8 @@
                             "hide_live_entrance": false,
                             "hide_may_know_tag": false,
                             "hide_pause_icon": false,
-                            "pages_under_bottom_bar": false
+                            "pages_under_bottom_bar": false,
+                            "glass_sheets": false
                         }
                     },
                     "Hold-and-slide 2x lock": {
@@ -900,7 +921,8 @@
                         "enabled": true,
                         "options": {
                             "simspoof": false,
-                            "simspoof_feed_real": false
+                            "simspoof_feed_real": false,
+                            "simspoof_keep_network": false
                         }
                     },
                     "Sanitize sharing links": {
@@ -979,7 +1001,8 @@
                             "hide_own_profile_restriction_notice": false,
                             "show_profile_changes": false,
                             "show_profile_video_count": false,
-                            "yellow_private_lists": false
+                            "yellow_private_lists": false,
+                            "local_other_profiles": false
                         }
                     },
                     "Show the progress bar": {
@@ -1280,7 +1303,8 @@
                         "enabled": true,
                         "options": {
                             "simspoof": false,
-                            "simspoof_feed_real": false
+                            "simspoof_feed_real": false,
+                            "simspoof_keep_network": false
                         }
                     },
                     "Show author region": {
