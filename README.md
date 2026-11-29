@@ -58,7 +58,7 @@ Follow the interactive prompts to set your alias, password, and distinguished na
 To auto-upload patched APKs to Telegram via a user account (instead of a bot token), you'll need a session string.
 
 1. Ensure **Python 3.12 or newer** is installed (CI runs Python 3.14).
-2. Install Kurigram (the maintained Pyrogram fork used by `tg_upload.py` and `generate_session.py`):
+2. Install Kurigram (the maintained Pyrogram fork used by `.github/scripts/tg_upload.py` and `generate_session.py`):
    ```bash
    pip install kurigram
    ```
@@ -182,8 +182,8 @@ Keep the two datasets separate. Pointing `hf_dataset` or `HF_SOURCE_DATASET_ID` 
 You can also run the same logic locally:
 
 ```bash
-python vault_sync.py --ecosystems hxreborn --apps all --dry-run
-python vault_sync.py --ecosystems hxreborn --apps all --limit 10 --prune-old-versions
+python .github/scripts/vault_sync.py --ecosystems hxreborn --apps all --dry-run
+python .github/scripts/vault_sync.py --ecosystems hxreborn --apps all --limit 10 --prune-old-versions
 ```
 
 #### Sync Ecosystem Artifacts (`📦 Fetch Ecosystem Artifacts`)
@@ -197,8 +197,8 @@ Run **Actions → 📦 Fetch Ecosystem Artifacts → Run workflow** manually whe
 You can also run it locally:
 
 ```bash
-python artifact_sync.py --ecosystems all --tools all --dry-run
-python artifact_sync.py --ecosystems morphe,vortexnode --tools all --no-upload --keep-files
+python .github/scripts/artifact_sync.py --ecosystems all --tools all --dry-run
+python .github/scripts/artifact_sync.py --ecosystems morphe,vortexnode --tools all --no-upload --keep-files
 ```
 
 ### 7. Local Build (Termux / Android)

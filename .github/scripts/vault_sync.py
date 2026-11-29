@@ -9,7 +9,7 @@ Tier 0 expects.
 Nothing here patches, signs, or renames a mismatched download. Remote
 deletion is limited to superseded versions of the same package, and only after
 a replacement upload succeeds. The vault is a separate dataset from the
-patched-output uploads in ``hf_upload.py``.
+patched-output uploads in ``.github/scripts/hf_upload.py``.
 """
 
 import argparse
@@ -32,9 +32,17 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import requests
 
-from core.apk_manifest import read_version_name, versions_match
-from core.context import Context, RateLimiter, vault_filename
-from core.utils import _safe_filename, get_scraper, verify_file_hash
+REPO_ROOT = Path(__file__).resolve().parents[2]
+try:
+    from core.apk_manifest import read_version_name, versions_match
+    from core.context import Context, RateLimiter, vault_filename
+    from core.utils import _safe_filename, get_scraper, verify_file_hash
+except ModuleNotFoundError:  # pragma: no cover - direct script execution fallback
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from core.apk_manifest import read_version_name, versions_match
+    from core.context import Context, RateLimiter, vault_filename
+    from core.utils import _safe_filename, get_scraper, verify_file_hash
 
 try:
     from huggingface_hub import (
@@ -52,7 +60,6 @@ except ImportError:  # pragma: no cover - local download-only installs
     HF_AVAILABLE = False
 
 
-REPO_ROOT = Path(__file__).resolve().parent
 DEFAULT_HF_USER = "chihafuyu"
 DEFAULT_HF_DATASET_ENV = "HF_SOURCE_DATASET_ID"
 MANIFEST_FILENAME = "vault_manifest.json"

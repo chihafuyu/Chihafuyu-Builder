@@ -166,7 +166,7 @@ jobs:
             ARGS+=(--strict)
           fi
 
-          python -u artifact_sync.py "${ARGS[@]}"
+          python -u .github/scripts/artifact_sync.py "${ARGS[@]}"
 
       - name: Write Workflow Summary
         if: always()

@@ -237,7 +237,7 @@ jobs:
             ARGS+=(--strict)
           fi
 
-          python -u vault_sync.py "${ARGS[@]}"
+          python -u .github/scripts/vault_sync.py "${ARGS[@]}"
 
       - name: Upload Vault Sync Summary
         if: always()

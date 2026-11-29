@@ -30,8 +30,15 @@ from urllib.parse import urlparse
 
 import requests
 
-from core.repo_url import RepoRef, parse_repo_url
-from core.utils import _safe_filename
+REPO_ROOT = Path(__file__).resolve().parents[2]
+try:
+    from core.repo_url import RepoRef, parse_repo_url
+    from core.utils import _safe_filename
+except ModuleNotFoundError:  # pragma: no cover - direct script execution fallback
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from core.repo_url import RepoRef, parse_repo_url
+    from core.utils import _safe_filename
 
 try:
     from huggingface_hub import (
@@ -49,7 +56,6 @@ except ImportError:  # pragma: no cover - local download-only installs
     HF_AVAILABLE = False
 
 
-REPO_ROOT = Path(__file__).resolve().parent
 REPO_MAP_PATH = REPO_ROOT / "repo_map.json"
 DEFAULT_HF_DATASET = "chihafuyu/ZeNiX"
 DEFAULT_HF_DATASET_ENV = "HF_SOURCE_DATASET_ID"
@@ -257,6 +263,86 @@ def _parse_repo_candidates(
     return tuple(refs)
 
 
+def _build_single_ecosystem_target(
+    name: str, info: Any, repo_map_name: str
+) -> SourceTarget:
+    """Validates and constructs one non-aggregate SourceTarget entry."""
+    if not isinstance(info, dict):
+        raise ConfigError(
+            f"Invalid {repo_map_name} entry for ecosystem {name!r}."
+        )
+    if not ECOSYSTEM_NAME_RE.fullmatch(name):
+        raise ConfigError(f"Unsafe ecosystem folder name {name!r}.")
+    repo_url = str(info.get("repo_url") or "").strip()
+    if not repo_url:
+        raise ConfigError(f"Ecosystem {name!r} is missing 'repo_url'.")
+    repos = _parse_repo_candidates(repo_url, info.get("fallback_urls"))
+    if not repos:
+        raise ConfigError(
+            f"Ecosystem {name!r} resolved no valid repository URLs."
+        )
+    return SourceTarget(
+        group=f"ecosystem:{name}",
+        kind="ecosystem",
+        name=name,
+        folder=f"{ROOT_PREFIX}/{name}",
+        repos=repos,
+        asset_mode="mpp",
+        is_aggregate=bool(info.get("aggregate_repos")),
+    )
+
+
+def _expand_aggregate_targets(
+    parent_name: str,
+    info: dict[str, Any],
+    repo_map: dict[str, Any],
+    by_primary_repo: dict[str, str],
+    repo_map_name: str,
+) -> list[SourceTarget]:
+    """Expands an `aggregate_repos` meta-entry into concrete child targets."""
+    if not ECOSYSTEM_NAME_RE.fullmatch(parent_name):
+        raise ConfigError(f"Unsafe ecosystem folder name {parent_name!r}.")
+    raw_children = info.get("aggregate_repos") or []
+    if not isinstance(raw_children, list):
+        raise ConfigError(
+            f"Invalid 'aggregate_repos' list for ecosystem {parent_name!r}."
+        )
+
+    children: list[SourceTarget] = []
+    for raw_child in raw_children:
+        if not isinstance(raw_child, str) or not raw_child.strip():
+            continue
+        try:
+            child_ref = parse_repo_url(raw_child)
+        except ValueError as err:
+            print(
+                f"[WARN] {parent_name}: ignoring invalid aggregate repo "
+                f"{raw_child!r}: {err}"
+            )
+            continue
+        matched_key = by_primary_repo.get(child_ref.url.casefold())
+        if matched_key is not None:
+            children.append(
+                _build_single_ecosystem_target(
+                    matched_key, repo_map[matched_key], repo_map_name
+                )
+            )
+        else:
+            child_slug = _safe_filename(child_ref.repo)
+            children.append(
+                SourceTarget(
+                    group=f"ecosystem:{parent_name}/{child_slug}",
+                    kind="ecosystem",
+                    name=child_slug,
+                    folder=f"{ROOT_PREFIX}/{parent_name}/{child_slug}",
+                    repos=(child_ref,),
+                    asset_mode="mpp",
+                    is_aggregate=False,
+                )
+            )
+    return children
+
+
 def build_ecosystem_targets(
     repo_map_path: Path = REPO_MAP_PATH,
     ecosystems_raw: str = "all",
@@ -278,6 +364,20 @@ def build_ecosystem_targets(
             return []
 
     by_casefold = {str(name).casefold(): str(name) for name in repo_map}
+    by_primary_repo: dict[str, str] = {}
+    for entry_name, entry_info in repo_map.items():
+        if not isinstance(entry_info, dict) or entry_info.get("aggregate_repos"):
+            continue
+        raw_url = str(entry_info.get("repo_url") or "").strip()
+        if not raw_url:
+            continue
+        try:
+            by_primary_repo[parse_repo_url(raw_url).url.casefold()] = str(
+                entry_name
+            )
+        except ValueError:
+            continue
+
     if all_selected:
         selected_names = list(repo_map.keys())
     else:
@@ -294,30 +394,27 @@ def build_ecosystem_targets(
                 selected_names.append(canonical)
 
     targets: list[SourceTarget] = []
+    seen_groups: set[str] = set()
+
+    def _append_unique(target: SourceTarget) -> None:
+        if target.group not in seen_groups:
+            seen_groups.add(target.group)
+            targets.append(target)
+
     for name in selected_names:
         info = repo_map.get(name)
         if not isinstance(info, dict):
             raise ConfigError(f"Invalid repo_map entry for ecosystem {name!r}.")
-        if not ECOSYSTEM_NAME_RE.fullmatch(name):
-            raise ConfigError(f"Unsafe ecosystem folder name {name!r}.")
-        repo_url = str(info.get("repo_url") or "").strip()
-        if not repo_url:
-            raise ConfigError(f"Ecosystem {name!r} is missing 'repo_url'.")
-        repos = _parse_repo_candidates(repo_url, info.get("fallback_urls"))
-        if not repos:
-            raise ConfigError(
-                f"Ecosystem {name!r} resolved no valid repository URLs."
+        if info.get("aggregate_repos"):
+            expanded = _expand_aggregate_targets(
+                name, info, repo_map, by_primary_repo, repo_map_path.name
             )
-        targets.append(
-            SourceTarget(
-                group=f"ecosystem:{name}",
-                kind="ecosystem",
-                name=name,
-                folder=f"{ROOT_PREFIX}/{name}",
-                repos=repos,
-                asset_mode="mpp",
-                is_aggregate=bool(info.get("aggregate_repos")),
-            )
+            if expanded:
+                for child_target in expanded:
+                    _append_unique(child_target)
+                continue
+        _append_unique(
+            _build_single_ecosystem_target(name, info, repo_map_path.name)
         )
     return targets
 

@@ -678,7 +678,7 @@ jobs:
           ECOSYSTEM: ${{ inputs.ecosystem }}
         run: |
           set -euo pipefail
-          python hf_upload.py
+          python .github/scripts/hf_upload.py
 
       - name: Send to Telegram Channel
         if: inputs.send_to_telegram
@@ -691,4 +691,4 @@ jobs:
           ECOSYSTEM: ${{ inputs.ecosystem }}
         run: |
           set -euo pipefail
-          python tg_upload.py
+          python .github/scripts/tg_upload.py

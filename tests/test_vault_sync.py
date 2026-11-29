@@ -27,7 +27,7 @@ def _load_module(name, relative_path):
     return module
 
 
-VAULT = _load_module("builder_vault_sync", "vault_sync.py")
+VAULT = _load_module("builder_vault_sync", ".github/scripts/vault_sync.py")
 APK_MANIFEST = _load_module("builder_apk_manifest", "core/apk_manifest.py")
 CONTEXT = _load_module("builder_context", "core/context.py")
 

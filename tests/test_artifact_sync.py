@@ -1,11 +1,11 @@
 """Unit tests for artifact_sync."""
 
 # Test modules legitimately exercise internal helpers cleanly; production code
-# keeps protected-access enabled. Import order mirrors test_vault_sync so REPO_ROOT
-# resolves before importing top-level repo modules.
-# pylint: disable=protected-access,wrong-import-position
+# keeps protected-access enabled.
+# pylint: disable=protected-access
 
 import hashlib
+import importlib.util
 import io
 import json
 import sys
@@ -20,7 +20,20 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import artifact_sync  # noqa: E402
+
+def _load_artifact_sync():
+    """Loads `.github/scripts/artifact_sync.py` by file path."""
+    spec = importlib.util.spec_from_file_location(
+        "builder_artifact_sync",
+        REPO_ROOT / ".github/scripts/artifact_sync.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["builder_artifact_sync"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+artifact_sync = _load_artifact_sync()
 
 
 class _MockHfApi:
@@ -146,7 +159,7 @@ def _asset(name: str, url: str = "", size: int = 128, digest: str = "") -> dict:
 
 
 def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
-    """Raw file fallback URLs are skipped while Gitea repo mirrors are preserved."""
+    """Raw file fallbacks are skipped and aggregate_repos expand cleanly."""
     repo_map = tmp_path / "repo_map.json"
     repo_map.write_text(
         json.dumps(
@@ -157,6 +170,9 @@ def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
                         "https://gitgud.io/xiondigital/MorphePatches/-/raw/main/hoodles/patches-list.json"
                     ],
                 },
+                "hushfacebook": {
+                    "repo_url": "SysAdminDoc/HushFacebook",
+                },
                 "kveld9": {
                     "repo_url": "kveld9/kveld-morphe-patches",
                     "fallback_urls": [
@@ -165,7 +181,10 @@ def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
                 },
                 "SysAdminDoc": {
                     "repo_url": "SysAdminDoc/SysAdminDoc",
-                    "aggregate_repos": ["SysAdminDoc/HushFacebook"],
+                    "aggregate_repos": [
+                        "SysAdminDoc/HushFacebook",
+                        "SysAdminDoc/HushExtra",
+                    ],
                 },
             }
         ),
@@ -178,7 +197,12 @@ def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
     assert len(by_name["hoo-dles"].repos) == 1
     assert [r.forge for r in by_name["kveld9"].repos] == ["github", "gitea"]
     assert by_name["kveld9"].folder == "Patches/kveld9"
-    assert by_name["SysAdminDoc"].is_aggregate is True
+    assert by_name["hushfacebook"].folder == "Patches/hushfacebook"
+    assert by_name["HushExtra"].folder == "Patches/SysAdminDoc/HushExtra"
+    assert "SysAdminDoc" not in by_name
+
+    sysadmin_only = artifact_sync.build_ecosystem_targets(repo_map, "SysAdminDoc")
+    assert [t.name for t in sysadmin_only] == ["hushfacebook", "HushExtra"]
 
     with pytest.raises(artifact_sync.ConfigError):
         artifact_sync.build_ecosystem_targets(repo_map, "does-not-exist")
