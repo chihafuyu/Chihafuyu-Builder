@@ -1,0 +1,94 @@
+---
+name: Install Play Tools
+description: >-
+  Install SHA-verified apkeep and commit-pinned gplay-apk-downloader for
+  Google Play versionCode fallback downloads.
+
+inputs:
+  github_token:
+    description: GitHub token used for GitHub API release digest queries.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Install apkeep CLI
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github_token || github.token }}
+      run: |
+        set -euo pipefail
+
+        APKEEP_VERSION='1.1.0'
+        APKEEP_ASSET='apkeep-x86_64-unknown-linux-gnu'
+        DL_BASE="https://github.com/EFForg/apkeep/releases/download"
+        APKEEP_URL="${DL_BASE}/${APKEEP_VERSION}/${APKEEP_ASSET}"
+
+        wget -q --show-progress --https-only "$APKEEP_URL" -O apkeep
+
+        JQ_Q=".assets[] | select(.name == \"$APKEEP_ASSET\") | .digest"
+        EXPECTED_SHA256="$(
+          gh api "repos/EFForg/apkeep/releases/tags/$APKEEP_VERSION" \
+            --jq "$JQ_Q" | sed 's/^sha256://'
+        )"
+
+        if [ -z "$EXPECTED_SHA256" ] || ! printf '%s  %s\n' \
+          "$EXPECTED_SHA256" apkeep | sha256sum --check --status; then
+          echo "::error::apkeep SHA-256 verification failed"
+          rm -f apkeep
+          exit 1
+        fi
+
+        chmod 0755 apkeep
+        sudo install -m 0755 apkeep /usr/local/bin/apkeep
+        rm -f apkeep
+
+    - name: Install gplay-apk-downloader Fallback
+      shell: bash
+      env:
+        GPLAY_DL_DIR: ${{ runner.temp }}/gplay-apk-downloader
+      run: |
+        set -euo pipefail
+
+        GPLAY_DL_REPO='https://github.com/alltechdev/gplay-apk-downloader.git'
+        GPLAY_DL_COMMIT='2e9f783912a21c98cab64d7d52a94ae385ba658b'
+
+        rm -rf -- "$GPLAY_DL_DIR"
+        mkdir -p -- "$GPLAY_DL_DIR"
+        git -C "$GPLAY_DL_DIR" init -q
+
+        FETCH_OK=false
+        for _ in 1 2 3; do
+          if git -C "$GPLAY_DL_DIR" fetch --depth 1 \
+            "$GPLAY_DL_REPO" "$GPLAY_DL_COMMIT"; then
+            FETCH_OK=true
+            break
+          fi
+          sleep 5
+        done
+        if [[ "$FETCH_OK" != 'true' ]]; then
+          echo "::error::Failed to fetch gplay-apk-downloader"
+          exit 1
+        fi
+
+        git -C "$GPLAY_DL_DIR" checkout -q FETCH_HEAD
+        ACTUAL_HEAD="$(git -C "$GPLAY_DL_DIR" rev-parse HEAD)"
+        if [[ "$ACTUAL_HEAD" != "$GPLAY_DL_COMMIT" ]]; then
+          echo "::error::gplay-apk-downloader commit mismatch:" \
+            "$ACTUAL_HEAD != $GPLAY_DL_COMMIT"
+          exit 1
+        fi
+
+        python -m venv "$GPLAY_DL_DIR/.venv"
+        VENV_PY="$GPLAY_DL_DIR/.venv/bin/python"
+        "$VENV_PY" -m pip install --disable-pip-version-check --quiet \
+          "gpapi>=0.4.4" \
+          "protobuf>=3.19.0,<4.0.0" \
+          "cloudscraper>=1.2.71" \
+          "requests>=2.32.0"
+
+        {
+          echo "GPLAY_DOWNLOADER_DIR=$GPLAY_DL_DIR"
+          echo "GPLAY_DOWNLOADER_PYTHON=$VENV_PY"
+        } >> "$GITHUB_ENV"

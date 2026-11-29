@@ -32,7 +32,7 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import requests
 
-from core.apk_manifest import read_version_name
+from core.apk_manifest import read_version_name, versions_match
 from core.context import Context, RateLimiter, vault_filename
 from core.utils import _safe_filename, get_scraper, verify_file_hash
 
@@ -170,71 +170,6 @@ def _custom_version_for(
         if value:
             return value
     return ""
-
-
-def _normalize_version(value: str) -> str:
-    """Normalizes a version for equality checks, not for filenames."""
-    text = value.strip()
-    if len(text) > 1 and text[0] in "vV" and text[1].isdigit():
-        text = text[1:]
-    return text.casefold()
-
-
-_VERSION_PREFIX_RE = re.compile(r"(\d+(?:\.\d+)+)")
-_BUILD_SUFFIX_RE = re.compile(r"^(?P<base>.*\d)-(?P<build>\d{4,})$")
-
-
-def _clean_version(value: str) -> str:
-    """Normalizes a version and drops channel labels such as ``:RELEASE``."""
-    return _normalize_version(value).split(":", 1)[0].strip()
-
-
-def _split_build(value: str) -> tuple[str, str]:
-    """Splits a trailing numeric build suffix (``1.2.3-456789``)."""
-    match = _BUILD_SUFFIX_RE.fullmatch(value)
-    if not match:
-        return value, ""
-    return match.group("base"), match.group("build")
-
-
-def _numeric_prefix(value: str) -> str:
-    """Returns the leading dotted version number, if the string starts with one."""
-    match = _VERSION_PREFIX_RE.match(value)
-    return match.group(1) if match else ""
-
-
-def versions_match(actual: str | None, targets: list[str]) -> bool:
-    """Returns True when a manifest version matches any target representation."""
-    if not actual:
-        return False
-    actual_clean = _clean_version(actual)
-    if not actual_clean:
-        return False
-
-    for target in targets:
-        target_clean = _clean_version(target)
-        if not target_clean:
-            continue
-        if target_clean == actual_clean:
-            return True
-        # A slash version (for example Teams' ``1416/1.0.0...``) must only be
-        # accepted as an exact match; its tail alone identifies another build.
-        if "/" in target_clean or "\\" in target_clean:
-            continue
-
-        target_base, target_build = _split_build(target_clean)
-        if target_build:
-            # The manifest may omit an explicit build suffix, but it must
-            # never accept a different build number.
-            if target_base == actual_clean:
-                return True
-            continue
-
-        # Descriptors such as "- Stable" or "build 25028" are not part of
-        # the embedded versionName, so compare its leading numeric run.
-        if _numeric_prefix(target_clean) == actual_clean:
-            return True
-    return False
 
 
 def _first_version_value(value: Any) -> str | None:

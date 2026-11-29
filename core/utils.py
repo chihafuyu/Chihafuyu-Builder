@@ -94,6 +94,23 @@ def run_apkeep(
     return res
 
 
+def resolve_ver_code(app_data: dict, arch: str) -> str | None:
+    """Returns the target version code, tolerating separator variants.
+
+    Patches-list sources use mixed separators (X86_64 vs x86-64) while
+    the workflow inputs and scraper lookups stay on the underscore form.
+    """
+    version_codes = app_data.get("version_codes") or {}
+    if not isinstance(version_codes, dict):
+        return None
+    candidates = (arch, arch.replace("_", "-"), arch.replace("-", "_"))
+    for key in candidates:
+        value = version_codes.get(key)
+        if value is not None:
+            return str(value)
+    return None
+
+
 def get_scraper() -> requests.Session:
     """Initializes and returns a configured requests session instance."""
     session = requests.Session()

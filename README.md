@@ -154,7 +154,7 @@ Useful inputs:
 
 #### Safety guarantees
 
-- **Play is primary; APKMirror is fallback.** Google Play cannot request an older version, so the downloaded artifact's embedded `versionName` is verified. If it does not match the target, the artifact is discarded and APKMirror is tried for the pinned version in `auto` mode. A mismatched file is never renamed to the target version.
+- **Play is primary; APKMirror is fallback.** `apkeep` fetches the latest Play version, so the downloaded artifact's embedded `versionName` is verified. When it does not match the pinned target (or Play fails via `apkeep`) and `version_codes` defines an integer code for the target architecture, `GooglePlayScraper` falls back to `alltechdev/gplay-apk-downloader` (`-v <versionCode>`) and verifies its `versionName` too. If the target version still cannot be verified, the mismatched artifact is discarded and APKMirror is tried in `auto` mode. A mismatched file is never renamed to the target version.
 - **Original containers are preserved.** Files stay APK, XAPK, APKM, or APKS; they are not unwrapped, patched, signed, or relabeled.
 - **Tier 0 naming is exact.** Files use `vault_filename()` (`package_version.ext`), so the patcher can find them later.
 - **Existing files are skipped.** Without `force`, the workflow checks the vault inventory before applying `limit`, which lets repeated bounded runs keep advancing.
@@ -244,7 +244,8 @@ This project builds on work from the following developers:
 - [**crimera**](https://github.com/crimera) — APKMirror bypass technique (header spoofing and Referer injection). Licensed under GPLv3.
 - [**j-hc**](https://github.com/j-hc) — Uptodown and Archive downloader logic. Licensed under GPLv3.
 - [**rushiranpise**](https://github.com/rushiranpise) — WAF/Turnstile detection, Bing fallback, and scraping logic (APKMirror regex and Uptodown validation) from `helper-for-morphe`. Licensed under GPLv3.
-- [**apkeep**](https://github.com/EFForg/apkeep) — APKPure fallback download mechanism. Licensed under MIT.
+- [**apkeep**](https://github.com/EFForg/apkeep) — Google Play and APKPure download mechanism. Licensed under MIT.
+- [**gplay-apk-downloader**](https://github.com/alltechdev/gplay-apk-downloader) — Google Play `versionCode` fallback downloader mechanism. Licensed under GPLv3.
 - [**NagramX**](https://github.com/risin42/NagramX) — Original inspiration and base logic for automating Telegram uploads via GitHub Actions. Licensed under GPLv3.
 - [**Morphe Community Patches**](https://morphe-patches.software/) — Community patches featuring a wide variety of apps. Copyright Morphe (not licensed under open-source terms).
 

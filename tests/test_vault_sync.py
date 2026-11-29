@@ -874,3 +874,263 @@ def test_parse_arguments_prune_old_versions_defaults_to_off():
     """Local CLI runs only prune when explicitly requested."""
     assert not VAULT.parse_arguments([]).prune_old_versions
     assert VAULT.parse_arguments(["--prune-old-versions"]).prune_old_versions
+
+
+def _make_play_ctx(tmp_path, target_ver="2.4.0", arch="arm64-v8a", version_codes=None):
+    """Creates a minimal Context for GooglePlayScraper fallback tests."""
+    app_data = {
+        "package": "com.mchutov.Quranify",
+        "search_term": "Quranify",
+        "force_bundle": True,
+    }
+    if version_codes is not None:
+        app_data["version_codes"] = version_codes
+    return CONTEXT.Context(
+        scraper=None,
+        app_data=app_data,
+        target_ver=target_ver,
+        arch=arch,
+        out_dir=str(tmp_path / "dl"),
+        limiter=CONTEXT.RateLimiter(delay=0.0),
+    )
+
+
+def _fake_apkeep_version(version: str):
+    """Returns a fake run_apkeep stub writing an APK with *version*."""
+    def _runner(cmd, tag="apkeep"):  # pylint: disable=unused-argument
+        out_dir = Path(cmd[-1])
+        (out_dir / "com.mchutov.Quranify.apk").write_bytes(_make_apk(version))
+        return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+    return _runner
+
+
+def test_google_play_falls_back_to_gplay_downloader_on_mismatch(
+    tmp_path, monkeypatch
+):
+    """Mismatched apkeep downloads trigger gplay-apk-downloader by versionCode."""
+    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
+
+    tier6._AUTH_CACHE_DIRS.clear()
+    fake_script = tmp_path / "gplay-apk-downloader" / "gplay-downloader.py"
+    fake_script.parent.mkdir(parents=True, exist_ok=True)
+    fake_script.write_text("# stub\n", encoding="utf-8")
+
+    monkeypatch.setenv("PLAY_EMAIL", "user@example.com")
+    monkeypatch.setenv("PLAY_AAS_TOKEN", "aas_et/test-secret-token")
+    monkeypatch.setenv("HF_TOKEN", "hf_super_secret")
+    monkeypatch.setenv("BOT_TOKEN", "bot_super_secret")
+    monkeypatch.setenv("GPLAY_DOWNLOADER_SCRIPT", str(fake_script))
+    monkeypatch.setenv("GPLAY_DOWNLOADER_PYTHON", sys.executable)
+
+    ctx = _make_play_ctx(tmp_path, version_codes={"arm64-v8a": "85"})
+    calls = []
+
+    def fake_gplay_cli(cmd, env, tag):  # pylint: disable=unused-argument
+        calls.append((cmd, dict(env)))
+        subcmd = cmd[2]
+        if subcmd == "auth-account":
+            (Path(env["HOME"]) / ".gplay-auth.json").write_text(
+                json.dumps({"authToken": "tok", "gsfId": "1"}),
+                encoding="utf-8",
+            )
+            return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        if subcmd == "download":
+            out_dir = Path(cmd[cmd.index("-o") + 1])
+            (out_dir / "com.mchutov.Quranify-85.apk").write_bytes(
+                _make_apk("2.4.0")
+            )
+            return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        return None
+
+    monkeypatch.setattr(tier6, "run_apkeep", _fake_apkeep_version("2.4.1"))
+    monkeypatch.setattr(tier6, "_run_gplay_cli", fake_gplay_cli)
+
+    with tier6.GooglePlayScraper() as scraper:
+        result = scraper.scrape(ctx)
+
+    assert result is not None
+    assert APK_MANIFEST.read_version_name(result) == "2.4.0"
+    pkg_dir = Path(ctx.out_dir) / ctx.pkg
+    assert list(pkg_dir.iterdir()) == [Path(result)]
+    assert [c[0][2] for c in calls] == ["auth-account", "download"]
+    dl_cmd, dl_env = calls[1]
+    assert "-v" in dl_cmd and dl_cmd[dl_cmd.index("-v") + 1] == "85"
+    assert dl_cmd[dl_cmd.index("-a") + 1] == "arm64"
+    assert "HF_TOKEN" not in dl_env and "BOT_TOKEN" not in dl_env
+    assert "PLAY_AAS_TOKEN" not in dl_env
+
+
+def test_google_play_fallback_packs_splits_and_discards_bad_fallback(
+    tmp_path, monkeypatch
+):
+    """Split fallback downloads pack into .apks; wrong versions are rejected."""
+    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
+
+    tier6._AUTH_CACHE_DIRS.clear()
+    fake_script = tmp_path / "gplay-downloader.py"
+    fake_script.write_text("# stub\n", encoding="utf-8")
+
+    monkeypatch.setenv("PLAY_EMAIL", "user@example.com")
+    monkeypatch.setenv("PLAY_AAS_TOKEN", "aas_et/test-secret-token")
+    monkeypatch.setenv("GPLAY_DOWNLOADER_SCRIPT", str(fake_script))
+    monkeypatch.setenv("GPLAY_DOWNLOADER_PYTHON", sys.executable)
+
+    fallback_version = "2.4.0"
+
+    def fake_gplay_cli(cmd, env, tag):  # pylint: disable=unused-argument
+        if cmd[2] == "auth-account":
+            (Path(env["HOME"]) / ".gplay-auth.json").write_text(
+                "{}", encoding="utf-8"
+            )
+            return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        out_dir = Path(cmd[cmd.index("-o") + 1])
+        (out_dir / "com.mchutov.Quranify-85.apk").write_bytes(
+            _make_apk(fallback_version)
+        )
+        (
+            out_dir / "com.mchutov.Quranify-85-config.armeabi_v7a.apk"
+        ).write_bytes(_make_apk(fallback_version))
+        return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    monkeypatch.setattr(tier6, "run_apkeep", _fake_apkeep_version("2.4.1"))
+    monkeypatch.setattr(tier6, "_run_gplay_cli", fake_gplay_cli)
+
+    ctx_ok = _make_play_ctx(
+        tmp_path / "ok",
+        arch="armeabi-v7a",
+        version_codes={"armeabi_v7a": "85"},
+    )
+    with tier6.GooglePlayScraper() as scraper:
+        ok_result = scraper.scrape(ctx_ok)
+    assert ok_result is not None
+    assert ok_result.endswith(".apks")
+    assert APK_MANIFEST.read_version_name(ok_result) == "2.4.0"
+
+    fallback_version = "2.4.2"
+    ctx_bad = _make_play_ctx(
+        tmp_path / "bad",
+        arch="armeabi-v7a",
+        version_codes={"armeabi-v7a": "85"},
+    )
+    with tier6.GooglePlayScraper() as scraper:
+        bad_result = scraper.scrape(ctx_bad)
+    assert bad_result is not None
+    assert APK_MANIFEST.read_version_name(bad_result) == "2.4.1"
+
+
+def test_google_play_fallback_skips_without_vc_or_refreshes_stale_auth(
+    tmp_path, monkeypatch
+):
+    """Skips fallback without versionCode; refreshes expired auth cache once."""
+    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
+
+    tier6._AUTH_CACHE_DIRS.clear()
+    fake_script = tmp_path / "gplay-downloader.py"
+    fake_script.write_text("# stub\n", encoding="utf-8")
+
+    monkeypatch.setenv("PLAY_EMAIL", "user@example.com")
+    monkeypatch.setenv("PLAY_AAS_TOKEN", "ya29.aurora-auth-token")
+    monkeypatch.delenv("GPLAY_DISPENSER_URL", raising=False)
+    monkeypatch.setenv("GPLAY_DOWNLOADER_SCRIPT", str(fake_script))
+    monkeypatch.setenv("GPLAY_DOWNLOADER_PYTHON", sys.executable)
+
+    called = []
+    monkeypatch.setattr(tier6, "run_apkeep", _fake_apkeep_version("2.4.1"))
+    monkeypatch.setattr(
+        tier6, "_run_gplay_cli", lambda cmd, env, tag: called.append(cmd)
+    )
+
+    with tier6.GooglePlayScraper() as scraper:
+        no_vc = scraper.scrape(_make_play_ctx(tmp_path / "novc"))
+        auth_no_disp = scraper.scrape(
+            _make_play_ctx(tmp_path / "auth", version_codes={"arm64-v8a": "85"})
+        )
+    assert APK_MANIFEST.read_version_name(no_vc) == "2.4.1"
+    assert APK_MANIFEST.read_version_name(auth_no_disp) == "2.4.1"
+    assert not called
+
+    monkeypatch.setenv("GPLAY_DISPENSER_URL", "https://dispenser.example/api/auth")
+    cache_dir = tier6._get_auth_cache_dir(
+        "user@example.com",
+        "ya29.aurora-auth-token",
+        "https://dispenser.example/api/auth",
+    )
+    (Path(cache_dir) / ".gplay-auth.json").write_text("{}", encoding="utf-8")
+
+    attempts = {"download": 0}
+
+    def retry_gplay_cli(cmd, env, tag):  # pylint: disable=unused-argument
+        called.append(cmd[2])
+        if cmd[2] == "auth":
+            (Path(env["HOME"]) / ".gplay-auth.json").write_text(
+                "{}", encoding="utf-8"
+            )
+            return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        attempts["download"] += 1
+        if attempts["download"] == 1:
+            return None
+        out_dir = Path(cmd[cmd.index("-o") + 1])
+        (out_dir / "com.mchutov.Quranify-85.apk").write_bytes(
+            _make_apk("2.4.0")
+        )
+        return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    monkeypatch.setattr(tier6, "_run_gplay_cli", retry_gplay_cli)
+    with tier6.GooglePlayScraper() as scraper:
+        refreshed = scraper.scrape(
+            _make_play_ctx(tmp_path / "retry", version_codes={"arm64-v8a": "85"})
+        )
+    assert APK_MANIFEST.read_version_name(refreshed) == "2.4.0"
+    assert called == ["download", "auth", "download"]
+
+
+def test_vault_download_play_succeeds_via_version_code_fallback(
+    tmp_path, monkeypatch
+):
+    """vault_sync._download_play verifies and accepts matched versionCode rescue."""
+    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
+
+    tier6._AUTH_CACHE_DIRS.clear()
+    fake_script = tmp_path / "gplay-downloader.py"
+    fake_script.write_text("# stub\n", encoding="utf-8")
+
+    monkeypatch.setenv("PLAY_EMAIL", "user@example.com")
+    monkeypatch.setenv("PLAY_AAS_TOKEN", "aas_et/test-secret-token")
+    monkeypatch.setenv("GPLAY_DOWNLOADER_SCRIPT", str(fake_script))
+    monkeypatch.setenv("GPLAY_DOWNLOADER_PYTHON", sys.executable)
+
+    monkeypatch.setattr(tier6, "run_apkeep", lambda *_a, **_kw: None)
+
+    def fake_gplay_cli(cmd, env, tag):  # pylint: disable=unused-argument
+        if cmd[2] == "auth-account":
+            (Path(env["HOME"]) / ".gplay-auth.json").write_text(
+                "{}", encoding="utf-8"
+            )
+            return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        out_dir = Path(cmd[cmd.index("-o") + 1])
+        (out_dir / "com.mchutov.Quranify-85.apk").write_bytes(
+            _make_apk("2.4.0")
+        )
+        return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    monkeypatch.setattr(tier6, "_run_gplay_cli", fake_gplay_cli)
+
+    plan = VAULT.ArtifactPlan(
+        repo="owner/vault",
+        package="com.mchutov.Quranify",
+        version_raw="2.4.0",
+        version_name="2.4.0",
+        filename_stem="com.mchutov.Quranify_2.4.0",
+        app_key="quranify",
+        ecosystem="hxreborn",
+        app_data={
+            "package": "com.mchutov.Quranify",
+            "version_codes": {"arm64-v8a": "85"},
+        },
+    )
+    outcome = VAULT._download_play(
+        plan, str(tmp_path / "work"), VAULT.RateLimiter(0.0), "arm64-v8a"
+    )
+    assert outcome.path is not None
+    assert outcome.source == "google_play"
+    assert outcome.actual_version == "2.4.0"

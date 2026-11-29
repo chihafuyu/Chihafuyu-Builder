@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 import requests
 
 from core.context import Context
-from core.utils import download_file_stream
+from core.utils import download_file_stream, resolve_ver_code as _resolve_ver_code
 from .base import BaseScraper
 
 
@@ -35,23 +35,6 @@ def _short_url(url: str) -> str:
     if len(url) <= URL_LOG_WIDTH:
         return url
     return url[: URL_LOG_WIDTH - 3] + "..."
-
-
-def _resolve_ver_code(app_data: dict, arch: str) -> str | None:
-    """Returns the target version code, tolerating separator variants.
-
-    Patches-list sources use mixed separators (X86_64 vs x86-64) while
-    the workflow inputs and scraper lookups stay on the underscore form.
-    """
-    version_codes = app_data.get("version_codes") or {}
-    if not isinstance(version_codes, dict):
-        return None
-    candidates = (arch, arch.replace("_", "-"), arch.replace("-", "_"))
-    for key in candidates:
-        value = version_codes.get(key)
-        if value is not None:
-            return str(value)
-    return None
 
 
 def _make_dummy_response(status_code: int, text: str, url: str) -> requests.Response:

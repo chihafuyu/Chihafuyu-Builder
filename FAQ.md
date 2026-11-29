@@ -204,7 +204,7 @@ The app filter can narrow the selection, but it cannot enable an app that is `fa
 These failures are deliberate safeguards for Tier 0 naming:
 
 - **`no concrete target version`** — the JSON has `"stable": ["any"]`, an empty version, or no version for the selected channel. There is no safe filename to create.
-- **`Play version mismatch`** — Google Play served a different version than the target. The artifact is discarded instead of being renamed to the target version. In `auto` mode, the workflow then tries APKMirror for the pinned version.
+- **`Play version mismatch`** — `apkeep` downloaded the latest Play release instead of the pinned target. When `version_codes` provides a numeric code for the target architecture, `GooglePlayScraper` first tries fetching that `versionCode` via `alltechdev/gplay-apk-downloader`; if the verified `versionName` still does not match (or no fallback succeeds), the artifact is discarded instead of being renamed, and `auto` mode falls back to APKMirror.
 - **APKMirror mismatch or missing version** — the fallback could not supply the exact target, so the app is skipped.
 
 To fix it, set a concrete version in the ecosystem JSON or use the `custom_version` input:
