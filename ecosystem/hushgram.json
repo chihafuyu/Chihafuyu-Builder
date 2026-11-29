@@ -34,6 +34,9 @@
                     },
                     "Swipe left to open the profile": {
                         "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false
                     }
                 }
             }

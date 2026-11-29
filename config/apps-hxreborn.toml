@@ -53,6 +53,7 @@
 "cubasis-le-3" = false
 "cx-file-explorer" = false
 "cxxdroid" = false
+"dealabs" = true
 "depthpix" = false
 "desh-telugu-keyboard" = false
 "devcheck" = true
@@ -78,6 +79,7 @@
 "gsmarena" = true
 "habitify" = true
 "hindu-calendar" = false
+"hotukdeals" = true
 "hourly-chime-talking-clock" = true
 "hypic" = false
 "ilovepdf" = true
@@ -116,6 +118,7 @@
 "musixmatch" = true
 "muviz-widgets" = false
 "my-apk" = false
+"mydealz" = true
 "mymoveset" = false
 "myscript-math" = false
 "myscript-notes" = false
@@ -135,6 +138,9 @@
 "patreon" = false
 "pcapdroid" = true
 "pepper" = false
+"pepper-nl" = true
+"pepper-pl" = true
+"pepper-se" = true
 "period-tracker-and-calendar" = false
 "perplexity" = false
 "photo-editor-pro" = true
@@ -146,7 +152,9 @@
 "poe" = false
 "poweramp-equalizer" = true
 "prayer-times-and-qibla" = true
+"preisj-ger" = true
 "privacy-notes" = true
+"promodescuentos" = true
 "proton-authenticator" = false
 "proton-lumo" = false
 "proton-mail" = false

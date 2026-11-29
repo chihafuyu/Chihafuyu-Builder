@@ -5,7 +5,7 @@
                 "package": "com.zhiliaoapp.musically",
                 "search_term": "TikTok",
                 "stable": [
-                    "48.0.2"
+                    "48.0.4"
                 ],
                 "beta": [],
                 "strip": true,
@@ -133,7 +133,8 @@
                             "profile_picture_viewer": false,
                             "delete_picked_posts": false,
                             "save_whole_profile": false,
-                            "follow_list_export_button": false
+                            "follow_list_export_button": false,
+                            "save_sound_button": false
                         }
                     },
                     "Allow Duet and Stitch": {
@@ -275,7 +276,8 @@
                             "larger_comment_like_target": false,
                             "show_comment_expand_button": false,
                             "keep_video_size_under_comments": false,
-                            "share_any_comment": false
+                            "share_any_comment": false,
+                            "remember_comments_expanded": false
                         }
                     },
                     "Confirm feed interactions": {
@@ -318,7 +320,8 @@
                         "options": {
                             "custom_offline_videos": false,
                             "delete_watched_offline_videos": false,
-                            "keep_offline_videos": false
+                            "keep_offline_videos": false,
+                            "offline_best_quality": false
                         }
                     },
                     "Device privacy guard": {
@@ -592,7 +595,8 @@
                             "hide_profile_menu_minis_icons": false,
                             "hide_profile_thoughts": false,
                             "enable_thoughts": false,
-                            "hide_add_bio": false
+                            "hide_add_bio": false,
+                            "hide_coin_purchases": false
                         }
                     },
                     "Hide read receipts": {
@@ -1160,10 +1164,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2024800020",
-                    "armeabi-v7a": "2024800020",
-                    "x86": "2024800020",
-                    "x86_64": "2024800020"
+                    "arm64-v8a": "2024800040",
+                    "armeabi-v7a": "2024800040",
+                    "x86": "2024800040",
+                    "x86_64": "2024800040"
                 }
             },
             "tiktok-lite": {
