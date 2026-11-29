@@ -40,9 +40,9 @@ TOML_HEADER = (
 )
 
 # GitHub caps workflow_dispatch at 25 inputs. Standard patcher inputs
-# consume 12 slots, so 13 checkboxes is the effective limit. Reaching
-# 14 apps triggers the checkbox-to-text migration and TOML generation.
-MAX_YAML_INPUTS = 13
+# consume 11 slots, so 14 checkboxes is the effective limit. Reaching
+# 15 apps triggers the checkbox-to-text migration and TOML generation.
+MAX_YAML_INPUTS = 14
 
 # Maps lowercased patches-list versionCodes keys to the canonical arch
 # identifiers used by the workflow inputs and scraper lookups.
@@ -1067,12 +1067,7 @@ name: {workflow_name}
         required: true
         type: choice
         default: 'Stable'
-        options: [Stable, Pre-release, Custom]
-      custom_cli_version:
-        description: 'Custom CLI Version (e.g. v1.16.0)'
-        required: false
-        type: string
-        default: ''
+        options: [Stable, Pre-release]
       patches_track:
         description: 'Ecosystem Patches Track'
         required: true

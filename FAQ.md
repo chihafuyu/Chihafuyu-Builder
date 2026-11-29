@@ -89,7 +89,7 @@ For every field, the script checks in this order:
 
 ### Supported formats
 
-`.jks`, `.bks`, `.p12`, `.pfx`, and any file named `*.keystore`. Morphe detects the format **from the file contents**, not the extension, and converts to BKS internally. Your original file is never modified.
+`.jks`, `.bks`, `.p12`, `.pfx`, and any file named `*.keystore`. Morphe detects the format **from the file contents**, not the extension, and signs with them as they are. Your original file is never modified.
 
 > **Security tip:** If `keystore.txt` is readable by group/other users, the script warns you. Under `/storage/` you can't `chmod`, so consider keeping secrets in `$HOME` and pointing `path=` at the location — or supply credentials via environment variables instead.
 

@@ -60,9 +60,9 @@ check_dependencies() {
     command -v curl >/dev/null 2>&1 || missing+=("curl")
     command -v jq   >/dev/null 2>&1 || missing+=("jq")
     
-    # Check Java (minimum version 17, as Morphe CLI requires a modern Java)
+    # Check Java (minimum version 21, as Morphe CLI requires JRE 21+)
     if ! command -v java >/dev/null 2>&1 \
-        || ! java -version 2>&1 | grep -qE 'version "(1[7-9]|2[0-9])'; then
+        || ! java -version 2>&1 | grep -qE 'version "(2[1-9]|[3-9][0-9])'; then
         missing+=("openjdk-21")
     fi
     
@@ -426,7 +426,7 @@ load_keystore_config() {
 
 wait_for_apk() {
     echo -e "\n${WHITE}⚠️ ACTION REQUIRED ⚠️${NC}"
-    echo -e "Download the APK or bundle (.apk / .apkm / .xapk) of the app to patch."
+    echo -e "Download the APK or bundle (.apk / .apkm / .apks / .xapk) of the app to patch."
     echo -e "Place the file(s) into:"
     echo -e "${YELLOW}$ECO_DIR${NC}"
 
@@ -441,7 +441,7 @@ select_apk() {
         nullglob_was_set=1
     fi
     shopt -s nullglob
-    local apk_files=("$ECO_DIR/"*.apk "$ECO_DIR/"*.apkm "$ECO_DIR/"*.xapk)
+    local apk_files=("$ECO_DIR/"*.apk "$ECO_DIR/"*.apkm "$ECO_DIR/"*.apks "$ECO_DIR/"*.xapk)
     if [[ $nullglob_was_set -eq 0 ]]; then
         shopt -u nullglob
     fi
@@ -473,18 +473,18 @@ execute_patch() {
         java -jar "$MORPHE_JAR" patch
         --patches "$WORK_DIR/$TEMP_PATCH"
         --out "$final_apk"
-        # Morphe 2.4.0 dropped FULL; STRIP_SAFE is the safest supported mode.
-        --bytecode-mode STRIP_SAFE
     )
 
     if [[ -n "$KEYSTORE_PATH" ]]; then
         java_cmd+=(
             --keystore "$KEYSTORE_PATH"
-            --keystore-password "$KEYSTORE_STORE_PASS"
             --keystore-entry-alias "$KEYSTORE_ALIAS"
             --keystore-entry-password "$KEYSTORE_ENTRY_PASS"
             --signer "$KEYSTORE_SIGNER"
         )
+        if [[ -n "$KEYSTORE_STORE_PASS" ]]; then
+            java_cmd+=(--keystore-password "$KEYSTORE_STORE_PASS")
+        fi
     fi
     if [[ "$TRACK_CHOICE" == "Pre-release" ]]; then
         java_cmd+=("--force")
@@ -500,6 +500,13 @@ execute_patch() {
     fi
 
     if "${java_cmd[@]}" 2>&1 | tee "$TEMP_LOG_FILE"; then
+        if grep -qiE 'Applying[[:space:]]+0[[:space:]]+patches?|0[[:space:]]+patches?[[:space:]]+applied|No patches applied' "$TEMP_LOG_FILE"; then
+            echo -e "\n${RED}[ERROR] Patching failed: 0 patches were applied (version/build mismatch).${NC}" >&2
+            rm -f "$final_apk"
+            cp "$TEMP_LOG_FILE" "$ECO_DIR/"
+            echo -e "${YELLOW}Check: $ECO_DIR/$(basename "$TEMP_LOG_FILE")${NC}"
+            exit 1
+        fi
         echo -e "\n${CYAN}=========================================${NC}"
         echo -e "${GREEN} SUCCESS! PATCHING COMPLETED             ${NC}"
         echo -e "${CYAN}=========================================${NC}"

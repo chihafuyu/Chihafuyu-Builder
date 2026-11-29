@@ -33,10 +33,6 @@ name: ⚙️ Core Patcher Engine
       cli_track:
         required: true
         type: string
-      custom_cli_version:
-        required: false
-        type: string
-        default: ''
       patches_track:
         required: true
         type: string
@@ -199,7 +195,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PATCH_SOURCE_TOKEN: ${{ secrets.PATCH_SOURCE_TOKEN }}
           INPUT_CLI_TRACK: ${{ inputs.cli_track }}
-          INPUT_CUSTOM_CLI_VERSION: ${{ inputs.custom_cli_version }}
           INPUT_PATCHES_TRACK: ${{ inputs.patches_track }}
           INPUT_REPO_URL: ${{ inputs.repo_url }}
           INPUT_CUSTOM_PATCH_FILENAME: ${{ inputs.custom_patch_filename }}
@@ -260,13 +255,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
           # --- Resolve CLI tag ---
-          if [[ "$INPUT_CLI_TRACK" == "Custom" ]]; then
-            CLI_TAG="$INPUT_CUSTOM_CLI_VERSION"
-            if [[ -z "$CLI_TAG" ]]; then
-              echo "::error::Custom CLI version input is empty!"
-              exit 1
-            fi
-          elif [[ "$INPUT_CLI_TRACK" == "Pre-release" ]]; then
+          if [[ "$INPUT_CLI_TRACK" == "Pre-release" ]]; then
             JQ_FLTR='add | map(select(.prerelease==true and .draft==false))'
             JQ_FLTR="${JQ_FLTR} | .[].tag_name"
             CLI_TAG="$(gh api repos/MorpheApp/morphe-desktop/releases \
@@ -625,7 +614,6 @@ jobs:
           INPUT_DOWNLOAD_SOURCE: ${{ inputs.download_source }}
           INPUT_CONTINUE_ON_ERROR: ${{ inputs.continue_on_error }}
           INPUT_CLI_TRACK: ${{ inputs.cli_track }}
-          INPUT_CUSTOM_CLI_VERSION: ${{ inputs.custom_cli_version }}
           INPUT_PATCHES_TRACK: ${{ inputs.patches_track }}
         run: |
           set -euo pipefail

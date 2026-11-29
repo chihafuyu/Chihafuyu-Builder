@@ -293,13 +293,8 @@ def build_patch_command(
 ) -> list[str]:
     """Builds the CLI shell command including exclusive patch parameters.
 
-    Every path argument is normalized to an absolute path. Morphe Desktop
-    v2.0.0 stages the input bundle by creating a symlink to it inside its
-    temporary patching directory (morphe-data/tmp/patching-*), and POSIX
-    resolves a relative symlink target against the link's own directory
-    instead of our working directory. The staged link then ends up broken,
-    ApkMerger skips ZIP extraction and aborts the merge with
-    "FileNotFoundException: No such directory".
+    Every path argument is normalized to an absolute path so relative paths
+    remain valid regardless of the working directory used by the patcher.
     """
     heap_opt = _get_java_heap_size()
     apk_path, options_path, out_path = (os.path.abspath(p) for p in paths)
@@ -309,9 +304,6 @@ def build_patch_command(
         "--patches", os.path.abspath(args.patches),
         "--options-file", options_path,
         "--out", out_path,
-        # Morphe Desktop 2.4.0 removed FULL; STRIP_SAFE is the safest
-        # mode it still accepts and keeps reflection-reachable code.
-        "--bytecode-mode", "STRIP_SAFE",
     ]
     patches_track = getattr(args, "patches_track", "Stable") or "Stable"
     if (
@@ -414,9 +406,9 @@ def _generate_options_json(
     """Generates options.json required for patching."""
     json_file = os.path.join(workspace, f"{_safe_filename(app_name)}-options.json")
     cmd = [
-        "java", "-jar", args.cli, "options-create",
-        "--patches", args.patches,
-        "--out", json_file,
+        "java", "-jar", os.path.abspath(args.cli), "options-create",
+        "--patches", os.path.abspath(args.patches),
+        "--out", os.path.abspath(json_file),
         "--filter-package-name", app_data["package"],
     ]
     res = run_java_tool(cmd, tag=f"options-create ({app_name})")

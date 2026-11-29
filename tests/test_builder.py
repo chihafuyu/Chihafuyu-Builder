@@ -1103,8 +1103,8 @@ def test_apply_custom_version_code_empty_passthrough():
     assert MAIN._apply_custom_version_code(app, "", "arm64-v8a") is app
 
 
-def test_build_patch_command_uses_supported_bytecode_mode(tmp_path):
-    """Morphe 2.4.0 dropped FULL, so the CLI command must use a valid mode."""
+def test_build_patch_command_omits_removed_bytecode_mode(tmp_path):
+    """Morphe 2.5.0 removed --bytecode-mode, so the CLI command must not pass it."""
     args = SimpleNamespace(
         cli=str(tmp_path / "morphe.jar"),
         patches=str(tmp_path / "patches.mpp"),
@@ -1121,7 +1121,8 @@ def test_build_patch_command_uses_supported_bytecode_mode(tmp_path):
         ("app.apk", "options.json", "out.apk"),
         "arm64-v8a",
     )
-    assert cmd[cmd.index("--bytecode-mode") + 1] == "STRIP_SAFE"
+    assert "--bytecode-mode" not in cmd
+    assert "STRIP_SAFE" not in cmd
     assert "FULL" not in cmd
 
 
