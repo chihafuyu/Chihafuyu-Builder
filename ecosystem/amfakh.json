@@ -115,6 +115,23 @@
                 },
                 "force_bundle": true
             },
+            "dopaminetv": {
+                "package": "com.dopaminetv",
+                "search_term": "DopamineTV",
+                "stable": [
+                    "1.0.9"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "13",
+                    "armeabi-v7a": "13",
+                    "x86_64": "13",
+                    "x86": "13"
+                }
+            },
             "facer": {
                 "package": "com.jeremysteckling.facerrel",
                 "search_term": "Facer",
