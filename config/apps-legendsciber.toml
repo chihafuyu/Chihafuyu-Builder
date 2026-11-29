@@ -9,9 +9,9 @@
 "extreme-car-driving-simulator" = true
 "hill-climb-racing" = true
 "hungry-shark-evolution" = true
-"key-mapper" = false
-"lmr-copyleft-music" = true
-"new-star-soccer" = true
+"key-mapper" = true
+"lmr-copyleft-music" = false
+"new-star-soccer" = false
 "red-ball-4" = true
 "sling-drift" = true
 "smash-hit" = true

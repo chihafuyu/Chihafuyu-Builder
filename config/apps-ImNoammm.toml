@@ -4,5 +4,5 @@
 [apps]
 "block-blast" = true
 "chess" = true
-"gboard" = true
+"gboard" = false
 "geocaching" = true

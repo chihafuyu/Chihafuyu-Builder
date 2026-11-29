@@ -9,7 +9,7 @@
 "aiscore" = false
 "alarm-clock-xtreme" = false
 "allente" = false
-"aqua-mail" = true
+"aqua-mail" = false
 "b-t" = true
 "bbc-news" = true
 "beeper" = true
@@ -38,7 +38,7 @@
 "eurosport" = false
 "ex-file-manager" = true
 "fairemail" = true
-"firefox" = true
+"firefox" = false
 "firefox-focus" = false
 "fishbuddy" = false
 "fishing-points" = false

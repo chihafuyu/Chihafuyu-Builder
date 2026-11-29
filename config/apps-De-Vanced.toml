@@ -10,7 +10,7 @@
 "disney" = false
 "facebook" = false
 "gmx-mail" = false
-"google-photos" = false
+"google-photos" = true
 "google-recorder" = false
 "hex-editor" = false
 "icon-pack-studio" = false

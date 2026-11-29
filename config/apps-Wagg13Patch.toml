@@ -4,14 +4,14 @@
 [apps]
 "bisbi" = true
 "buzzcast" = true
-"com-instaprime-android" = true
-"com-ovz-carscanner" = true
-"com-pinterest" = true
+"com-instaprime-android" = false
+"com-ovz-carscanner" = false
+"com-pinterest" = false
 "com-xinesoft-notifications" = true
 "icsee" = true
 "image-date-fixer" = true
-"instagram" = true
-"instagram-instants" = true
+"instagram" = false
+"instagram-instants" = false
 "native-camera" = true
 "picsart" = true
 "telegraph-graph-messenger" = true

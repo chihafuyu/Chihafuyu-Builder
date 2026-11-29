@@ -2,17 +2,17 @@
 # Change to `true` to patch, `false` to skip.
 
 [apps]
-"365-pay" = true
+"365-pay" = false
 "adobe-reader" = true
 "adobe-scan" = true
-"aftership" = true
-"blackjack" = true
-"canvas-student" = true
-"credit-karma" = true
-"fizz" = true
-"geocaching" = true
-"navigate360-student" = true
-"nhl" = true
-"pro-metronome" = true
-"sezzle" = true
-"sidelineswap" = true
+"aftership" = false
+"blackjack" = false
+"canvas-student" = false
+"credit-karma" = false
+"fizz" = false
+"geocaching" = false
+"navigate360-student" = false
+"nhl" = false
+"pro-metronome" = false
+"sezzle" = false
+"sidelineswap" = false
