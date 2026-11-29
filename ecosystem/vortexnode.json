@@ -1,0 +1,17 @@
+{
+    "vortexnode": {
+        "apps": {
+            "samsung-internet": {
+                "package": "com.sec.android.app.sbrowser",
+                "search_term": "Samsung Internet",
+                "stable": [
+                    "31.0.2.41"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            }
+        }
+    }
+}
