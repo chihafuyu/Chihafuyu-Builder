@@ -12,6 +12,14 @@ from urllib.parse import urlparse
 
 import requests
 
+try:
+    from core.utils import is_patch_allowed
+except ModuleNotFoundError:  # pragma: no cover - direct script execution fallback
+    sys.path.insert(
+        0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    )
+    from core.utils import is_patch_allowed
+
 _REQUEST_SESSION = requests.Session()
 _REQUEST_SESSION.headers.update(
     {"User-Agent": "Chihafuyu-Builder/1.0 (+https://github.com/chihafuyu)"}
@@ -516,7 +524,9 @@ def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
     Entries carry the upstream enabled state plus every option whose
     default is false. Locally customized values are preserved and only
     missing keys are filled in from upstream; stale keys and patches the
-    upstream no longer declares are pruned.
+    upstream no longer declares are pruned. Apps declaring
+    ``allowed_patch_prefixes`` or ``allowed_patch_names`` restrict synced
+    entries to matching patches.
     """
     changed = False
     options = app_cfg.get("options_override")
@@ -524,8 +534,36 @@ def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
         options = {}
         app_cfg["options_override"] = options
 
+    allowed_prefixes = app_cfg.get("allowed_patch_prefixes") or ()
+    allowed_names = app_cfg.get("allowed_patch_names") or ()
+    has_allowlist = bool(allowed_prefixes or allowed_names)
+    if has_allowlist:
+        has_prefix_upstream = bool(allowed_prefixes) and any(
+            is_patch_allowed(name, allowed_prefixes, ())
+            for name in compatible_patches
+        )
+        compatible_patches = {
+            name: val
+            for name, val in compatible_patches.items()
+            if is_patch_allowed(name, allowed_prefixes, allowed_names)
+        }
+        patch_options = {
+            name: opts
+            for name, opts in patch_options.items()
+            if name in compatible_patches
+        }
+    else:
+        has_prefix_upstream = True
+
     for patch_name in list(options.keys()):
         if patch_name not in compatible_patches:
+            if (
+                has_allowlist
+                and not has_prefix_upstream
+                and allowed_prefixes
+                and is_patch_allowed(patch_name, allowed_prefixes, ())
+            ):
+                continue
             print(f"    -> Removing obsolete patch '{patch_name}' from '{app_key}'.")
             del options[patch_name]
             changed = True

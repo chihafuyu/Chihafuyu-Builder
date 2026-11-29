@@ -1432,3 +1432,218 @@ def test_pr_reviewer_keeps_paid_neon_as_last_resort():
     )
     assert reviewer.GEMINI_MODEL_CANDIDATES[-1] == "gemini-4-neon"
     assert "gemini-4-hydrogen" in reviewer.GEMINI_MODEL_CANDIDATES
+
+
+def test_is_patch_allowed_filters_case_insensitively():
+    """Prefix and exact-name allowlists permit matching patches and block others."""
+    prefixes = ["NewX:"]
+    names = ["Disable Play Store updates"]
+    assert CORE_UTILS.is_patch_allowed("NewX: Theme", prefixes, names) is True
+    assert CORE_UTILS.is_patch_allowed("newx: custom font", prefixes, names) is True
+    assert CORE_UTILS.is_patch_allowed("Disable Play Store updates", prefixes, names) is True
+    assert CORE_UTILS.is_patch_allowed("Dynamic color", prefixes, names) is False
+    assert CORE_UTILS.is_patch_allowed("Bring back twitter", prefixes, names) is False
+    assert CORE_UTILS.is_patch_allowed("Anything") is True
+
+
+def test_update_options_json_enforces_allowlist_and_blocks_stale_overrides(tmp_path):
+    """Non-allowed patches are disabled and cannot be re-enabled by overrides."""
+    opt_path = tmp_path / "twitter-newx-options.json"
+    opt_path.write_text(
+        json.dumps([
+            {
+                "patches": {
+                    "NewX: Theme": {"enabled": True, "options": {}},
+                    "NewX: Clone": {"enabled": False, "options": {}},
+                    "Disable Play Store updates": {"enabled": True, "options": {}},
+                    "Dynamic color": {"enabled": False, "options": {}},
+                    "Add ability to copy media link": {"enabled": True, "options": {}},
+                }
+            }
+        ]),
+        encoding="utf-8",
+    )
+    CORE_UTILS.update_options_json(
+        str(opt_path),
+        overrides={
+            "Dynamic color": {"enabled": True},
+            "NewX: Clone": {"enabled": True},
+        },
+        allowed_patch_prefixes=["NewX:"],
+        allowed_patch_names=["Disable Play Store updates"],
+    )
+    loaded = json.loads(opt_path.read_text(encoding="utf-8"))[0]["patches"]
+    assert loaded["NewX: Theme"]["enabled"] is True
+    assert loaded["NewX: Clone"]["enabled"] is True
+    assert loaded["Disable Play Store updates"]["enabled"] is True
+    assert loaded["Dynamic color"]["enabled"] is False
+    assert loaded["Add ability to copy media link"]["enabled"] is False
+
+
+def test_sync_app_patches_ignores_disallowed_legacy_patches():
+    """Auto-updater prunes legacy patches and never re-adds them on allowlisted apps."""
+    app = {
+        "allowed_patch_prefixes": ["NewX:"],
+        "allowed_patch_names": ["Disable Play Store updates"],
+        "options_override": {
+            "Dynamic color": {"enabled": True},
+            "NewX: Clone": {"enabled": True},
+        },
+    }
+    patches = {
+        "Dynamic color": False,
+        "Handle custom twitter links": True,
+        "Disable Play Store updates": True,
+    }
+    patch_options = {
+        "Handle custom twitter links": {"unofficialInstanceLinks": False},
+    }
+    changed = AUTO_CONFIG._sync_app_patches(app, patches, patch_options, "twitter-newx")
+    assert changed is True
+    assert "Dynamic color" not in app["options_override"]
+    assert "Handle custom twitter links" not in app["options_override"]
+    assert app["options_override"]["NewX: Clone"] == {"enabled": True}
+
+
+def test_parse_list_patches_and_cover_check():
+    """Parsed list-patches output detects whether allowed patches cover target_ver."""
+    sample = (
+        "Index: 0\n"
+        "Name: Dynamic color\n"
+        "Description: Legacy theming patch\n"
+        "Enabled: false\n"
+        "Compatible packages:\n"
+        "\tPackage name: com.twitter.android\n"
+        "\tCompatible versions:\n"
+        "\t\t12.19.1-release.0\n\n"
+        "Index: 1\n"
+        "Name: Add ability to copy media link\n"
+        "Description: Legacy patch enabled by default\n"
+        "Enabled: true\n"
+        "Compatible packages:\n"
+        "\tPackage name: com.twitter.android\n"
+        "\tCompatible versions:\n"
+        "\t\t12.19.1-release.0\n\n"
+        "Index: 2\n"
+        "Name: Disable Play Store updates\n"
+        "Description: Disable updates\n"
+        "Enabled: true\n"
+        "Compatible packages:\n"
+        "\tPackage name: com.twitter.android\n"
+        "\tCompatible versions:\n"
+        "\t\t12.19.1-release.0\n"
+        "\tPackage name: com.twitter.android\n"
+        "\tCompatible versions:\n"
+        "\t\t12.43.0-prod.01\n"
+        "\t\t12.45.1-prod.01\n"
+        "\tPackage name: com.instagram.android\n"
+        "\tCompatible versions:\n"
+        "\t\t456.0.0.53.78\n\n"
+        "Index: 3\n"
+        "Name: NewX: Theme\n"
+        "Description: NewX theme\n"
+        "Enabled: true\n"
+        "Compatible packages:\n"
+        "\tPackage name: com.twitter.android\n"
+        "\tCompatible versions:\n"
+        "\t\t12.43.0-prod.01\n"
+        "\t\t12.45.1-prod.01\n"
+        "\tVersion codes:\n"
+        "\t\t12.45.1-prod.01: ARM64_V8A=312451001\n"
+    )
+    parsed = MAIN._parse_list_patches_output(sample)
+    assert len(parsed) == 4
+    app_data = {
+        "package": "com.twitter.android",
+        "allowed_patch_prefixes": ["NewX:"],
+        "allowed_patch_names": ["Disable Play Store updates"],
+        "options_override": {},
+    }
+    assert MAIN._patches_cover_target_version(parsed, app_data, "12.45.1-prod.01") is True
+    assert MAIN._patches_cover_target_version(parsed, app_data, "12.46.0-prod.01") is False
+
+
+def test_resolve_force_compat_probes_bundle(tmp_path, monkeypatch):
+    """Non-stable track skips --force when list-patches already covers target_ver."""
+    cli = tmp_path / "morphe.jar"
+    mpp = tmp_path / "patches.mpp"
+    cli.write_bytes(b"jar")
+    mpp.write_bytes(b"mpp")
+    args = SimpleNamespace(
+        cli=str(cli),
+        patches=str(mpp),
+        version_selection="Latest Recommended",
+        patches_track="Custom Local",
+        continue_on_error="false",
+        keystore=None,
+        ks_alias=None,
+        ks_pass=None,
+        signer=None,
+    )
+    app_data = {
+        "package": "com.twitter.android",
+        "allowed_patch_prefixes": ["NewX:"],
+        "allowed_patch_names": ["Disable Play Store updates"],
+        "options_override": {},
+    }
+
+    def fake_run(cmd, tag):
+        out_path = cmd[cmd.index("--out") + 1]
+        Path(out_path).write_text(
+            "Index: 0\nName: NewX: Theme\nEnabled: true\n"
+            "Compatible packages:\n\tPackage name: com.twitter.android\n"
+            "\tCompatible versions:\n\t\t12.45.1-prod.01\n",
+            encoding="utf-8",
+        )
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(MAIN, "run_java_tool", fake_run)
+    assert MAIN._resolve_force_compat(args, app_data, "12.45.1-prod.01") is False
+    assert MAIN._resolve_force_compat(args, app_data, "12.46.0-prod.01") is True
+
+    args.version_selection = "Custom"
+    assert MAIN._resolve_force_compat(args, app_data, "12.45.1-prod.01") is True
+
+
+def test_build_patch_command_respects_force_compat_override(tmp_path):
+    """Explicit force_compat overrides track-based --force heuristics."""
+    args = SimpleNamespace(
+        cli=str(tmp_path / "morphe.jar"),
+        patches=str(tmp_path / "patches.mpp"),
+        version_selection="Latest Recommended",
+        patches_track="Custom Local",
+        continue_on_error="false",
+        keystore=None,
+        ks_alias=None,
+        ks_pass=None,
+        signer=None,
+    )
+    cmd_no_force = MAIN.build_patch_command(
+        args,
+        {"strip": False},
+        ("app.apk", "options.json", "out.apk"),
+        "arm64-v8a",
+        force_compat=False,
+    )
+    assert "--force" not in cmd_no_force
+
+    cmd_forced = MAIN.build_patch_command(
+        args,
+        {"strip": False},
+        ("app.apk", "options.json", "out.apk"),
+        "arm64-v8a",
+        force_compat=True,
+    )
+    assert "--force" in cmd_forced
+
+
+def test_piko_twitter_newx_config_blocks_legacy_patches():
+    """twitter-newx config must scope patches to NewX and exclude legacy 12.19.1 patches."""
+    piko_cfg = json.loads(
+        (REPO_ROOT / "ecosystem" / "piko.json").read_text(encoding="utf-8")
+    )
+    tw = piko_cfg["piko"]["apps"]["twitter-newx"]
+    assert tw["allowed_patch_prefixes"] == ["NewX:"]
+    assert "Disable Play Store updates" in tw["allowed_patch_names"]
+    assert "Dynamic color" not in tw.get("options_override", {})
+    assert "Handle custom twitter links" not in tw.get("options_override", {})

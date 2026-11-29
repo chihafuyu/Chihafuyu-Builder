@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from contextlib import ExitStack
@@ -23,6 +24,7 @@ from core.utils import (
     _safe_filename,
     _sandboxed_env,
     get_scraper,
+    is_patch_allowed,
     process_downloaded_file,
     run_java_tool,
     update_options_json,
@@ -36,6 +38,9 @@ ZERO_PATCH_RE = re.compile(
     re.IGNORECASE,
 )
 GOOGLE_PACKAGE_PREFIX = "com.google."
+FORCED_VERSION_SELECTIONS = frozenset({
+    "beta", "pre-release", "latest", "experimental", "custom",
+})
 DOWNLOAD_SOURCE_LABELS = {
     "apkmirror": "APKMirror",
     "apkpure": "APKPure",
@@ -288,8 +293,195 @@ def _get_java_heap_size() -> str:
         return "-Xmx4G"
 
 
+def _parse_list_patches_output(output: str) -> list[dict[str, Any]]:
+    """Parses Morphe CLI ``list-patches`` output into structured patch records."""
+    patches: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    in_compat = False
+    in_versions = False
+
+    for raw_line in output.splitlines():
+        stripped = raw_line.strip()
+        if not raw_line.startswith("\t"):
+            in_versions = False
+            if raw_line.startswith("Index: "):
+                if current is not None:
+                    patches.append(current)
+                    current = None
+                in_compat = False
+            elif raw_line.startswith("Name: "):
+                if current is not None:
+                    patches.append(current)
+                current = {
+                    "name": raw_line[6:].strip(),
+                    "enabled": False,
+                    "packages": [],
+                }
+                in_compat = False
+            elif current is not None:
+                if raw_line.startswith("Enabled: "):
+                    current["enabled"] = (
+                        raw_line[9:].strip().lower() == "true"
+                    )
+                    in_compat = False
+                elif raw_line == "Compatible packages:":
+                    in_compat = True
+                elif stripped:
+                    in_compat = False
+            continue
+
+        if current is None or not in_compat:
+            continue
+
+        if not raw_line.startswith("\t\t"):
+            in_versions = False
+            if stripped.startswith("Package name: "):
+                pkg_label = stripped[len("Package name: "):].strip()
+                pkg_name = None if pkg_label == "(universal)" else pkg_label
+                current["packages"].append({"package": pkg_name, "versions": []})
+            elif stripped == "Compatible versions:" and current["packages"]:
+                in_versions = True
+        elif in_versions and current["packages"] and stripped:
+            current["packages"][-1]["versions"].append(stripped)
+
+    if current is not None:
+        patches.append(current)
+    return patches
+
+
+def _is_patch_enabled_for_app(
+    patch_name: str, default_enabled: bool, app_data: dict
+) -> bool:
+    """Predicts whether *patch_name* stays enabled after options injection."""
+    allowed_prefixes = app_data.get("allowed_patch_prefixes") or ()
+    allowed_names = app_data.get("allowed_patch_names") or ()
+    if not is_patch_allowed(patch_name, allowed_prefixes, allowed_names):
+        return False
+
+    exc_list = app_data.get("exclusive_patches") or ()
+    enabled = (patch_name in exc_list) if exc_list else default_enabled
+
+    overrides = app_data.get("options_override") or {}
+    lower_name = patch_name.lower()
+    for ov_name, ov_val in overrides.items():
+        if (
+            ov_name.lower() == lower_name
+            and isinstance(ov_val, dict)
+            and "enabled" in ov_val
+        ):
+            enabled = bool(ov_val["enabled"])
+            break
+    return enabled
+
+
+def _patches_cover_target_version(
+    parsed_patches: list[dict[str, Any]], app_data: dict, target_ver: str
+) -> bool:
+    """Returns True when every enabled version-pinned patch supports *target_ver*."""
+    pkg = app_data.get("package")
+    if not pkg or not target_ver:
+        return False
+
+    active_count = 0
+    for patch in parsed_patches:
+        if not _is_patch_enabled_for_app(
+            patch["name"], patch["enabled"], app_data
+        ):
+            continue
+
+        packages = patch.get("packages") or []
+        if not packages:
+            active_count += 1
+            continue
+
+        matching = [
+            entry for entry in packages
+            if entry.get("package") in (pkg, None)
+        ]
+        if not matching:
+            continue
+
+        active_count += 1
+        if any(not entry.get("versions") for entry in matching):
+            continue
+
+        supported_versions = {
+            ver for entry in matching for ver in entry.get("versions", ())
+        }
+        if target_ver not in supported_versions:
+            return False
+
+    return active_count > 0
+
+
+def _resolve_force_compat(
+    args: Any, app_data: dict, target_ver: str
+) -> bool:
+    """Determines whether Morphe CLI needs ``--force`` for *target_ver*."""
+    if args.version_selection.lower() in FORCED_VERSION_SELECTIONS:
+        return True
+
+    patches_track = getattr(args, "patches_track", "Stable") or "Stable"
+    if patches_track.strip().lower() == "stable":
+        return False
+
+    if not target_ver or target_ver.strip().lower() == "any":
+        return True
+
+    cli_path = os.path.abspath(args.cli)
+    patches_path = os.path.abspath(args.patches)
+    if not (os.path.isfile(cli_path) and os.path.isfile(patches_path)):
+        return True
+
+    fd, probe_out = tempfile.mkstemp(prefix="list-patches-", suffix=".txt")
+    os.close(fd)
+    try:
+        cmd = [
+            "java", "-jar", cli_path, "list-patches",
+            "--patches", patches_path,
+            "--filter-package-name", app_data["package"],
+            "--with-packages",
+            "--with-versions",
+            "--include-experimental",
+            "--out", probe_out,
+        ]
+        res = run_java_tool(cmd, tag=f"list-patches ({app_data['package']})")
+        if res is None or res.returncode != 0 or not os.path.isfile(probe_out):
+            print(
+                f"[WARN] Could not probe bundle compatibility for "
+                f"{app_data['package']}; keeping --force."
+            )
+            return True
+        with open(probe_out, "r", encoding="utf-8", errors="replace") as f_obj:
+            parsed = _parse_list_patches_output(f_obj.read())
+    except OSError as err:
+        print(f"[WARN] Compatibility probe failed: {err}; keeping --force.")
+        return True
+    finally:
+        if os.path.exists(probe_out):
+            os.remove(probe_out)
+
+    if _patches_cover_target_version(parsed, app_data, target_ver):
+        print(
+            f"[INFO] Bundle already supports {app_data['package']} "
+            f"{target_ver}; skipping --force."
+        )
+        return False
+
+    print(
+        f"[INFO] Bundle does not declare {target_ver} across all enabled "
+        "patches; enabling --force."
+    )
+    return True
+
+
 def build_patch_command(
-    args: Any, app_data: dict, paths: tuple, target_arch: str
+    args: Any,
+    app_data: dict,
+    paths: tuple,
+    target_arch: str,
+    *,
+    force_compat: bool | None = None,
 ) -> list[str]:
     """Builds the CLI shell command including exclusive patch parameters.
 
@@ -306,12 +498,12 @@ def build_patch_command(
         "--out", out_path,
     ]
     patches_track = getattr(args, "patches_track", "Stable") or "Stable"
-    if (
-        args.version_selection.lower() in (
-            "beta", "pre-release", "latest", "experimental", "custom",
+    if force_compat is None:
+        force_compat = (
+            args.version_selection.lower() in FORCED_VERSION_SELECTIONS
+            or patches_track.strip().lower() != "stable"
         )
-        or patches_track.strip().lower() != "stable"
-    ):
+    if force_compat:
         cmd.append("--force")
 
     strip_flag = app_data.get("strip")
@@ -426,13 +618,22 @@ def _generate_options_json(
         return None
 
     exc_list = app_data.get("exclusive_patches", [])
-    if exc_list or app_data.get("options_override"):
+    allowed_prefixes = app_data.get("allowed_patch_prefixes") or []
+    allowed_names = app_data.get("allowed_patch_names") or []
+    if (
+        exc_list
+        or app_data.get("options_override")
+        or allowed_prefixes
+        or allowed_names
+    ):
         if exc_list:
             print(f"[INFO] Forcing strict exclusive options mapping for {app_name}...")
         update_options_json(
             json_file,
             app_data.get("options_override", {}),
             exclusive_patches=exc_list,
+            allowed_patch_prefixes=allowed_prefixes,
+            allowed_patch_names=allowed_names,
         )
     return json_file
 
@@ -564,12 +765,14 @@ def process_single_app(
         bundle["options"], _get_staging_path(app_name, state, "options")
     )
 
+    force_compat = _resolve_force_compat(args, app_data, t_ver)
     print("[INFO] Patching via CLI...")
     cmd = build_patch_command(
         args,
         app_data,
         (bundle["apk"], bundle["options"], bundle["out_apk"]),
         arch,
+        force_compat=force_compat,
     )
     ret_code, zero_patches = execute_patch_cli(
         cmd, log_path=_get_staging_path(app_name, state, "log")

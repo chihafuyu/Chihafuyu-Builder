@@ -18,19 +18,22 @@ Each app is matched by its key in the ecosystem JSON. Apps not listed fall back 
 
 ---
 
-## 2. How do I enable specific patch options (like "Dynamic color")?
+## 2. How do I enable specific patch options (like `NewX: Clone` or `Theme`)?
 
 Patch enablement is controlled through `options_override` inside the ecosystem-specific JSON files (e.g., `piko.json`, `kveld9.json`, `SysAdminDoc.json`). Maintainers can add any patch name under the target app:
 
 ```json
 "options_override": {
-    "Dynamic color": {
-        "enabled": true
+    "Theme": {
+        "enabled": true,
+        "options": {
+            "amoled": false
+        }
     }
 }
 ```
 
-Any patch not listed in `options_override` keeps its built-in default. To disable a patch that's on by default, set `"enabled": false`.
+Any patch not listed in `options_override` keeps its built-in default. To disable a patch that's on by default, set `"enabled": false`. When one package carries multiple mutually incompatible patch sets in the same `.mpp` bundle (like legacy Twitter `12.19.1` alongside `NewX:`), apps can also set `allowed_patch_prefixes` and/or `allowed_patch_names` to force every non-matching patch to `"enabled": false`.
 
 ---
 
@@ -294,7 +297,7 @@ GitHub requires authentication for artifact downloads, and the built-in `GITHUB_
 
 If you do not want to manage a PAT, use `Pre-release` (or its `Experimental` alias). Piko publishes `v*-dev.*` prereleases with `.mpp` assets, though released builds can lag behind the newest CI build.
 
-> A test build may require newer app versions than the pins in `ecosystem/piko.json`. Non-`Stable` patch tracks (`Pre-release`, `Experimental`, `Custom Local`, `Test Artifact`) automatically enable `--force`; if patching still fails, update the ecosystem version or switch back to `Stable`.
+> A test build may require newer app versions than the pins in `ecosystem/piko.json`. Non-`Stable` patch tracks (`Pre-release`, `Experimental`, `Custom Local`, `Test Artifact`) check bundle compatibility first and enable `--force` automatically whenever the bundle does not list the pinned target version; if patching still fails, update the ecosystem version or switch back to `Stable`.
 
 See [README §8](README.md#8-use-upstream-test-builds-optional) for setup details.
 
@@ -304,7 +307,7 @@ See [README §8](README.md#8-use-upstream-test-builds-optional) for setup detail
 
 - **Non-GitHub patch sources:** Ecosystems such as `kveld9` and `kveld9-extra` pass a full `https://host/owner/repo` URL (`https://git.kvkdns.org/...`) instead of `owner/repo`. The engine fetches `.mpp` releases via the Gitea/Forgejo Releases API (`/api/v1/repos/{owner}/{repo}/releases`) rather than `gh`.
 - **`Experimental` / `Pre-release` fallback:** Selecting `Experimental` (an alias of `Pre-release`) picks the highest pre-release that includes a `.mpp` asset. If an upstream repo has not published any pre-release yet (e.g. `kveld9-extra`), the pipeline logs a `::warning::` and automatically falls back to the latest `Stable` release (keeping `IS_PRERELEASE=false` when the CLI and app version are also stable).
-- **Automatic `--force`:** Any `patches_track` other than `Stable` (`Experimental`, `Pre-release`, `Custom Local`, `Test Artifact`) automatically passes `--force` to Morphe CLI.
+- **Automatic `--force`:** Non-`Stable` `patches_track` values (`Experimental`, `Pre-release`, `Custom Local`, `Test Artifact`) probe `list-patches` on `Latest Recommended` and pass `--force` only when the bundle does not already declare support for the target version (`Beta`/`Custom` app selections always pass `--force`).
 - **`Custom Local`:** Uses a repository-committed bundle from `Custom-Patches/<ecosystem>-custom.mpp` without querying upstream releases.
 
 ---

@@ -485,6 +485,40 @@ def process_downloaded_file(file_path: str) -> str | None:
     return None
 
 
+def is_patch_allowed(
+    patch_name: str,
+    allowed_prefixes: list[str] | tuple[str, ...] | None = None,
+    allowed_names: list[str] | tuple[str, ...] | None = None,
+) -> bool:
+    """Returns True when *patch_name* is permitted by the optional allowlists.
+
+    When both allowlists are empty or omitted, every patch is allowed. Matches
+    are case-insensitive to align with Morphe's options-file handling.
+    """
+    prefixes = tuple(
+        str(p).lower() for p in (allowed_prefixes or ()) if str(p)
+    )
+    names = frozenset(
+        str(n).lower() for n in (allowed_names or ()) if str(n)
+    )
+    if not prefixes and not names:
+        return True
+    candidate = str(patch_name).lower()
+    return candidate in names or any(candidate.startswith(p) for p in prefixes)
+
+
+def _walk_patch_entries(node: Any, visitor: Any) -> None:
+    """Recursively visits every ``{patch_name: {"enabled": ...}}`` dict entry."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if isinstance(v, dict) and "enabled" in v:
+                visitor(k, v)
+            _walk_patch_entries(v, visitor)
+    elif isinstance(node, list):
+        for item in node:
+            _walk_patch_entries(item, visitor)
+
+
 def _update_patch_options(target_dict: dict, override_data: dict) -> None:
     if "enabled" in override_data:
         target_dict["enabled"] = override_data["enabled"]
@@ -515,29 +549,47 @@ def _search_and_update(obj: Any, patch_name: str, override_data: dict) -> bool:
 
 
 def update_options_json(
-    filepath: str, overrides: dict, exclusive_patches: list | None = None
+    filepath: str,
+    overrides: dict,
+    exclusive_patches: list | None = None,
+    *,
+    allowed_patch_prefixes: list[str] | tuple[str, ...] | None = None,
+    allowed_patch_names: list[str] | tuple[str, ...] | None = None,
 ) -> None:
-    """Injects custom options and handles exclusive patch restrictions into the JSON file."""
+    """Injects custom options and handles patch restrictions in the JSON file."""
     try:
         with open(filepath, 'r', encoding='utf-8') as opt_file:
             data = json.load(opt_file)
 
+        has_allowlist = bool(allowed_patch_prefixes or allowed_patch_names)
         if exclusive_patches:
             print("[INFO] Enforcing exclusive patch states inside options.json...")
+            _walk_patch_entries(
+                data,
+                lambda name, entry: entry.__setitem__(
+                    "enabled", name in exclusive_patches
+                ),
+            )
 
-            def _apply_exclusivity(node: Any) -> None:
-                if isinstance(node, dict):
-                    for k, v in node.items():
-                        if isinstance(v, dict) and "enabled" in v:
-                            v["enabled"] = k in exclusive_patches
-                        _apply_exclusivity(v)
-                elif isinstance(node, list):
-                    for item in node:
-                        _apply_exclusivity(item)
+        if has_allowlist:
+            print("[INFO] Disabling non-matching patches inside options.json...")
 
-            _apply_exclusivity(data)
+            def _disable_unlisted(name: str, entry: dict) -> None:
+                if not is_patch_allowed(
+                    name, allowed_patch_prefixes, allowed_patch_names
+                ):
+                    entry["enabled"] = False
+
+            _walk_patch_entries(data, _disable_unlisted)
 
         for patch_name, override_data in overrides.items():
+            if has_allowlist and not is_patch_allowed(
+                patch_name, allowed_patch_prefixes, allowed_patch_names
+            ):
+                print(
+                    f"[WARN] Skipping override for disallowed patch '{patch_name}'."
+                )
+                continue
             if not _search_and_update(data, patch_name, override_data):
                 print(f"[WARN] Patch '{patch_name}' not found in JSON!")
 

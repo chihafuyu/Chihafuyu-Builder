@@ -52,23 +52,13 @@
                 "apkm_android": "12l+",
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {
-                    "Dynamic color": {
-                        "enabled": true
-                    },
-                    "Bring back twitter": {
-                        "enabled": false
-                    },
-                    "Export all activities": {
-                        "enabled": false
-                    },
-                    "Handle custom twitter links": {
-                        "enabled": true,
-                        "options": {
-                            "unofficialInstanceLinks": false
-                        }
-                    }
-                },
+                "allowed_patch_prefixes": [
+                    "NewX:"
+                ],
+                "allowed_patch_names": [
+                    "Disable Play Store updates"
+                ],
+                "options_override": {},
                 "force_bundle": true
             }
         }
