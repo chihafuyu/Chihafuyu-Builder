@@ -186,6 +186,21 @@ python vault_sync.py --ecosystems hxreborn --apps all --dry-run
 python vault_sync.py --ecosystems hxreborn --apps all --limit 10 --prune-old-versions
 ```
 
+#### Sync Ecosystem Artifacts (`📦 Fetch Ecosystem Artifacts`)
+
+Run **Actions → 📦 Fetch Ecosystem Artifacts → Run workflow** manually when you want to mirror upstream release artifacts into the HuggingFace dataset (`HF_SOURCE_DATASET_ID`, defaulting to `chihafuyu/ZeNiX`) under `Patches/`:
+
+- **Ecosystem patch bundles (`.mpp`):** Reads every repository in `repo_map.json` (GitHub, Gitea/Forgejo, and repo-level `fallback_urls`), downloads the latest published **stable** and **dev** (`prerelease`) `.mpp` release bundles, and uploads them to `Patches/<ecosystem>/`.
+- **Companion tools:** Also fetches the latest **stable** and **dev** releases of [`MorpheApp/morphe-desktop`](https://github.com/MorpheApp/morphe-desktop/releases) (`Patches/morphe-desktop/*.jar`) and all `.apk` variants of [`MorpheApp/MicroG-RE`](https://github.com/MorpheApp/MicroG-RE/releases) (`Patches/MicroG-RE/*.apk`).
+- **Scoped pruning & isolated manifest:** Tracks synced files in `Patches/artifacts_manifest.json` so root original APKs and `vault_manifest.json` are never modified. Superseded older versions of a source and track are removed only after all replacement files for that track upload successfully.
+
+You can also run it locally:
+
+```bash
+python artifact_sync.py --ecosystems all --tools all --dry-run
+python artifact_sync.py --ecosystems morphe,vortexnode --tools all --no-upload --keep-files
+```
+
 ### 7. Local Build (Termux / Android)
 
 Patch directly on an Android device without depending on GitHub Actions limits. The Termux builder supports dynamic matrix routing via `repo_map.json` (including `fallback_urls`, Gitea/Forgejo releases such as `git.kvkdns.org`, and `Pre-release` → `Stable` fallback), anti-cache corruption, and GitHub API rate-limit bypass.

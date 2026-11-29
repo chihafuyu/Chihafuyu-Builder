@@ -1,0 +1,598 @@
+"""Unit tests for artifact_sync."""
+
+# Test modules legitimately exercise internal helpers cleanly; production code
+# keeps protected-access enabled. Import order mirrors test_vault_sync so REPO_ROOT
+# resolves before importing top-level repo modules.
+# pylint: disable=protected-access,wrong-import-position
+
+import hashlib
+import io
+import json
+import sys
+import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+import requests
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+import artifact_sync  # noqa: E402
+
+
+class _MockHfApi:
+    """Shared fake HuggingFace Hub client for publisher and sync unit tests."""
+
+    def __init__(
+        self,
+        remote_files: list[str],
+        *,
+        fail_batch_commit: bool = False,
+        fail_upload_suffix: str = "",
+    ):
+        self.remote_files = list(remote_files)
+        self.fail_batch_commit = fail_batch_commit
+        self.fail_upload_suffix = fail_upload_suffix
+        self.commits: list[tuple[str, list[str]]] = []
+        self.uploaded_files: list[str] = []
+        self.deleted_paths: list[str] = []
+
+    def repo_exists(self, repo_id: str, repo_type: str) -> bool:
+        """Pretends the dataset already exists."""
+        del repo_id, repo_type
+        return True
+
+    def list_repo_files(self, repo_id: str, repo_type: str) -> list[str]:
+        """Returns configured remote repository file paths."""
+        del repo_id, repo_type
+        return list(self.remote_files)
+
+    def create_commit(
+        self,
+        repo_id: str,
+        operations: list[SimpleNamespace],
+        commit_message: str,
+        repo_type: str,
+    ) -> None:
+        """Records batched add/delete commits or simulates batch failures."""
+        del repo_id, repo_type
+        paths = [op.path_in_repo for op in operations]
+        if "prune" in commit_message:
+            self.deleted_paths.extend(paths)
+            return
+        if self.fail_batch_commit:
+            raise RuntimeError("Simulated batch commit failure")
+        self.commits.append((commit_message, paths))
+
+    def upload_file(
+        self,
+        path_or_fileobj: str,
+        path_in_repo: str,
+        repo_id: str,
+        repo_type: str,
+        commit_message: str,
+    ) -> None:
+        """Records per-file uploads and simulates selective failures."""
+        del path_or_fileobj, repo_id, repo_type, commit_message
+        if self.fail_upload_suffix and path_in_repo.endswith(
+            self.fail_upload_suffix
+        ):
+            raise RuntimeError(f"Simulated upload failure for {path_in_repo}")
+        self.uploaded_files.append(path_in_repo)
+
+
+def _patch_fake_hf(
+    monkeypatch, api: _MockHfApi, manifest_path: Path | None = None
+) -> None:
+    """Wires _MockHfApi and manifest download stub into artifact_sync."""
+    monkeypatch.setattr(artifact_sync, "_HfApi", lambda token: api)
+    if manifest_path is not None:
+        monkeypatch.setattr(
+            artifact_sync,
+            "_hf_hub_download",
+            lambda **kwargs: str(manifest_path),
+        )
+    monkeypatch.setattr(
+        artifact_sync,
+        "_CommitOperationAdd",
+        lambda path_in_repo, path_or_fileobj: SimpleNamespace(
+            path_in_repo=path_in_repo
+        ),
+    )
+    monkeypatch.setattr(
+        artifact_sync,
+        "_CommitOperationDelete",
+        lambda path_in_repo: SimpleNamespace(path_in_repo=path_in_repo),
+    )
+    monkeypatch.setattr(artifact_sync, "HF_AVAILABLE", True)
+
+
+def _make_zip_bytes(entry_name: str = "classes.dex", body: bytes = b"dex") -> bytes:
+    """Builds small valid ZIP bytes in memory for archive tests."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr(entry_name, body)
+    return buf.getvalue()
+
+
+def _release(
+    tag: str,
+    *,
+    prerelease: bool = False,
+    draft: bool = False,
+    assets: list[dict] | None = None,
+) -> dict:
+    """Creates a minimal release payload matching GitHub/Gitea API shapes."""
+    return {
+        "id": f"{tag}-{prerelease}",
+        "tag_name": tag,
+        "prerelease": prerelease,
+        "draft": draft,
+        "published_at": "2026-11-29T00:00:00Z",
+        "assets": assets or [],
+    }
+
+
+def _asset(name: str, url: str = "", size: int = 128, digest: str = "") -> dict:
+    """Creates a minimal release asset dict."""
+    dl = url or f"https://example.com/releases/download/{name}"
+    entry = {"name": name, "browser_download_url": dl, "size": size}
+    if digest:
+        entry["digest"] = digest
+    return entry
+
+
+def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
+    """Raw file fallback URLs are skipped while Gitea repo mirrors are preserved."""
+    repo_map = tmp_path / "repo_map.json"
+    repo_map.write_text(
+        json.dumps(
+            {
+                "hoo-dles": {
+                    "repo_url": "hoo-dles/morphe-patches",
+                    "fallback_urls": [
+                        "https://gitgud.io/xiondigital/MorphePatches/-/raw/main/hoodles/patches-list.json"
+                    ],
+                },
+                "kveld9": {
+                    "repo_url": "kveld9/kveld-morphe-patches",
+                    "fallback_urls": [
+                        "https://git.kvkdns.org/kveld9/kveld-morphe-patches"
+                    ],
+                },
+                "SysAdminDoc": {
+                    "repo_url": "SysAdminDoc/SysAdminDoc",
+                    "aggregate_repos": ["SysAdminDoc/HushFacebook"],
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    targets = artifact_sync.build_ecosystem_targets(repo_map, "all")
+    by_name = {t.name: t for t in targets}
+
+    assert len(by_name["hoo-dles"].repos) == 1
+    assert [r.forge for r in by_name["kveld9"].repos] == ["github", "gitea"]
+    assert by_name["kveld9"].folder == "Patches/kveld9"
+    assert by_name["SysAdminDoc"].is_aggregate is True
+
+    with pytest.raises(artifact_sync.ConfigError):
+        artifact_sync.build_ecosystem_targets(repo_map, "does-not-exist")
+
+    assert artifact_sync.build_tool_targets("microg-re")[0].name == "MicroG-RE"
+    assert not artifact_sync.build_tool_targets("none")
+
+
+def test_pick_track_release_for_mpp_jar_and_microg_all_apks():
+    """Tracks resolve latest stable and dev independently for every asset mode."""
+    ref = artifact_sync.parse_repo_url("MorpheApp/morphe-desktop")
+
+    jar_releases = [
+        _release("v2.3.0", prerelease=False, assets=[_asset("morphe-desktop-2.3.0-all.jar")]),
+        _release(
+            "v2.4.0",
+            prerelease=False,
+            assets=[
+                _asset("morphe-desktop-2.4.0-sources.jar"),
+                _asset("morphe-desktop-2.4.0-all.jar"),
+            ],
+        ),
+        _release(
+            "v2.5.0-dev.4",
+            prerelease=True,
+            assets=[_asset("morphe-desktop-2.5.0-dev.4-all.jar")],
+        ),
+        _release(
+            "v2.6.0-dev.1",
+            prerelease=True,
+            draft=True,
+            assets=[_asset("morphe-desktop-2.6.0-dev.1-all.jar")],
+        ),
+    ]
+    stable_jar = artifact_sync.pick_track_release(jar_releases, "stable", ref, "jar")
+    dev_jar = artifact_sync.pick_track_release(jar_releases, "dev", ref, "jar")
+    assert stable_jar is not None and stable_jar.tag == "v2.4.0"
+    assert [a.name for a in stable_jar.assets] == ["morphe-desktop-2.4.0-all.jar"]
+    assert dev_jar is not None and dev_jar.tag == "v2.5.0-dev.4"
+
+    microg_ref = artifact_sync.parse_repo_url("MorpheApp/MicroG-RE")
+    apk_names = [
+        "microg-7.4.0.apk",
+        "microg-7.4.0-noicon.apk",
+        "microg-7.4.0-icon-arm64-v8a.apk",
+        "microg-7.4.0-icon-armeabi-v7a.apk",
+        "microg-7.4.0-noicon-arm64-v8a.apk",
+        "microg-7.4.0-noicon-armeabi-v7a.apk",
+    ]
+    microg_releases = [
+        _release("7.4.0", prerelease=False, assets=[_asset(n) for n in apk_names])
+    ]
+    picked_microg = artifact_sync.pick_track_release(
+        microg_releases, "stable", microg_ref, "apk_all"
+    )
+    assert picked_microg is not None
+    assert len(picked_microg.assets) == 6
+    assert artifact_sync.pick_track_release(
+        microg_releases, "dev", microg_ref, "apk_all"
+    ) is None
+
+
+def test_plan_target_files_disambiguates_colliding_asset_names():
+    """Unversioned asset names shared by stable & dev get `-stable`/`-dev` tags."""
+    ref = artifact_sync.parse_repo_url("example/repo")
+    target = artifact_sync.SourceTarget(
+        group="ecosystem:sample",
+        kind="ecosystem",
+        name="sample",
+        folder="Patches/sample",
+        repos=(ref,),
+        asset_mode="mpp",
+    )
+    resolved = {
+        "stable": artifact_sync.TrackRelease(
+            track="stable",
+            tag="v1.0.0",
+            repo_url=ref.url,
+            forge="github",
+            published_at="",
+            assets=(artifact_sync.SelectedAsset("patches.mpp", "https://example.com/s.mpp", 10),),
+        ),
+        "dev": artifact_sync.TrackRelease(
+            track="dev",
+            tag="v1.1.0-dev.1",
+            repo_url=ref.url,
+            forge="github",
+            published_at="",
+            assets=(artifact_sync.SelectedAsset("patches.mpp", "https://example.com/d.mpp", 10),),
+        ),
+    }
+    planned = artifact_sync.plan_target_files(target, resolved)
+    assert [p.path_in_repo for p in planned["stable"]] == [
+        "Patches/sample/patches-stable.mpp"
+    ]
+    assert [p.path_in_repo for p in planned["dev"]] == [
+        "Patches/sample/patches-dev.mpp"
+    ]
+
+
+def test_resolve_target_tracks_uses_gitea_fallback_when_github_fails(monkeypatch):
+    """Falls back cleanly to a Gitea mirror if GitHub fails or returns 403/404."""
+    gh = artifact_sync.parse_repo_url("kveld9/kveld-morphe-patches")
+    gt = artifact_sync.parse_repo_url("https://git.kvkdns.org/kveld9/kveld-morphe-patches")
+    target = artifact_sync.SourceTarget(
+        group="ecosystem:kveld9",
+        kind="ecosystem",
+        name="kveld9",
+        folder="Patches/kveld9",
+        repos=(gh, gt),
+        asset_mode="mpp",
+    )
+
+    def _fake_fetch(_session, ref, github_token=""):
+        del github_token
+        if ref.forge == "github":
+            raise RuntimeError("GitHub returned 403")
+        return [
+            _release(
+                "v2.13.0-experimental.7",
+                prerelease=True,
+                assets=[_asset("patches-2.13.0-experimental.7.mpp")],
+            )
+        ]
+
+    monkeypatch.setattr(artifact_sync, "fetch_repo_releases", _fake_fetch)
+    resolved, errors = artifact_sync.resolve_target_tracks(
+        requests.Session(), target
+    )
+    assert "dev" in resolved
+    assert resolved["dev"].forge == "gitea"
+    assert resolved["dev"].tag == "v2.13.0-experimental.7"
+    assert len(errors) == 1
+
+
+def test_verify_downloaded_artifact_checks_zip_size_and_sha256(tmp_path):
+    """Rejects non-ZIP / mismatched-size / wrong-digest files."""
+    payload = _make_zip_bytes()
+    digest = hashlib.sha256(payload).hexdigest()
+    good = tmp_path / "patches-1.0.0.mpp"
+    good.write_bytes(payload)
+
+    asset_ok = artifact_sync.SelectedAsset(
+        name="patches-1.0.0.mpp",
+        download_url="https://example.com/p.mpp",
+        size=len(payload),
+        sha256=digest,
+    )
+    size, sha = artifact_sync.verify_downloaded_artifact(str(good), asset_ok, "mpp")
+    assert size == len(payload)
+    assert sha == digest
+
+    bad_sha = artifact_sync.SelectedAsset(
+        name="patches-1.0.0.mpp",
+        download_url="https://example.com/p.mpp",
+        size=len(payload),
+        sha256="0" * 64,
+    )
+    with pytest.raises(RuntimeError, match="SHA-256 mismatch"):
+        artifact_sync.verify_downloaded_artifact(str(good), bad_sha, "mpp")
+
+    bad_zip = tmp_path / "broken.mpp"
+    bad_zip.write_bytes(b"<html>404</html>")
+    with pytest.raises(RuntimeError, match="valid ZIP"):
+        artifact_sync.verify_downloaded_artifact(
+            str(bad_zip),
+            artifact_sync.SelectedAsset("broken.mpp", "https://example.com/b.mpp", 16),
+            "mpp",
+        )
+
+
+def test_publisher_prunes_only_superseded_track_versions_under_patches(
+    monkeypatch, tmp_path
+):
+    """Older track versions are pruned only inside Patches/ after replacement succeeds."""
+    existing_manifest = {
+        "schema": 1,
+        "repo": "chihafuyu/ZeNiX",
+        "artifacts": {
+            "Patches/morphe/patches-1.4.0.mpp": {
+                "group": "ecosystem:morphe",
+                "track": "stable",
+                "tag": "v1.4.0",
+                "asset_name": "patches-1.4.0.mpp",
+                "size": 100,
+                "sha256": "a" * 64,
+            },
+            "Patches/morphe/patches-2.0.0-dev.1.mpp": {
+                "group": "ecosystem:morphe",
+                "track": "dev",
+                "tag": "v2.0.0-dev.1",
+                "asset_name": "patches-2.0.0-dev.1.mpp",
+                "size": 100,
+                "sha256": "b" * 64,
+            },
+            "vault_manifest.json": {
+                "group": "ecosystem:morphe",
+                "track": "stable",
+            },
+        },
+    }
+    manifest_local = tmp_path / "remote_manifest.json"
+    manifest_local.write_text(json.dumps(existing_manifest), encoding="utf-8")
+
+    fake_api = _MockHfApi(
+        [
+            "vault_manifest.json",
+            "com.twitter.android_12.19.1.apk",
+            "Patches/artifacts_manifest.json",
+            "Patches/morphe/patches-1.4.0.mpp",
+            "Patches/morphe/patches-2.0.0-dev.1.mpp",
+        ]
+    )
+    _patch_fake_hf(monkeypatch, fake_api, manifest_local)
+
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_test_token",
+        enabled=True,
+        prune_old_versions=True,
+        work_dir=tmp_path,
+    )
+    assert pub.prepare() is True
+
+    dev_planned = [
+        artifact_sync.PlannedFile(
+            asset=artifact_sync.SelectedAsset(
+                "patches-2.0.0-dev.1.mpp", "https://example.com/dev.mpp", 100, "b" * 64
+            ),
+            path_in_repo="Patches/morphe/patches-2.0.0-dev.1.mpp",
+            resolved_filename="patches-2.0.0-dev.1.mpp",
+        )
+    ]
+    assert pub.is_track_synced("ecosystem:morphe", "dev", "v2.0.0-dev.1", dev_planned)
+
+    new_file = tmp_path / "patches-1.4.1.mpp"
+    new_file.write_bytes(b"new-zip")
+    pub.register_group_paths(
+        "ecosystem:morphe",
+        {
+            "Patches/morphe/patches-1.4.1.mpp",
+            "Patches/morphe/patches-2.0.0-dev.1.mpp",
+        },
+    )
+    uploaded = pub.publish_batch(
+        [
+            artifact_sync.PendingArtifact(
+                group="ecosystem:morphe",
+                track="stable",
+                tag="v1.4.1",
+                path_in_repo="Patches/morphe/patches-1.4.1.mpp",
+                local_path=str(new_file),
+                size=7,
+                metadata={
+                    "group": "ecosystem:morphe",
+                    "track": "stable",
+                    "tag": "v1.4.1",
+                    "asset_name": "patches-1.4.1.mpp",
+                    "size": 7,
+                    "sha256": "c" * 64,
+                },
+            )
+        ]
+    )
+    assert uploaded == {"Patches/morphe/patches-1.4.1.mpp"}
+    pub.mark_track_complete(
+        "ecosystem:morphe", "stable", {"Patches/morphe/patches-1.4.1.mpp"}
+    )
+    pub.mark_track_complete(
+        "ecosystem:morphe", "dev", {"Patches/morphe/patches-2.0.0-dev.1.mpp"}
+    )
+
+    removed = pub.prune_superseded()
+    assert removed == ["Patches/morphe/patches-1.4.0.mpp"]
+    assert "vault_manifest.json" not in removed
+    assert "Patches/morphe/patches-2.0.0-dev.1.mpp" not in removed
+
+    pub.flush_manifest()
+    assert fake_api.uploaded_files == ["Patches/artifacts_manifest.json"]
+    saved = json.loads(
+        (tmp_path / "manifests" / "artifacts_manifest.json").read_text(encoding="utf-8")
+    )
+    assert "Patches/morphe/patches-1.4.1.mpp" in saved["artifacts"]
+    assert "Patches/morphe/patches-1.4.0.mpp" not in saved["artifacts"]
+
+
+def test_publisher_refuses_pruning_if_manifest_is_unreadable(monkeypatch, tmp_path):
+    """Malformed remote manifest disables both pruning and manifest overwrite."""
+    bad_manifest = tmp_path / "bad.json"
+    bad_manifest.write_text("{not-json", encoding="utf-8")
+
+    fake_api = _MockHfApi(
+        [
+            "Patches/artifacts_manifest.json",
+            "Patches/morphe/patches-1.4.0.mpp",
+        ]
+    )
+    _patch_fake_hf(monkeypatch, fake_api, bad_manifest)
+
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_tok",
+        enabled=True,
+        prune_old_versions=True,
+        work_dir=tmp_path,
+    )
+    assert pub.prepare() is True
+    assert pub._manifest_loaded is False
+    pub.mark_track_complete(
+        "ecosystem:morphe", "stable", {"Patches/morphe/patches-1.4.0.mpp"}
+    )
+    assert not pub.prune_superseded()
+
+
+def test_run_sync_partial_microg_upload_keeps_old_version_and_writes_summary(
+    monkeypatch, tmp_path
+):
+    """If one asset in a multi-APK track fails to upload, old versions remain."""
+    old_manifest = {
+        "schema": 1,
+        "repo": "chihafuyu/ZeNiX",
+        "artifacts": {
+            "Patches/MicroG-RE/microg-7.3.0.apk": {
+                "group": "tool:MicroG-RE",
+                "track": "stable",
+                "tag": "7.3.0",
+                "asset_name": "microg-7.3.0.apk",
+                "size": 10,
+            },
+            "Patches/morphe/patches-1.3.0.mpp": {
+                "group": "ecosystem:morphe",
+                "track": "stable",
+                "tag": "v1.3.0",
+                "asset_name": "patches-1.3.0.mpp",
+                "size": 10,
+            },
+        },
+    }
+    remote_manifest_path = tmp_path / "remote_manifest.json"
+    remote_manifest_path.write_text(json.dumps(old_manifest), encoding="utf-8")
+
+    zip_bytes = _make_zip_bytes()
+    digest = hashlib.sha256(zip_bytes).hexdigest()
+
+    fake_repo_map = tmp_path / "repo_map.json"
+    fake_repo_map.write_text(
+        json.dumps({"morphe": {"repo_url": "MorpheApp/morphe-patches"}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(artifact_sync, "REPO_MAP_PATH", fake_repo_map)
+
+    def _fake_fetch(_session, ref, github_token=""):
+        del github_token
+        if "morphe-patches" in ref.repo_path:
+            return [
+                _release(
+                    "v1.4.1",
+                    prerelease=False,
+                    assets=[_asset("patches-1.4.1.mpp", size=len(zip_bytes), digest=f"sha256:{digest}")],
+                )
+            ]
+        return [
+            _release(
+                "7.4.0",
+                prerelease=False,
+                assets=[
+                    _asset("microg-7.4.0.apk", size=len(zip_bytes), digest=f"sha256:{digest}"),
+                    _asset("microg-7.4.0-noicon.apk", size=len(zip_bytes), digest=f"sha256:{digest}"),
+                ],
+            )
+        ]
+
+    def _fake_download(_session, _asset_dict, output):
+        Path(output).write_bytes(zip_bytes)
+
+    monkeypatch.setattr(artifact_sync, "fetch_repo_releases", _fake_fetch)
+    monkeypatch.setattr(artifact_sync._GITEA_FETCH, "_download_asset", _fake_download)
+
+    fake_api = _MockHfApi(
+        [
+            "Patches/artifacts_manifest.json",
+            "Patches/MicroG-RE/microg-7.3.0.apk",
+            "Patches/morphe/patches-1.3.0.mpp",
+        ],
+        fail_batch_commit=True,
+        fail_upload_suffix="microg-7.4.0-noicon.apk",
+    )
+    _patch_fake_hf(monkeypatch, fake_api, remote_manifest_path)
+
+    summary_file = tmp_path / "summary.json"
+    out_dir = tmp_path / "work"
+    exit_code = artifact_sync.main(
+        [
+            "--ecosystems",
+            "morphe",
+            "--tools",
+            "MicroG-RE",
+            "--hf-token",
+            "hf_test",
+            "--out-dir",
+            str(out_dir),
+            "--summary-json",
+            str(summary_file),
+        ]
+    )
+    assert exit_code == 0
+    assert "Patches/morphe/patches-1.3.0.mpp" in fake_api.deleted_paths
+    assert "Patches/MicroG-RE/microg-7.3.0.apk" not in fake_api.deleted_paths
+    assert "Patches/morphe/patches-1.4.1.mpp" in fake_api.uploaded_files
+
+    summary = json.loads(summary_file.read_text(encoding="utf-8"))
+    assert summary["counts"]["pruned_files"] == 1
+    assert summary["counts"]["failed_tracks"] == 1
+    by_name = {s["name"]: s for s in summary["sources"]}
+    assert by_name["morphe"]["tracks"]["stable"]["status"] == "uploaded"
+    assert by_name["morphe"]["tracks"]["stable"]["pruned"] == 1
+    assert by_name["MicroG-RE"]["tracks"]["stable"]["status"] == "upload_failed"
