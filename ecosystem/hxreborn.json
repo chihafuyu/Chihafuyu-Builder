@@ -54,6 +54,24 @@
                     "x86": "2009600"
                 }
             },
+            "air-explorer": {
+                "package": "com.mobile.airexplorer",
+                "search_term": "Air Explorer",
+                "stable": [
+                    "1.6.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "21",
+                    "armeabi-v7a": "21",
+                    "x86_64": "21",
+                    "x86": "21"
+                },
+                "force_bundle": true
+            },
             "albo": {
                 "package": "com.thesortdapp.sortd",
                 "search_term": "Albo",
@@ -676,17 +694,17 @@
                 "package": "com.gxnet.castle.indiatv",
                 "search_term": "Castle for TV",
                 "stable": [
-                    "1.1.5"
+                    "1.1.6"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "33",
-                    "armeabi-v7a": "33",
-                    "x86_64": "33",
-                    "x86": "33"
+                    "arm64-v8a": "38",
+                    "armeabi-v7a": "38",
+                    "x86_64": "38",
+                    "x86": "38"
                 }
             },
             "catzy": {
@@ -722,6 +740,24 @@
                     "armeabi-v7a": "84",
                     "x86_64": "84",
                     "x86": "84"
+                },
+                "force_bundle": true
+            },
+            "chollometro": {
+                "package": "com.chollometro",
+                "search_term": "Chollometro",
+                "stable": [
+                    "8.22.04"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "82204",
+                    "armeabi-v7a": "82204",
+                    "x86_64": "82204",
+                    "x86": "82204"
                 },
                 "force_bundle": true
             },
@@ -819,17 +855,17 @@
                 "package": "tech.coddy.coddyapp",
                 "search_term": "Coddy",
                 "stable": [
-                    "2.3.0"
+                    "2.3.8"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "153",
-                    "armeabi-v7a": "153",
-                    "x86_64": "153",
-                    "x86": "153"
+                    "arm64-v8a": "161",
+                    "armeabi-v7a": "161",
+                    "x86_64": "161",
+                    "x86": "161"
                 },
                 "force_bundle": true
             },
@@ -1820,6 +1856,24 @@
                     "x86": "4467"
                 }
             },
+            "medal": {
+                "package": "tv.medal.recorder",
+                "search_term": "Medal",
+                "stable": [
+                    "7.6.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "838",
+                    "armeabi-v7a": "838",
+                    "x86_64": "838",
+                    "x86": "838"
+                },
+                "force_bundle": true
+            },
             "medicneet": {
                 "package": "com.halalfire.medicneet",
                 "search_term": "MedicNEET",
@@ -2379,6 +2433,24 @@
                 },
                 "force_bundle": true
             },
+            "pepper": {
+                "package": "com.pepperdeals",
+                "search_term": "Pepper",
+                "stable": [
+                    "8.22.05"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "82205",
+                    "armeabi-v7a": "82205",
+                    "x86_64": "82205",
+                    "x86": "82205"
+                },
+                "force_bundle": true
+            },
             "period-tracker-and-calendar": {
                 "package": "com.lbrc.PeriodCalendar",
                 "search_term": "Period Tracker and Calendar",
@@ -2550,7 +2622,9 @@
                 "stable": [
                     "build-1035-bundle-play"
                 ],
-                "beta": [],
+                "beta": [
+                    "build-1033-bundle-play"
+                ],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
@@ -3114,6 +3188,24 @@
                     "x86": "84"
                 }
             },
+            "spike-stats-valorant-tracker": {
+                "package": "crocusgames.com.spikestats",
+                "search_term": "Spike Stats - Valorant Tracker",
+                "stable": [
+                    "1.0.554"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "54",
+                    "armeabi-v7a": "54",
+                    "x86_64": "54",
+                    "x86": "54"
+                },
+                "force_bundle": true
+            },
             "sqcom": {
                 "package": "com.sqcom.shangqing",
                 "search_term": "SQCOM",
@@ -3476,6 +3568,24 @@
                 },
                 "force_bundle": true
             },
+            "video-mp3-converter": {
+                "package": "com.fundevs.app.mediaconverter",
+                "search_term": "Video MP3 Converter",
+                "stable": [
+                    "2.8.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "321",
+                    "armeabi-v7a": "321",
+                    "x86_64": "321",
+                    "x86": "321"
+                },
+                "force_bundle": true
+            },
             "vllo": {
                 "package": "com.darinsoft.vimo",
                 "search_term": "VLLO",
@@ -3596,6 +3706,24 @@
                 },
                 "force_bundle": true
             },
+            "walpy-wallpapers": {
+                "package": "com.feresr.walpy",
+                "search_term": "Walpy - Wallpapers",
+                "stable": [
+                    "3.1.7"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "317",
+                    "armeabi-v7a": "317",
+                    "x86_64": "317",
+                    "x86": "317"
+                },
+                "force_bundle": true
+            },
             "watch-it": {
                 "package": "com.watchit.vod",
                 "search_term": "WATCH IT",
@@ -3647,6 +3775,42 @@
                     "armeabi-v7a": "1515278200",
                     "x86_64": "1515278200",
                     "x86": "1515278200"
+                },
+                "force_bundle": true
+            },
+            "what3words": {
+                "package": "com.what3words.android",
+                "search_term": "what3words",
+                "stable": [
+                    "5.11"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "30662",
+                    "armeabi-v7a": "30662",
+                    "x86_64": "30662",
+                    "x86": "30662"
+                },
+                "force_bundle": true
+            },
+            "write-it-learn-languages": {
+                "package": "com.jernung.writeit.android",
+                "search_term": "Write It! - Learn Languages",
+                "stable": [
+                    "2026.11.6"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "20261106",
+                    "armeabi-v7a": "20261106",
+                    "x86_64": "20261106",
+                    "x86": "20261106"
                 },
                 "force_bundle": true
             },

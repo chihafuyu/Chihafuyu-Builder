@@ -8,6 +8,7 @@
 "aliexpress" = false
 "all-in-one-calculator" = true
 "all-video-player-app" = true
+"air-explorer" = true
 "albo" = false
 "aloa" = false
 "alpinequest" = false
@@ -41,6 +42,7 @@
 "castle-for-tv" = false
 "catzy" = false
 "chess-scanner" = true
+"chollometro" = true
 "citra" = false
 "classdojo" = false
 "clink" = false
@@ -101,6 +103,7 @@
 "mangatime" = false
 "may-beautiful-bullet-journal" = false
 "mbc-shahid" = false
+"medal" = true
 "medicneet" = false
 "memoneet" = false
 "minishare" = false
@@ -131,6 +134,7 @@
 "outlook" = false
 "patreon" = false
 "pcapdroid" = true
+"pepper" = true
 "period-tracker-and-calendar" = false
 "perplexity" = false
 "photo-editor-pro" = true
@@ -172,6 +176,7 @@
 "sheytoon" = false
 "showly" = false
 "shttps-marketless" = false
+"spike-stats-valorant-tracker" = true
 "sqcom" = false
 "steezy" = false
 "storywise" = false
@@ -190,6 +195,7 @@
 "usa-vpn" = false
 "viber" = false
 "video-editor" = false
+"video-mp3-converter" = true
 "vllo" = false
 "vocat-my-own-vocabulary" = false
 "vpn-india" = false
@@ -197,9 +203,12 @@
 "vpnify" = false
 "wallmaa" = false
 "walp" = false
+"walpy-wallpapers" = true
 "watch-it" = false
 "wattpad" = true
 "weather24" = false
+"what3words" = true
+"write-it-learn-languages" = true
 "x-plore-file-manager" = true
 "xianyu" = false
 "xtream-player" = false

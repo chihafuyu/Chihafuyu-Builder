@@ -49,17 +49,17 @@
                 "package": "com.anetcapture.mock",
                 "search_term": "HTTP Sniffer",
                 "stable": [
-                    "2.5.2-ad_mob"
+                    "3.0.6-ad_mob"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "170",
-                    "armeabi-v7a": "170",
-                    "x86_64": "170",
-                    "x86": "170"
+                    "arm64-v8a": "181",
+                    "armeabi-v7a": "181",
+                    "x86_64": "181",
+                    "x86": "181"
                 },
                 "force_bundle": true
             },
@@ -67,24 +67,21 @@
                 "package": "com.locket.Locket",
                 "search_term": "Locket Widget",
                 "stable": [
-                    "1.247.1"
+                    "1.247.3"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Spoofer server": {
-                        "enabled": false,
-                        "options": {
-                            "routeRevenueCat": false
-                        }
+                    "Bypass SSL Pinning": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "632",
-                    "armeabi-v7a": "632",
-                    "x86_64": "632",
-                    "x86": "632"
+                    "arm64-v8a": "636",
+                    "armeabi-v7a": "636",
+                    "x86_64": "636",
+                    "x86": "636"
                 },
                 "force_bundle": true
             },

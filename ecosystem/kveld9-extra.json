@@ -128,7 +128,7 @@
                 "package": "com.vythera.stride",
                 "search_term": "Stride",
                 "stable": [
-                    "1.0.16-direct"
+                    "1.0.17-direct"
                 ],
                 "beta": [],
                 "strip": true,
