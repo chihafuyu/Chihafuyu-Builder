@@ -4,9 +4,9 @@
 [apps]
 "1dm" = true
 "adm" = true
-"chatgpt" = true
+"chatgpt" = false
 "doc-scanner" = true
-"gboard" = true
+"gboard" = false
 "google-photos" = false
 "imo" = false
 "linkedin" = true

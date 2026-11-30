@@ -18,7 +18,7 @@ name: 🔗 Lokesh-Sparrow Ecosystem Patcher
         description: 'Patch chatgpt'
         required: true
         type: boolean
-        default: true
+        default: false
       app_doc_scanner:
         description: 'Patch doc-scanner'
         required: true
@@ -28,7 +28,7 @@ name: 🔗 Lokesh-Sparrow Ecosystem Patcher
         description: 'Patch gboard'
         required: true
         type: boolean
-        default: true
+        default: false
       app_google_photos:
         description: 'Patch google-photos'
         required: true
@@ -38,7 +38,7 @@ name: 🔗 Lokesh-Sparrow Ecosystem Patcher
         description: 'Patch imo'
         required: true
         type: boolean
-        default: true
+        default: false
       app_linkedin:
         description: 'Patch linkedin'
         required: true
@@ -63,7 +63,7 @@ name: 🔗 Lokesh-Sparrow Ecosystem Patcher
         description: 'Patch trackchecker'
         required: true
         type: boolean
-        default: true
+        default: false
       app_truecaller:
         description: 'Patch truecaller'
         required: true
