@@ -28,7 +28,7 @@ name: 📦 Fetch Ecosystem Artifacts
       hf_dataset:
         description: >-
           Override HuggingFace dataset (owner/name); blank uses
-          HF_SOURCE_DATASET_ID or chihafuyu/ZeNiX
+          HF_SOURCE_DATASET_ID or default source vault
         required: false
         type: string
         default: ''

@@ -10,6 +10,8 @@ Malformed or unusual manifests raise :class:`ManifestParseError` (or are
 reported as ``None`` by :func:`read_version_name`) instead of guessing.
 """
 
+from __future__ import annotations
+
 import re
 import shutil
 import struct

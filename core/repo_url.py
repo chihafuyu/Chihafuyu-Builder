@@ -1,5 +1,7 @@
 """Shared repository URL parsing, validation, and forge classification."""
 
+from __future__ import annotations
+
 import argparse
 from dataclasses import dataclass
 import re

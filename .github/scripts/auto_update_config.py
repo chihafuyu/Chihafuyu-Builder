@@ -3,6 +3,8 @@ Auto-update ecosystem configs from patches-list.json or bundle metadata.
 Run by GitHub Actions to create a Pull Request.
 """
 
+from __future__ import annotations
+
 import hashlib
 import json
 import os
@@ -13,11 +15,13 @@ from urllib.parse import urlparse
 import requests
 
 try:
+    from core.hf_config import default_hf_archive_id
     from core.utils import is_patch_allowed
 except ModuleNotFoundError:  # pragma: no cover - direct script execution fallback
     sys.path.insert(
         0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     )
+    from core.hf_config import default_hf_archive_id
     from core.utils import is_patch_allowed
 
 _REQUEST_SESSION = requests.Session()
@@ -741,7 +745,7 @@ def _build_new_app_config(pkg_info):
         "stable": [version] if version else ["Any"],
         "beta": [experimental_version] if experimental_version else [],
         "strip": True,
-        "archive_id": "ZeNiX",
+        "archive_id": default_hf_archive_id(),
         "options_override": options,
     }
     if vcodes:

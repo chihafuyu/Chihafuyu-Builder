@@ -8,6 +8,8 @@ PRs, which cannot read Actions-scoped secrets), the script logs a
 notice and exits cleanly instead of failing the workflow.
 """
 
+from __future__ import annotations
+
 import os
 import re
 import sys

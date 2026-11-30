@@ -1,5 +1,7 @@
 """Tier 3 Scraper: Archive.org."""
 
+from __future__ import annotations
+
 import os
 
 from bs4 import BeautifulSoup

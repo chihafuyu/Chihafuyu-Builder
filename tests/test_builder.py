@@ -1,5 +1,7 @@
 """Unit tests for the builder's pure parsing and matching helpers."""
 
+from __future__ import annotations
+
 # Test modules legitimately exercise private helpers; the production code
 # keeps the protected-access check enabled.
 # pylint: disable=protected-access
@@ -22,6 +24,7 @@ def _load_module(name, relative_path):
     """Loads a repository module by file path, avoiding static imports."""
     spec = importlib.util.spec_from_file_location(name, REPO_ROOT / relative_path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -249,10 +252,8 @@ def test_load_ecosystems_reads_fallbacks_from_repo_map():
         "https://git.kvkdns.org/kveld9/kveld-extra-morphe-patches/"
         "raw/branch/main/patches-list.json"
     ]
-    assert by_name["hoo-dles"]["fallback_urls"] == [
-        "https://gitgud.io/xiondigital/MorphePatches/"
-        "-/raw/main/hoodles/patches-list.json"
-    ]
+    for removed in ("hoo-dles", "Riky", "venusisjaded"):
+        assert removed not in by_name
 
 
 def test_load_ecosystems_without_repo_map_has_no_hidden_fallback(monkeypatch):

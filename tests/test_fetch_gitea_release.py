@@ -1,10 +1,14 @@
 """Unit tests for the Gitea/Forgejo release fetcher."""
 
+from __future__ import annotations
+
 # Test modules legitimately exercise private helpers; the production code
 # keeps the protected-access check enabled.
 # pylint: disable=protected-access
 
 import importlib.util
+import io
+import json
 import sys
 from pathlib import Path
 
@@ -20,6 +24,7 @@ _SPEC = importlib.util.spec_from_file_location(
     REPO_ROOT / ".github/scripts/fetch_gitea_release.py",
 )
 FETCH = importlib.util.module_from_spec(_SPEC)
+sys.modules["builder_fetch_gitea_release"] = FETCH
 _SPEC.loader.exec_module(FETCH)
 
 
@@ -158,6 +163,71 @@ def test_select_asset_picks_the_matching_mpp():
         ],
     )
     assert FETCH._select_asset(release)["name"] == "patches-2.13.0.mpp"
+
+
+def test_select_asset_prefers_newest_mpp_when_multiple_exist_in_one_release():
+    """When one release bundles old and new .mpp files, only the newest wins."""
+    browzomje_assets = [
+        {
+            "name": "patches-1.21.3.mpp",
+            "browser_download_url": "https://x/patches-1.21.3.mpp",
+            "size": 759,
+        },
+        {
+            "name": "patches-1.21.2.mpp",
+            "browser_download_url": "https://x/patches-1.21.2.mpp",
+            "size": 759,
+        },
+    ]
+    assert (
+        FETCH._select_asset(_release("v1.21.3", False, assets=browzomje_assets))[
+            "name"
+        ]
+        == "patches-1.21.3.mpp"
+    )
+    # Even if an older tag carries a newer asset or prefixed filenames differ.
+    assert (
+        FETCH._select_asset(_release("v1.21.2", False, assets=browzomje_assets))[
+            "name"
+        ]
+        == "patches-1.21.3.mpp"
+    )
+
+    prefixed = [
+        {
+            "name": "browzomje-patches-1.21.2.mpp",
+            "browser_download_url": "https://x/1.21.2",
+            "size": 10,
+        },
+        {
+            "name": "browzomje-patches-1.21.10.mpp",
+            "browser_download_url": "https://x/1.21.10",
+            "size": 10,
+        },
+    ]
+    assert (
+        FETCH._select_asset(_release("latest", False, assets=prefixed))["name"]
+        == "browzomje-patches-1.21.10.mpp"
+    )
+
+    unversioned = [
+        {
+            "name": "patches-old.mpp",
+            "browser_download_url": "https://x/old",
+            "updated_at": "2026-11-29T10:00:00Z",
+        },
+        {
+            "name": "patches-new.mpp",
+            "browser_download_url": "https://x/new",
+            "updated_at": "2026-11-30T10:00:00Z",
+        },
+    ]
+    assert (
+        FETCH._select_asset(_release("v1.0.0", False, assets=unversioned))[
+            "name"
+        ]
+        == "patches-new.mpp"
+    )
 
 
 def test_select_asset_rejects_releases_without_https_mpp():
@@ -311,5 +381,42 @@ def test_main_writes_github_output_on_fallback(monkeypatch, tmp_path, capsys):
     assert capsys.readouterr().out.strip() == "v1.34.2"
     assert gh_out.read_text(encoding="utf-8").splitlines() == [
         "tag=v1.34.2",
+        "resolved_track=stable",
+    ]
+
+
+def test_main_select_asset_json_picks_single_newest_asset(monkeypatch, tmp_path, capsys):
+    """CLI --select-asset-json resolves one newest .mpp asset from release JSON."""
+    gh_out = tmp_path / "github_output"
+    release_payload = {
+        "tag_name": "v1.21.3",
+        "prerelease": False,
+        "draft": False,
+        "assets": [
+            {
+                "name": "patches-1.21.2.mpp",
+                "browser_download_url": "https://example.com/patches-1.21.2.mpp",
+            },
+            {
+                "name": "patches-1.21.3.mpp",
+                "browser_download_url": "https://example.com/patches-1.21.3.mpp",
+            },
+        ],
+    }
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(release_payload)))
+    rc = FETCH.main([
+        "--select-asset-json",
+        "--track",
+        "stable",
+        "--github-output",
+        str(gh_out),
+    ])
+    assert rc == 0
+    parsed = json.loads(capsys.readouterr().out)
+    assert parsed["tag"] == "v1.21.3"
+    assert parsed["asset"] == "patches-1.21.3.mpp"
+    assert parsed["resolved_track"] == "stable"
+    assert gh_out.read_text(encoding="utf-8").splitlines() == [
+        "tag=v1.21.3",
         "resolved_track=stable",
     ]

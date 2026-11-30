@@ -1,5 +1,7 @@
 """Unit tests for artifact_sync."""
 
+from __future__ import annotations
+
 # Test modules legitimately exercise internal helpers cleanly; production code
 # keeps protected-access enabled.
 # pylint: disable=protected-access
@@ -164,10 +166,10 @@ def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
     repo_map.write_text(
         json.dumps(
             {
-                "hoo-dles": {
-                    "repo_url": "hoo-dles/morphe-patches",
+                "raw-fallback": {
+                    "repo_url": "example/raw-fallback-patches",
                     "fallback_urls": [
-                        "https://gitgud.io/xiondigital/MorphePatches/-/raw/main/hoodles/patches-list.json"
+                        "https://example.org/mirror/patches/-/raw/main/patches-list.json"
                     ],
                 },
                 "hushfacebook": {
@@ -194,7 +196,7 @@ def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
     targets = artifact_sync.build_ecosystem_targets(repo_map, "all")
     by_name = {t.name: t for t in targets}
 
-    assert len(by_name["hoo-dles"].repos) == 1
+    assert len(by_name["raw-fallback"].repos) == 1
     assert [r.forge for r in by_name["kveld9"].repos] == ["github", "gitea"]
     assert by_name["kveld9"].folder == "Patches/kveld9"
     assert by_name["hushfacebook"].folder == "Patches/hushfacebook"
@@ -263,6 +265,24 @@ def test_pick_track_release_for_mpp_jar_and_microg_all_apks():
     assert artifact_sync.pick_track_release(
         microg_releases, "dev", microg_ref, "apk_all"
     ) is None
+
+
+def test_pick_track_release_selects_only_newest_mpp_in_multi_asset_release():
+    """Releases bundling two .mpp files (e.g. browzomje) keep only the newest."""
+    ref = artifact_sync.parse_repo_url("browzomje/browzomje-patches")
+    releases = [
+        _release(
+            "v1.21.3",
+            prerelease=False,
+            assets=[
+                _asset("patches-1.21.2.mpp", size=759),
+                _asset("patches-1.21.3.mpp", size=759),
+            ],
+        )
+    ]
+    picked = artifact_sync.pick_track_release(releases, "stable", ref, "mpp")
+    assert picked is not None
+    assert [a.name for a in picked.assets] == ["patches-1.21.3.mpp"]
 
 
 def test_plan_target_files_disambiguates_colliding_asset_names():

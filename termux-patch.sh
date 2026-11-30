@@ -210,6 +210,51 @@ _download_with_cache() {
     mv -f "$tmp" "$dest"
 }
 
+_pick_newest_mpp_url() {
+    local release_json="$1"
+    printf '%s' "$release_json" | jq -r '
+        [ .assets[]?
+          | select(((.name // "") | ascii_downcase | endswith(".mpp"))
+                   and (((.browser_download_url // "") | startswith("https://")))) ]
+        | sort_by([
+            (((.name // "") | ascii_downcase | sub("\\.mpp$"; "")
+              | sub("[-_.+](dev|alpha|pre|preview|beta|experimental|exp|rc).*$"; "")
+              | [scan("[0-9]+") | tonumber])),
+            (if ((.name // "") | ascii_downcase
+                 | test("[-_.+](dev|alpha|pre|preview|beta|experimental|exp|rc)"))
+             then 0 else 1 end),
+            (((.name // "") | [scan("[0-9]+") | tonumber])),
+            (.updated_at // .created_at // ""),
+            (.name // "")
+          ])
+        | (last // empty) | .browser_download_url // empty
+    '
+}
+
+_pick_newest_release_json() {
+    local releases_json="$1" want_pre="$2"
+    printf '%s' "$releases_json" | jq -c --argjson pre "$want_pre" '
+        [ .[]?
+          | select((.draft != true)
+                   and ((.prerelease // false) == $pre)
+                   and any(.assets[]?;
+                           ((.name // "") | ascii_downcase | endswith(".mpp"))
+                           and (((.browser_download_url // "") | startswith("https://"))))) ]
+        | sort_by([
+            (((.tag_name // "") | ltrimstr("v") | ltrimstr("V")
+              | sub("[-_.+](dev|alpha|pre|preview|beta|experimental|exp|rc).*$"; "")
+              | [scan("[0-9]+") | tonumber])),
+            (if ((.tag_name // "") | ascii_downcase
+                 | test("[-_.+](dev|alpha|pre|preview|beta|experimental|exp|rc)"))
+             then 0 else 1 end),
+            (((.tag_name // "") | [scan("[0-9]+") | tonumber])),
+            (.published_at // .created_at // ""),
+            (.tag_name // "")
+          ])
+        | last // empty
+    '
+}
+
 _resolve_patch_url_from_repo() {
     local repo_spec="$1" track="$2"
     repo_spec="${repo_spec%/}"
@@ -237,28 +282,24 @@ _resolve_patch_url_from_repo() {
         curl_cmd+=("-H" "Authorization: Bearer $GITHUB_TOKEN")
     fi
 
-    local api_url api_resp patch_url=""
+    local api_url api_resp release_json="" patch_url=""
     if [[ "$forge" == "github" ]]; then
         if [[ "$track" == "Stable" ]]; then
             api_url="https://api.github.com/repos/${repo_path}/releases/latest"
             api_resp=$("${curl_cmd[@]}" "$api_url") || return 1
-            patch_url=$(printf '%s' "$api_resp" | jq -r '
-                .assets[]? | select(.name | ascii_downcase | endswith(".mpp"))
-                | .browser_download_url' | tail -n1) || true
+            patch_url=$(_pick_newest_mpp_url "$api_resp") || true
         else
-            api_url="https://api.github.com/repos/${repo_path}/releases"
+            api_url="https://api.github.com/repos/${repo_path}/releases?per_page=100"
             api_resp=$("${curl_cmd[@]}" "$api_url") || return 1
-            patch_url=$(printf '%s' "$api_resp" | jq -r '
-                [ .[] | select(.draft != true and .prerelease == true)
-                  | .assets[]? | select(.name | ascii_downcase | endswith(".mpp"))
-                  | .browser_download_url ] | first // empty') || true
+            release_json=$(_pick_newest_release_json "$api_resp" "true") || true
+            if [[ -n "$release_json" ]]; then
+                patch_url=$(_pick_newest_mpp_url "$release_json") || true
+            fi
             if [[ -z "$patch_url" || "$patch_url" == "null" ]]; then
                 echo -e "${YELLOW}[WARN] No pre-release .mpp in ${repo_path}; falling back to stable.${NC}" >&2
                 api_url="https://api.github.com/repos/${repo_path}/releases/latest"
                 api_resp=$("${curl_cmd[@]}" "$api_url") || return 1
-                patch_url=$(printf '%s' "$api_resp" | jq -r '
-                    .assets[]? | select(.name | ascii_downcase | endswith(".mpp"))
-                    | .browser_download_url' | tail -n1) || true
+                patch_url=$(_pick_newest_mpp_url "$api_resp") || true
             fi
         fi
     else
@@ -266,16 +307,16 @@ _resolve_patch_url_from_repo() {
         api_resp=$("${curl_cmd[@]}" "$api_url") || return 1
         local want_pre="false"
         [[ "$track" != "Stable" ]] && want_pre="true"
-        patch_url=$(printf '%s' "$api_resp" | jq -r --argjson pre "$want_pre" '
-            [ .[] | select(.draft != true and ((.prerelease // false) == $pre))
-              | .assets[]? | select(.name | ascii_downcase | endswith(".mpp"))
-              | .browser_download_url ] | first // empty') || true
+        release_json=$(_pick_newest_release_json "$api_resp" "$want_pre") || true
+        if [[ -n "$release_json" ]]; then
+            patch_url=$(_pick_newest_mpp_url "$release_json") || true
+        fi
         if [[ ( -z "$patch_url" || "$patch_url" == "null" ) && "$want_pre" == "true" ]]; then
             echo -e "${YELLOW}[WARN] No experimental/pre-release .mpp in https://${host}/${repo_path}; falling back to stable.${NC}" >&2
-            patch_url=$(printf '%s' "$api_resp" | jq -r '
-                [ .[] | select(.draft != true and ((.prerelease // false) == false))
-                  | .assets[]? | select(.name | ascii_downcase | endswith(".mpp"))
-                  | .browser_download_url ] | first // empty') || true
+            release_json=$(_pick_newest_release_json "$api_resp" "false") || true
+            if [[ -n "$release_json" ]]; then
+                patch_url=$(_pick_newest_mpp_url "$release_json") || true
+            fi
         fi
     fi
 

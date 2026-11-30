@@ -12,6 +12,8 @@ a replacement upload succeeds. The vault is a separate dataset from the
 patched-output uploads in ``.github/scripts/hf_upload.py``.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -36,12 +38,22 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 try:
     from core.apk_manifest import read_version_name, versions_match
     from core.context import Context, RateLimiter, vault_filename
+    from core.hf_config import (
+        DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
+        HF_REPO_RE,
+        resolve_source_dataset_id,
+    )
     from core.utils import _safe_filename, get_scraper, verify_file_hash
 except ModuleNotFoundError:  # pragma: no cover - direct script execution fallback
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     from core.apk_manifest import read_version_name, versions_match
     from core.context import Context, RateLimiter, vault_filename
+    from core.hf_config import (
+        DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
+        HF_REPO_RE,
+        resolve_source_dataset_id,
+    )
     from core.utils import _safe_filename, get_scraper, verify_file_hash
 
 try:
@@ -60,15 +72,10 @@ except ImportError:  # pragma: no cover - local download-only installs
     HF_AVAILABLE = False
 
 
-DEFAULT_HF_USER = "chihafuyu"
-DEFAULT_HF_DATASET_ENV = "HF_SOURCE_DATASET_ID"
 MANIFEST_FILENAME = "vault_manifest.json"
 ARTIFACT_EXTENSIONS = (".apk", ".xapk", ".apkm", ".apks")
 ECOSYSTEM_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 PACKAGE_RE = re.compile(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+\Z")
-HF_REPO_RE = re.compile(
-    r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*\Z"
-)
 UPLOAD_BATCH_FILES = 10
 UPLOAD_BATCH_BYTES = 1536 * 1024 * 1024
 DEFAULT_MAX_RUNTIME_SECONDS = 19800
@@ -344,18 +351,9 @@ def _matched_tokens(
 
 def _resolve_repo(app_data: dict[str, Any], override: str) -> str:
     """Resolves the per-app HuggingFace dataset repository."""
-    explicit = override.strip() if override else ""
-    if not explicit:
-        explicit = str(app_data.get("hf_repo") or "").strip()
-
-    if explicit:
-        repo = explicit
-    else:
-        archive_id = str(app_data.get("archive_id") or "").strip()
-        if not archive_id:
-            raise ConfigError("missing archive_id/hf_repo")
-        hf_user = str(app_data.get("hf_user") or DEFAULT_HF_USER).strip()
-        repo = f"{hf_user}/{archive_id}"
+    repo = resolve_source_dataset_id(app_data, override=override)
+    if not repo:
+        raise ConfigError("missing archive_id/hf_repo")
 
     if not HF_REPO_RE.fullmatch(repo):
         raise ConfigError(f"invalid HuggingFace dataset id {repo!r}")
@@ -1439,11 +1437,19 @@ def run(args: argparse.Namespace) -> int:
 
     custom_pins = _parse_custom_versions(args.custom_version)
     hf_override = (args.hf_dataset or "").strip()
-    if not hf_override:
-        hf_override = os.getenv(DEFAULT_HF_DATASET_ENV, "").strip()
     if hf_override and not HF_REPO_RE.fullmatch(hf_override):
         return _config_failure(
             out_dir, f"invalid --hf-dataset value {hf_override!r}"
+        )
+    env_hf_dataset = os.getenv(DEFAULT_HF_DATASET_ENV, "").strip()
+    if (
+        not hf_override
+        and env_hf_dataset
+        and not HF_REPO_RE.fullmatch(env_hf_dataset)
+    ):
+        return _config_failure(
+            out_dir,
+            f"invalid {DEFAULT_HF_DATASET_ENV} value {env_hf_dataset!r}",
         )
 
     plans, plan_errors, matched_tokens = _build_plans(

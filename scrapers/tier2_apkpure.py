@@ -1,5 +1,7 @@
 """Tier 2 Scraper: APKPure."""
 
+from __future__ import annotations
+
 import os
 import tempfile
 

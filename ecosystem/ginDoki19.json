@@ -1,0 +1,304 @@
+{
+    "ginDoki19": {
+        "apps": {
+            "1dm": {
+                "package": "idm.internet.download.manager",
+                "search_term": "1DM",
+                "stable": [
+                    "20.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Browser setup prompts only once": {
+                        "enabled": false
+                    },
+                    "Preset browser settings": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "30257",
+                    "armeabi-v7a": "30257",
+                    "x86_64": "30257",
+                    "x86": "30257"
+                },
+                "force_bundle": true
+            },
+            "adguard": {
+                "package": "com.adguard.android",
+                "search_term": "AdGuard",
+                "stable": [
+                    "4.16.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "42421001",
+                    "armeabi-v7a": "42421001",
+                    "x86_64": "42421001",
+                    "x86": "42421001"
+                }
+            },
+            "apk-decompiler": {
+                "package": "com.apktools.app.decompile",
+                "search_term": "APK Decompiler",
+                "stable": [
+                    "4.12.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "4120",
+                    "armeabi-v7a": "4120"
+                }
+            },
+            "crexify-tv": {
+                "package": "com.crexify.tv",
+                "search_term": "CrexiFy TV",
+                "stable": [
+                    "4.5"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Pin favourite categories to the top": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "12",
+                    "armeabi-v7a": "12",
+                    "x86_64": "12",
+                    "x86": "12"
+                }
+            },
+            "cricfy-tv": {
+                "package": "com.cricfytv.sports",
+                "search_term": "CRICFy TV",
+                "stable": [
+                    "7.5"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Pin favourite categories to the top": {
+                        "enabled": false
+                    },
+                    "Remove ads, proxy & restrictions": {
+                        "enabled": true,
+                        "options": {
+                            "bypassEnvironmentChecks": false,
+                            "stripNativeBloat": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "55",
+                    "armeabi-v7a": "55",
+                    "x86_64": "55",
+                    "x86": "55"
+                }
+            },
+            "cricz-tv": {
+                "package": "com.pro.cricztv",
+                "search_term": "CricZ TV",
+                "stable": [
+                    "7.3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Pin favourite categories to the top": {
+                        "enabled": false
+                    },
+                    "Remove ads, telemetry & restrictions": {
+                        "enabled": true,
+                        "options": {
+                            "bypassEnvironmentChecks": false,
+                            "stripNativeAndTelemetryBloat": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "10",
+                    "armeabi-v7a": "10",
+                    "x86_64": "10",
+                    "x86": "10"
+                }
+            },
+            "daylio": {
+                "package": "net.daylio",
+                "search_term": "Daylio",
+                "stable": [
+                    "1.72.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Google Drive backup via MicroG RE": {
+                        "enabled": false
+                    },
+                    "Remove tracking & marketing": {
+                        "enabled": true,
+                        "options": {
+                            "removeSpecialOffers": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "291",
+                    "armeabi-v7a": "291",
+                    "x86_64": "291",
+                    "x86": "291"
+                },
+                "force_bundle": true
+            },
+            "mx-player": {
+                "package": "com.mxtech.videoplayer.ad",
+                "search_term": "MX Player",
+                "stable": [
+                    "3.4.3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Custom codec": {
+                        "enabled": false,
+                        "options": {
+                            "allowUnverifiedCodec": false
+                        }
+                    },
+                    "Remove bottom navigation bar": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2001003553",
+                    "armeabi-v7a": "2001003553"
+                }
+            },
+            "playfy-tv": {
+                "package": "com.playfy.tv",
+                "search_term": "Playfy TV",
+                "stable": [
+                    "1.7"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Pin favourite categories to the top": {
+                        "enabled": false
+                    },
+                    "Remove ads, telemetry & restrictions": {
+                        "enabled": true,
+                        "options": {
+                            "bypassEnvironmentChecks": false,
+                            "stripNativeAndTelemetryBloat": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "8",
+                    "armeabi-v7a": "8",
+                    "x86_64": "8",
+                    "x86": "8"
+                }
+            },
+            "playz-tv": {
+                "package": "com.playz.tv",
+                "search_term": "PlayZ TV",
+                "stable": [
+                    "2.3.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Pin favourite categories to the top": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "8",
+                    "armeabi-v7a": "8",
+                    "x86_64": "8",
+                    "x86": "8"
+                }
+            },
+            "sk-tech-tv": {
+                "package": "com.live.sktechtv",
+                "search_term": "SK Tech TV",
+                "stable": [
+                    "2.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Keep playback controls hidden": {
+                        "enabled": false
+                    },
+                    "Pin favourite categories": {
+                        "enabled": false
+                    },
+                    "Remove ads and telemetry": {
+                        "enabled": true,
+                        "options": {
+                            "bypassEnvironmentChecks": false,
+                            "disableWebActivity": false,
+                            "marqueeOn": false,
+                            "stripNativeAndTelemetryBloat": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "18",
+                    "armeabi-v7a": "18",
+                    "x86_64": "18",
+                    "x86": "18"
+                }
+            },
+            "wps-office": {
+                "package": "cn.wps.moffice_eng",
+                "search_term": "WPS Office",
+                "stable": [
+                    "26.11.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Google sign-in via MicroG RE": {
+                        "enabled": false
+                    },
+                    "Unlock premium features": {
+                        "enabled": true,
+                        "options": {
+                            "denyAiPrivileges": false,
+                            "passSignatureCheck": false,
+                            "reportAdGateOffline": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1651",
+                    "armeabi-v7a": "1651",
+                    "x86_64": "1651",
+                    "x86": "1651"
+                }
+            }
+        }
+    }
+}

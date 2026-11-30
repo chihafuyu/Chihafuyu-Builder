@@ -1,13 +1,14 @@
 """Tier 0 Scraper: HuggingFace Datasets."""
 
+from __future__ import annotations
+
 from urllib.parse import quote
 
 from core.context import Context, vault_filename
+from core.hf_config import HF_REPO_RE, resolve_source_dataset_id
 from .base import BaseScraper
 from ._common import probe_and_download
 
-
-DEFAULT_HF_USER = "chihafuyu"
 HF_EXTENSIONS = (".apk", ".xapk", ".apkm", ".apks")
 
 
@@ -21,15 +22,17 @@ class HuggingfaceScraper(BaseScraper):
 
     @staticmethod
     def _resolve_repo(ctx: Context) -> str | None:
-        """Resolves the HuggingFace repo id, validating that inputs exist."""
-        explicit = ctx.app_data.get("hf_repo")
-        if explicit:
-            return explicit
-        archive_id = ctx.app_data.get("archive_id")
-        if not archive_id:
+        """Resolves and validates the HuggingFace repo ID."""
+        repo = resolve_source_dataset_id(ctx.app_data)
+        if not repo:
             return None
-        hf_user = ctx.app_data.get("hf_user", DEFAULT_HF_USER)
-        return f"{hf_user}/{archive_id}"
+        if not HF_REPO_RE.fullmatch(repo):
+            print(
+                f"[WARN] Invalid HuggingFace dataset id {repo!r}; "
+                "skipping Tier 0."
+            )
+            return None
+        return repo
 
     @staticmethod
     def _build_url(hf_repo: str, filename: str) -> str:

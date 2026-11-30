@@ -99,6 +99,8 @@ name: ⚙️ Core Patcher Engine
         required: false
       HF_DATASET_ID:
         required: false
+      HF_SOURCE_DATASET_ID:
+        required: false
       PATCH_SOURCE_TOKEN:
         required: false
 
@@ -491,44 +493,45 @@ jobs:
               fi
               echo "PATCHES_VERSION=$PATCH_TAG" >> "$GITHUB_ENV"
             else
-              RESOLVED_TRACK="$PATCH_TRACK"
               if [[ "$PATCH_TRACK" == "experimental" ]]; then
-                JQ_FLTR='add | map(select(.prerelease==true and .draft==false))'
-                JQ_FLTR="${JQ_FLTR} | .[].tag_name"
-                PATCH_TAG="$(gh api "repos/$REPO_PATH/releases" \
-                  --paginate | jq -r -s "$JQ_FLTR" | sort -V | tail -n 1)"
-                if [[ -z "$PATCH_TAG" ]]; then
-                  echo "::warning::No patches pre-release found in" \
-                    "$TARGET_REPO_URL; falling back to latest stable release."
-                  PATCH_TAG="$(gh api "repos/$REPO_PATH/releases/latest" \
-                    | jq -r '.tag_name // empty')"
-                  RESOLVED_TRACK="stable"
-                fi
+                SELECTION_JSON="$(gh api "repos/$REPO_PATH/releases" \
+                  --paginate | jq -s 'add // []' \
+                  | python .github/scripts/fetch_gitea_release.py \
+                    --select-asset-json --track experimental \
+                    --github-output "$GITHUB_OUTPUT")"
               else
-                PATCH_TAG="$(gh api "repos/$REPO_PATH/releases/latest" \
-                  | jq -r '.tag_name // empty')"
+                SELECTION_JSON="$(gh api \
+                  "repos/$REPO_PATH/releases/latest" \
+                  | python .github/scripts/fetch_gitea_release.py \
+                    --select-asset-json --track stable \
+                    --github-output "$GITHUB_OUTPUT")"
               fi
-              if [[ -z "$PATCH_TAG" ]]; then
-                echo "::error::No patches release found in" \
+
+              PATCH_TAG="$(jq -r '.tag // empty' <<<"$SELECTION_JSON")"
+              SELECTED_ASSET="$(jq -r '.asset // empty' \
+                <<<"$SELECTION_JSON")"
+              if [[ -z "$PATCH_TAG" || -z "$SELECTED_ASSET" ]]; then
+                echo "::error::Failed to resolve patches release from" \
                   "$TARGET_REPO_URL"
                 exit 1
               fi
 
+              echo "[INFO] Fetching newest bundle '$SELECTED_ASSET'" \
+                "from '$PATCH_TAG'..."
               MPP_DIR=".patches_download"
               rm -rf "$MPP_DIR"
               mkdir -p "$MPP_DIR"
               retry gh release download "$PATCH_TAG" -R "$REPO_PATH" \
-                --pattern "*.mpp" -D "$MPP_DIR"
+                --pattern "$SELECTED_ASSET" -D "$MPP_DIR"
 
-              mapfile -t MPPS < <(find "$MPP_DIR" -maxdepth 1 -type f \
-                -name '*.mpp' -print | sort -V)
-              if (( ${#MPPS[@]} == 0 )); then
-                echo "::error::No .mpp patch bundle downloaded"
+              if [[ ! -s "$MPP_DIR/$SELECTED_ASSET" ]]; then
+                echo "::error::Downloaded .mpp bundle missing or empty:" \
+                  "$SELECTED_ASSET"
                 exit 1
               fi
-              mv -- "${MPPS[${#MPPS[@]}-1]}" patches.mpp
+              mv -- "$MPP_DIR/$SELECTED_ASSET" patches.mpp
+              rm -rf "$MPP_DIR"
               echo "PATCHES_VERSION=$PATCH_TAG" >> "$GITHUB_ENV"
-              echo "resolved_track=$RESOLVED_TRACK" >> "$GITHUB_OUTPUT"
             fi
           fi
 
@@ -582,6 +585,7 @@ jobs:
           PLAY_EMAIL: ${{ secrets.PLAY_EMAIL }}
           PLAY_AAS_TOKEN: ${{ secrets.PLAY_AAS_TOKEN }}
           DEVICE_PROPERTIES_B64: ${{ secrets.DEVICE_PROPERTIES_B64 }}
+          HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}
           INPUT_ECOSYSTEM: ${{ inputs.ecosystem }}
           INPUT_APPS: ${{ inputs.apps }}
           INPUT_ARCH: ${{ inputs.architecture }}

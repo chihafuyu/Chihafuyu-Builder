@@ -38,14 +38,11 @@
     "dh6k": {
         "repo_url": "dh6k/morphe-patches"
     },
+    "ginDoki19": {
+        "repo_url": "ginDoki19/GinArena-patch"
+    },
     "heval99": {
         "repo_url": "heval99/Heval-Morphe-Patches"
-    },
-    "hoo-dles": {
-        "repo_url": "hoo-dles/morphe-patches",
-        "fallback_urls": [
-            "https://gitgud.io/xiondigital/MorphePatches/-/raw/main/hoodles/patches-list.json"
-        ]
     },
     "hushfacebook": {
         "repo_url": "SysAdminDoc/HushFacebook",
@@ -150,9 +147,6 @@
     "rabilrbl": {
         "repo_url": "rabilrbl/fluffy-patches"
     },
-    "Riky": {
-        "repo_url": "riky-dev/morphe-patches"
-    },
     "rushiranpise": {
         "repo_url": "rushiranpise/morphe-patches"
     },
@@ -179,9 +173,6 @@
     },
     "toidicakhia": {
         "repo_url": "toidicakhia/morphe-app-patches"
-    },
-    "venusisjaded": {
-        "repo_url": "VenusIsJaded/Venus-Patches"
     },
     "vortexnode": {
         "repo_url": "vortexnode/SBrowserX"

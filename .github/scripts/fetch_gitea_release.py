@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -31,6 +32,13 @@ DOWNLOAD_ATTEMPTS = 3
 DOWNLOAD_BACKOFF_SECONDS = 2.0
 VERSION_HEAD_RE = re.compile(r"^(\d+(?:\.\d+)*)(.*)$")
 VERSION_SPLIT_RE = re.compile(r"[._+-]+")
+ASSET_SEMVER_RE = re.compile(
+    r"(?:^|.*[-_.])[vV]?(\d+\.\d+(?:\.\d+)*(?:[-_.+]"
+    r"(?:dev|alpha|pre|preview|beta|experimental|exp|rc|snapshot|hotfix|fix)"
+    r"[A-Za-z0-9._-]*|-\d+)?)\Z",
+    re.IGNORECASE,
+)
+ASSET_INT_RE = re.compile(r"(?:^|.*[-_.])[vV]?(\d+)\Z")
 PRE_STAGE_RANKS = {
     "dev": 0,
     "alpha": 1,
@@ -208,8 +216,20 @@ def _select_release(
     return best, "stable"
 
 
+def _extract_asset_version(name: str) -> str:
+    """Extract the embedded version token from an .mpp asset filename."""
+    stem = re.sub(r"\.mpp$", "", name, flags=re.IGNORECASE).strip()
+    match = ASSET_SEMVER_RE.match(stem)
+    if match:
+        return match.group(1)
+    int_match = ASSET_INT_RE.match(stem)
+    if int_match:
+        return int_match.group(1)
+    return re.sub(r"^patches[-_.]?", "", stem, flags=re.IGNORECASE)
+
+
 def _select_asset(release: dict[str, Any]) -> dict[str, Any]:
-    """Choose the best .mpp asset from a release."""
+    """Choose the single newest valid .mpp asset from a release."""
     assets = [
         asset
         for asset in release.get("assets") or []
@@ -220,7 +240,7 @@ def _select_asset(release: dict[str, Any]) -> dict[str, Any]:
             f"Release {release.get('tag_name')} has no .mpp asset"
         )
 
-    tag = str(release.get("tag_name") or "")
+    tag = str(release.get("tag_name") or "").strip()
     tag_variants = sorted({tag, tag.lstrip("vV")}, key=len, reverse=True)
 
     def _matches_tag(asset_name: str) -> bool:
@@ -234,27 +254,23 @@ def _select_asset(release: dict[str, Any]) -> dict[str, Any]:
             for variant in tag_variants
         )
 
-    matching = [
-        asset for asset in assets if _matches_tag(str(asset.get("name", "")))
-    ]
-    if not matching:
-        matching = [
-            asset
-            for asset in assets
-            if any(
-                variant and variant in str(asset.get("name", ""))
-                for variant in tag_variants
-            )
-        ]
-    pool = matching or assets
-
     def asset_key(asset: dict[str, Any]) -> tuple[Any, ...]:
         name = str(asset.get("name", ""))
-        stem = re.sub(r"\.mpp$", "", name, flags=re.IGNORECASE)
-        stem = re.sub(r"^patches[-_.]?", "", stem, flags=re.IGNORECASE)
-        return _version_key(stem)
+        v_key = _version_key(_extract_asset_version(name))
+        has_version = bool(v_key[0])
+        sortable_ver = v_key if has_version else ()
+        timestamp = str(
+            asset.get("updated_at") or asset.get("created_at") or ""
+        )
+        return (
+            has_version,
+            sortable_ver,
+            _matches_tag(name),
+            timestamp,
+            name,
+        )
 
-    return max(pool, key=asset_key)
+    return max(assets, key=asset_key)
 
 
 def _validate_https_url(url: str) -> None:
@@ -409,10 +425,40 @@ def _write_github_output(path: str, tag: str, resolved_track: str) -> None:
         handle.write(f"resolved_track={resolved_track}\n")
 
 
+def _select_asset_from_payload(
+    raw_json: str, track: str
+) -> dict[str, str]:
+    """Resolve the newest release (if list) and its single newest .mpp asset."""
+    payload = json.loads(raw_json)
+    if isinstance(payload, list):
+        release, resolved_track = _select_release(payload, track)
+    elif isinstance(payload, dict):
+        if payload.get("draft"):
+            raise RuntimeError("Selected release is a draft")
+        release = payload
+        resolved_track = "experimental" if release.get("prerelease") else "stable"
+    else:
+        raise RuntimeError("Expected release object or list JSON")
+
+    tag = str(release.get("tag_name") or "").strip()
+    if not tag or "\n" in tag or "\r" in tag:
+        raise RuntimeError("Release has an invalid tag name")
+    asset = _select_asset(release)
+    name = str(asset.get("name") or "").strip()
+    if not name or "/" in name or "\\" in name or "\n" in name or "\r" in name:
+        raise RuntimeError(f"Unsafe .mpp asset filename: {name!r}")
+    return {
+        "tag": tag,
+        "resolved_track": resolved_track,
+        "asset": name,
+        "url": str(asset.get("browser_download_url") or ""),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse arguments, fetch the release, and print its tag."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", required=True, help="https://host/owner/repo")
+    parser.add_argument("--repo", default="", help="https://host/owner/repo")
     parser.add_argument(
         "--track",
         required=True,
@@ -420,11 +466,16 @@ def main(argv: list[str] | None = None) -> int:
         choices=("stable", "experimental", "pre-release", "prerelease"),
         help="Release channel to fetch",
     )
-    parser.add_argument("--output", required=True, help="Path for the .mpp file")
+    parser.add_argument("--output", default="", help="Path for the .mpp file")
     parser.add_argument(
         "--github-output",
         default="",
         help="Optional GITHUB_OUTPUT file to append tag and resolved_track",
+    )
+    parser.add_argument(
+        "--select-asset-json",
+        action="store_true",
+        help="Read GitHub/Gitea release JSON from stdin and print chosen asset JSON.",
     )
     args = parser.parse_args(argv)
     track = (
@@ -432,6 +483,24 @@ def main(argv: list[str] | None = None) -> int:
         if args.track in ("pre-release", "prerelease")
         else args.track
     )
+    if args.select_asset_json:
+        try:
+            selection = _select_asset_from_payload(sys.stdin.read(), track)
+            if args.github_output:
+                _write_github_output(
+                    args.github_output,
+                    selection["tag"],
+                    selection["resolved_track"],
+                )
+        except (OSError, RuntimeError, ValueError, json.JSONDecodeError) as err:
+            _error(str(err))
+            return 1
+        print(json.dumps(selection))
+        return 0
+
+    if not args.repo or not args.output:
+        parser.error("--repo and --output are required unless --select-asset-json is set")
+
     try:
         tag, resolved_track = resolve_and_fetch_release(
             args.repo, track, args.output
