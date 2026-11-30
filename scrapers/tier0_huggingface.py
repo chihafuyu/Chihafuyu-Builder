@@ -5,7 +5,7 @@ from __future__ import annotations
 from urllib.parse import quote
 
 from core.context import Context, vault_filename
-from core.hf_config import resolve_source_dataset_id
+from core.hf_config import HF_REPO_RE, resolve_source_dataset_id
 from .base import BaseScraper
 from ._common import probe_and_download
 
@@ -22,8 +22,17 @@ class HuggingfaceScraper(BaseScraper):
 
     @staticmethod
     def _resolve_repo(ctx: Context) -> str | None:
-        """Resolves the HuggingFace repo id, validating that inputs exist."""
-        return resolve_source_dataset_id(ctx.app_data)
+        """Resolves and validates the HuggingFace repo ID."""
+        repo = resolve_source_dataset_id(ctx.app_data)
+        if not repo:
+            return None
+        if not HF_REPO_RE.fullmatch(repo):
+            print(
+                f"[WARN] Invalid HuggingFace dataset id {repo!r}; "
+                "skipping Tier 0."
+            )
+            return None
+        return repo
 
     @staticmethod
     def _build_url(hf_repo: str, filename: str) -> str:

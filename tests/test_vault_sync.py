@@ -1294,14 +1294,17 @@ def test_hf_config_env_overrides_across_tier0_and_sync(monkeypatch, tmp_path):
     assert hf_config.default_hf_dataset() == "forkuser/ForkVault"
     assert artifact.resolve_hf_dataset() == "forkuser/ForkVault"
     assert VAULT._resolve_repo({"archive_id": "ZeNiX"}, "") == "forkuser/ZeNiX"
-    ctx = CONTEXT.Context(
-        scraper=None,
-        app_data={"package": "com.example.app", "archive_id": "ZeNiX"},
-        target_ver="1.0",
-        arch="arm64-v8a",
-        out_dir=str(tmp_path),
-        limiter=CONTEXT.RateLimiter(0.0),
-    )
+    def make_ctx(app_data):
+        return CONTEXT.Context(
+            scraper=None,
+            app_data=app_data,
+            target_ver="1.0",
+            arch="arm64-v8a",
+            out_dir=str(tmp_path),
+            limiter=CONTEXT.RateLimiter(0.0),
+        )
+
+    ctx = make_ctx({"package": "com.example.app", "archive_id": "ZeNiX"})
     assert tier0.HuggingfaceScraper._resolve_repo(ctx) == "forkuser/ZeNiX"
     built_entry = auto_cfg._build_new_app_config(
         {"package": "com.example.app", "name": "Example", "patches": {}}
@@ -1311,6 +1314,79 @@ def test_hf_config_env_overrides_across_tier0_and_sync(monkeypatch, tmp_path):
     monkeypatch.setenv("HF_SOURCE_DATASET_ID", "customorg/CustomDataset")
     assert hf_config.default_hf_user() == "customorg"
     assert hf_config.default_hf_archive_id() == "CustomDataset"
+    assert hf_config.default_hf_dataset() == "customorg/CustomDataset"
     assert artifact.resolve_hf_dataset() == "customorg/CustomDataset"
+    assert "or customorg/CustomDataset)." in artifact.build_parser().format_help()
+    assert not hasattr(artifact, "DEFAULT_HF_DATASET")
     assert VAULT._resolve_repo({"archive_id": "ZeNiX"}, "") == "customorg/CustomDataset"
     assert tier0.HuggingfaceScraper._resolve_repo(ctx) == "customorg/CustomDataset"
+
+    # Per-app hf_repo pin takes precedence over env HF_SOURCE_DATASET_ID,
+    # whereas an explicit CLI override still wins.
+    pinned = {"package": "com.example.pinned", "hf_repo": "pinned/custom"}
+    assert (
+        tier0.HuggingfaceScraper._resolve_repo(make_ctx(pinned))
+        == "pinned/custom"
+    )
+    assert VAULT._resolve_repo(pinned, "") == "pinned/custom"
+    assert VAULT._resolve_repo(pinned, "cli/override") == "cli/override"
+
+    # Opt-out apps (neither hf_repo nor archive_id) stay disabled even when
+    # HF_SOURCE_DATASET_ID is set.
+    optout = {"package": "com.example.optout"}
+    assert tier0.HuggingfaceScraper._resolve_repo(make_ctx(optout)) is None
+    with pytest.raises(VAULT.ConfigError, match="missing archive_id/hf_repo"):
+        VAULT._resolve_repo(optout, "")
+
+    # End-to-end vault_sync.run keeps hf_repo when HF_SOURCE_DATASET_ID is set.
+    eco_root = tmp_path / "vault_repo"
+    _write_ecosystem(
+        eco_root,
+        "eco",
+        {"pinned": True},
+        {
+            "pinned": {
+                "package": "com.example.pinned",
+                "stable": ["1.0.0"],
+                "beta": [],
+                "hf_repo": "pinned/custom",
+            }
+        },
+    )
+    out_dir = tmp_path / "vault_out"
+    assert (
+        VAULT.run(
+            VAULT.parse_arguments([
+                "--ecosystems",
+                "eco",
+                "--dry-run",
+                "--repo-root",
+                str(eco_root),
+                "--output-dir",
+                str(out_dir),
+            ])
+        )
+        == 0
+    )
+    dry_summary = json.loads(
+        (out_dir / "vault-sync-summary.json").read_text(encoding="utf-8")
+    )
+    assert dry_summary["results"][0]["repo"] == "pinned/custom"
+
+    # Malformed HF_SOURCE_DATASET_ID must never cause default_* inconsistencies
+    # or bypass dataset validation in Tier 0 / vault_sync / artifact_sync.
+    for bad_repo in ("noslash", "/repo", "owner/", "a/b/c"):
+        monkeypatch.setenv("HF_SOURCE_DATASET_ID", bad_repo)
+        expected_fallback = (
+            f"{hf_config.default_hf_user()}/{hf_config.default_hf_archive_id()}"
+        )
+        assert expected_fallback == "forkuser/ForkVault"
+        assert hf_config.default_hf_dataset() == expected_fallback
+        assert tier0.HuggingfaceScraper._resolve_repo(ctx) is None
+        with pytest.raises(VAULT.ConfigError, match="invalid HuggingFace dataset"):
+            VAULT._resolve_repo({"archive_id": "ZeNiX"}, "")
+        with pytest.raises(artifact.ConfigError, match="Invalid HuggingFace dataset"):
+            artifact.resolve_hf_dataset()
+
+    bad_ctx = make_ctx({"package": "com.example.bad", "hf_repo": "a/b/c"})
+    assert tier0.HuggingfaceScraper._resolve_repo(bad_ctx) is None

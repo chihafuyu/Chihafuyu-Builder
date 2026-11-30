@@ -34,6 +34,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 try:
     from core.hf_config import (
         DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
+        HF_REPO_RE,
         default_hf_dataset,
     )
     from core.repo_url import RepoRef, parse_repo_url
@@ -43,6 +44,7 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution fallba
         sys.path.insert(0, str(REPO_ROOT))
     from core.hf_config import (
         DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
+        HF_REPO_RE,
         default_hf_dataset,
     )
     from core.repo_url import RepoRef, parse_repo_url
@@ -65,14 +67,10 @@ except ImportError:  # pragma: no cover - local download-only installs
 
 
 REPO_MAP_PATH = REPO_ROOT / "repo_map.json"
-DEFAULT_HF_DATASET = default_hf_dataset()
 ROOT_PREFIX = "Patches"
 MANIFEST_PATH = f"{ROOT_PREFIX}/artifacts_manifest.json"
 
 ECOSYSTEM_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
-HF_REPO_RE = re.compile(
-    r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*\Z"
-)
 TRACKS = ("stable", "dev")
 MAX_GITHUB_PAGES = 5
 REQUEST_TIMEOUT = 30
@@ -204,7 +202,11 @@ def _parse_csv(raw_value: str) -> list[str]:
 
 def resolve_hf_dataset(cli_value: str = "") -> str:
     """Resolves and validates the target HuggingFace dataset repository."""
-    candidate = cli_value.strip() or default_hf_dataset()
+    candidate = (
+        cli_value.strip()
+        or (os.environ.get(DEFAULT_HF_DATASET_ENV) or "").strip()
+        or default_hf_dataset()
+    )
     if not HF_REPO_RE.fullmatch(candidate):
         raise ConfigError(
             f"Invalid HuggingFace dataset ID {candidate!r}; "
@@ -1612,7 +1614,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="",
         help=(
             f"Override target HuggingFace dataset (default env "
-            f"{DEFAULT_HF_DATASET_ENV} or {DEFAULT_HF_DATASET})."
+            f"{DEFAULT_HF_DATASET_ENV} or {default_hf_dataset()})."
         ),
     )
     parser.add_argument(

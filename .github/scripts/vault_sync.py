@@ -40,6 +40,7 @@ try:
     from core.context import Context, RateLimiter, vault_filename
     from core.hf_config import (
         DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
+        HF_REPO_RE,
         resolve_source_dataset_id,
     )
     from core.utils import _safe_filename, get_scraper, verify_file_hash
@@ -50,6 +51,7 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution fallba
     from core.context import Context, RateLimiter, vault_filename
     from core.hf_config import (
         DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
+        HF_REPO_RE,
         resolve_source_dataset_id,
     )
     from core.utils import _safe_filename, get_scraper, verify_file_hash
@@ -74,9 +76,6 @@ MANIFEST_FILENAME = "vault_manifest.json"
 ARTIFACT_EXTENSIONS = (".apk", ".xapk", ".apkm", ".apks")
 ECOSYSTEM_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 PACKAGE_RE = re.compile(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+\Z")
-HF_REPO_RE = re.compile(
-    r"[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*\Z"
-)
 UPLOAD_BATCH_FILES = 10
 UPLOAD_BATCH_BYTES = 1536 * 1024 * 1024
 DEFAULT_MAX_RUNTIME_SECONDS = 19800
@@ -1438,11 +1437,19 @@ def run(args: argparse.Namespace) -> int:
 
     custom_pins = _parse_custom_versions(args.custom_version)
     hf_override = (args.hf_dataset or "").strip()
-    if not hf_override:
-        hf_override = os.getenv(DEFAULT_HF_DATASET_ENV, "").strip()
     if hf_override and not HF_REPO_RE.fullmatch(hf_override):
         return _config_failure(
             out_dir, f"invalid --hf-dataset value {hf_override!r}"
+        )
+    env_hf_dataset = os.getenv(DEFAULT_HF_DATASET_ENV, "").strip()
+    if (
+        not hf_override
+        and env_hf_dataset
+        and not HF_REPO_RE.fullmatch(env_hf_dataset)
+    ):
+        return _config_failure(
+            out_dir,
+            f"invalid {DEFAULT_HF_DATASET_ENV} value {env_hf_dataset!r}",
         )
 
     plans, plan_errors, matched_tokens = _build_plans(
