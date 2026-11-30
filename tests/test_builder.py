@@ -252,10 +252,8 @@ def test_load_ecosystems_reads_fallbacks_from_repo_map():
         "https://git.kvkdns.org/kveld9/kveld-extra-morphe-patches/"
         "raw/branch/main/patches-list.json"
     ]
-    assert by_name["hoo-dles"]["fallback_urls"] == [
-        "https://gitgud.io/xiondigital/MorphePatches/"
-        "-/raw/main/hoodles/patches-list.json"
-    ]
+    for removed in ("hoo-dles", "Riky", "venusisjaded"):
+        assert removed not in by_name
 
 
 def test_load_ecosystems_without_repo_map_has_no_hidden_fallback(monkeypatch):

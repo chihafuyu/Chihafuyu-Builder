@@ -166,10 +166,10 @@ def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
     repo_map.write_text(
         json.dumps(
             {
-                "hoo-dles": {
-                    "repo_url": "hoo-dles/morphe-patches",
+                "raw-fallback": {
+                    "repo_url": "example/raw-fallback-patches",
                     "fallback_urls": [
-                        "https://gitgud.io/xiondigital/MorphePatches/-/raw/main/hoodles/patches-list.json"
+                        "https://example.org/mirror/patches/-/raw/main/patches-list.json"
                     ],
                 },
                 "hushfacebook": {
@@ -196,7 +196,7 @@ def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
     targets = artifact_sync.build_ecosystem_targets(repo_map, "all")
     by_name = {t.name: t for t in targets}
 
-    assert len(by_name["hoo-dles"].repos) == 1
+    assert len(by_name["raw-fallback"].repos) == 1
     assert [r.forge for r in by_name["kveld9"].repos] == ["github", "gitea"]
     assert by_name["kveld9"].folder == "Patches/kveld9"
     assert by_name["hushfacebook"].folder == "Patches/hushfacebook"
