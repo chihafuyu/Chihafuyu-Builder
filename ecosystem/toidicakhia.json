@@ -11,7 +11,7 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Disable SSL Pinning": {
+                    "Disable SSL pinning": {
                         "enabled": false
                     }
                 },
@@ -73,7 +73,7 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Bypass SSL Pinning": {
+                    "Bypass SSL pinning": {
                         "enabled": false
                     }
                 },
@@ -171,10 +171,10 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Remove Calendar Permissions": {
+                    "Remove calendar permissions": {
                         "enabled": false
                     },
-                    "Trust User Certificates": {
+                    "Trust user certificates": {
                         "enabled": false
                     }
                 },

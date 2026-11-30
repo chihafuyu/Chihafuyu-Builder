@@ -45,17 +45,6 @@
                 "archive_id": "ZeNiX",
                 "options_override": {}
             },
-            "blockerx": {
-                "package": "io.funswitch.blocker",
-                "search_term": "BlockerX",
-                "stable": [
-                    "5.0.67"
-                ],
-                "beta": [],
-                "strip": true,
-                "archive_id": "ZeNiX",
-                "options_override": {}
-            },
             "cosmic-watch": {
                 "package": "com.cosmic_watch.cosmicwatch",
                 "search_term": "Cosmic Watch",
@@ -221,6 +210,17 @@
                     "x86_64": "2290052",
                     "x86": "2290052"
                 }
+            },
+            "xodo": {
+                "package": "com.xodo.pdf.reader",
+                "search_term": "Xodo",
+                "stable": [
+                    "11.3.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
             },
             "zangi": {
                 "package": "com.beint.zangi",
