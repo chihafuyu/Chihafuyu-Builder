@@ -415,6 +415,30 @@ def fetch_release(
     return tag
 
 
+def version_key(value: str) -> tuple[Any, ...]:
+    """Return a SemVer-aware sortable key for tags and bundle versions."""
+    return _version_key(value)
+
+
+def list_releases(
+    session: requests.Session, api_base: str
+) -> list[dict[str, Any]]:
+    """Return every release from a Gitea/Forgejo repository API endpoint."""
+    return _list_releases(session, api_base)
+
+
+def select_asset(release: dict[str, Any]) -> dict[str, Any]:
+    """Choose the single newest valid .mpp asset from a release."""
+    return _select_asset(release)
+
+
+def download_asset(
+    session: requests.Session, asset: dict[str, Any], output: str
+) -> None:
+    """Stream an asset to output with retries, rejecting bad payloads."""
+    _download_asset(session, asset, output)
+
+
 def _write_github_output(path: str, tag: str, resolved_track: str) -> None:
     """Append resolved tag and effective track to GITHUB_OUTPUT safely."""
     for label, value in (("tag", tag), ("resolved_track", resolved_track)):

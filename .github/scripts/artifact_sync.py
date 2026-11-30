@@ -513,7 +513,7 @@ def select_matching_assets(
 
     if asset_mode == "mpp":
         try:
-            picked = _GITEA_FETCH._select_asset(release)  # pylint: disable=protected-access
+            picked = _GITEA_FETCH.select_asset(release)
         except RuntimeError:
             return []
         converted = _to_selected_asset(picked)
@@ -540,7 +540,7 @@ def select_matching_assets(
         best = max(
             pool,
             key=lambda item: (
-                _GITEA_FETCH._version_key(item.name),  # pylint: disable=protected-access
+                _GITEA_FETCH.version_key(item.name),
                 item.size,
                 item.name,
             ),
@@ -596,7 +596,7 @@ def pick_track_release(
     best_rel, best_assets = max(
         candidates,
         key=lambda entry: (
-            _GITEA_FETCH._version_key(  # pylint: disable=protected-access
+            _GITEA_FETCH.version_key(
                 str(entry[0].get("tag_name") or "")
             ),
             str(
@@ -702,9 +702,7 @@ def _fetch_gitea_releases(
 ) -> list[dict[str, Any]]:
     """Fetches Gitea/Forgejo releases via `.github/scripts/fetch_gitea_release.py`."""
     api_base = f"https://{ref.host}/api/v1/repos/{ref.repo_path}"
-    return _GITEA_FETCH._list_releases(  # pylint: disable=protected-access
-        session, api_base
-    )
+    return _GITEA_FETCH.list_releases(session, api_base)
 
 
 def fetch_repo_releases(
@@ -850,9 +848,7 @@ def download_release_asset(
         "browser_download_url": asset.download_url,
         "size": asset.size,
     }
-    _GITEA_FETCH._download_asset(  # pylint: disable=protected-access
-        session, asset_dict, dest_path
-    )
+    _GITEA_FETCH.download_asset(session, asset_dict, dest_path)
     try:
         return verify_downloaded_artifact(dest_path, asset, asset_mode)
     except Exception:

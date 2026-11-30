@@ -40,6 +40,7 @@ no-docstring-rgx = ^_
 
 [DESIGN]
 max-args = 20
+max-positional-arguments = 20
 max-attributes = 30
 max-bool-expr = 10
 max-branches = 30

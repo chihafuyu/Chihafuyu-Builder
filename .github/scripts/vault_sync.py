@@ -383,7 +383,7 @@ def _normalized_app_data(
     return cleaned
 
 
-def _build_plans(  # pylint: disable=too-many-positional-arguments
+def _build_plans(
     repo_root: Path,
     ecosystems: list[str],
     requested_apps: list[str],
@@ -712,7 +712,7 @@ def _download_apkmirror(
         session.close()
 
 
-def _attempt_with_retries(  # pylint: disable=too-many-positional-arguments
+def _attempt_with_retries(
     downloader: Any,
     plan: ArtifactPlan,
     work_dir: str,
@@ -736,7 +736,7 @@ def _attempt_with_retries(  # pylint: disable=too-many-positional-arguments
     return outcome
 
 
-def _fetch_artifact(  # pylint: disable=too-many-positional-arguments
+def _fetch_artifact(
     plan: ArtifactPlan,
     work_dir: str,
     limiter: RateLimiter,
@@ -1187,7 +1187,7 @@ def _result_for_plan(plan: ArtifactPlan, **extra: Any) -> dict[str, Any]:
     return result
 
 
-def _metadata_for(  # pylint: disable=too-many-positional-arguments
+def _metadata_for(
     plan: ArtifactPlan,
     filename: str,
     outcome: FetchOutcome,
@@ -1212,7 +1212,7 @@ def _metadata_for(  # pylint: disable=too-many-positional-arguments
     }
 
 
-def _process_plan(  # pylint: disable=too-many-positional-arguments
+def _process_plan(
     plan: ArtifactPlan,
     args: argparse.Namespace,
     out_dir: Path,

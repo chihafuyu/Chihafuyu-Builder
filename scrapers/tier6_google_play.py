@@ -430,7 +430,7 @@ class GooglePlayScraper(BaseScraper):
             return copied_file
 
     @staticmethod
-    def _ensure_gplay_auth(  # pylint: disable=too-many-positional-arguments
+    def _ensure_gplay_auth(
         tool: tuple[str, str],
         env: dict[str, str],
         cache_dir: str,
@@ -472,7 +472,7 @@ class GooglePlayScraper(BaseScraper):
             )
         return (True, False, "")
 
-    def _execute_gplay_downloader(  # pylint: disable=too-many-positional-arguments
+    def _execute_gplay_downloader(
         self,
         ctx: Context,
         dl_dir: str,
@@ -600,7 +600,7 @@ class GooglePlayScraper(BaseScraper):
             shutil.move(staged, dest_path)
             return dest_path
 
-    def _maybe_fallback_by_version_code(  # pylint: disable=too-many-positional-arguments
+    def _maybe_fallback_by_version_code(
         self,
         ctx: Context,
         dl_dir: str,

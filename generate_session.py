@@ -42,7 +42,7 @@ def run_generator() -> None:
     except ValueError:
         print("\n[ERROR] API_ID must be an integer!")
         sys.exit(1)
-    except Exception as err:  # pylint: disable=broad-exception-caught
+    except Exception as err:
         print(f"\n[ERROR] Login failed: {err}")
         sys.exit(1)
     finally:

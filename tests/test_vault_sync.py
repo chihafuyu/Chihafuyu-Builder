@@ -6,6 +6,7 @@ from __future__ import annotations
 # protected-access check enabled.
 # pylint: disable=protected-access
 
+import importlib
 import importlib.util
 import io
 import json
@@ -33,6 +34,9 @@ def _load_module(name, relative_path):
 VAULT = _load_module("builder_vault_sync", ".github/scripts/vault_sync.py")
 APK_MANIFEST = _load_module("builder_apk_manifest", "core/apk_manifest.py")
 CONTEXT = _load_module("builder_context", "core/context.py")
+hf_config = importlib.import_module("core.hf_config")
+tier0 = importlib.import_module("scrapers.tier0_huggingface")
+tier6 = importlib.import_module("scrapers.tier6_google_play")
 
 
 def _utf8_length(value: int) -> bytes:
@@ -467,22 +471,22 @@ class _FakeApi:
         self.uploads = []
         self.deleted = []
 
-    def repo_exists(self, repo_id, repo_type=None):  # pylint: disable=unused-argument
+    def repo_exists(self, repo_id, repo_type=None):
         """Reports whether the fake repository exists."""
         return self.exists
 
-    def create_repo(self, repo_id, repo_type=None, private=False):  # pylint: disable=unused-argument
+    def create_repo(self, repo_id, repo_type=None, private=False):
         """Records repository creation."""
         self.created.append(repo_id)
         self.exists = True
 
-    def list_repo_files(self, repo_id, repo_type=None):  # pylint: disable=unused-argument
+    def list_repo_files(self, repo_id, repo_type=None):
         """Returns the fake inventory."""
         return sorted(self.files)
 
     def create_commit(
         self, repo_id, operations, commit_message, repo_type=None
-    ):  # pylint: disable=unused-argument,too-many-arguments
+    ):
         """Applies a fake batch commit."""
         if self.fail_commit:
             raise RuntimeError("simulated batch failure")
@@ -502,7 +506,7 @@ class _FakeApi:
         repo_id,
         repo_type=None,
         commit_message="",
-    ):  # pylint: disable=unused-argument,too-many-arguments
+    ):
         """Applies a fake single-file upload."""
         if self.fail_uploads:
             raise RuntimeError("simulated upload failure")
@@ -515,7 +519,7 @@ class _FakeApi:
         repo_id,
         repo_type=None,
         commit_message="",
-    ):  # pylint: disable=unused-argument,too-many-arguments
+    ):
         """Applies a fake single-file delete."""
         self.deleted.append(path_in_repo)
         self.files.discard(path_in_repo)
@@ -900,7 +904,7 @@ def _make_play_ctx(tmp_path, target_ver="2.4.0", arch="arm64-v8a", version_codes
 
 def _fake_apkeep_version(version: str):
     """Returns a fake run_apkeep stub writing an APK with *version*."""
-    def _runner(cmd, tag="apkeep"):  # pylint: disable=unused-argument
+    def _runner(cmd, tag="apkeep"):
         out_dir = Path(cmd[-1])
         (out_dir / "com.mchutov.Quranify.apk").write_bytes(_make_apk(version))
         return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
@@ -911,8 +915,6 @@ def test_google_play_falls_back_to_gplay_downloader_on_mismatch(
     tmp_path, monkeypatch
 ):
     """Mismatched apkeep downloads trigger gplay-apk-downloader by versionCode."""
-    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
-
     tier6._AUTH_CACHE_DIRS.clear()
     fake_script = tmp_path / "gplay-apk-downloader" / "gplay-downloader.py"
     fake_script.parent.mkdir(parents=True, exist_ok=True)
@@ -928,7 +930,7 @@ def test_google_play_falls_back_to_gplay_downloader_on_mismatch(
     ctx = _make_play_ctx(tmp_path, version_codes={"arm64-v8a": "85"})
     calls = []
 
-    def fake_gplay_cli(cmd, env, tag):  # pylint: disable=unused-argument
+    def fake_gplay_cli(cmd, env, tag):
         calls.append((cmd, dict(env)))
         subcmd = cmd[2]
         if subcmd == "auth-account":
@@ -967,8 +969,6 @@ def test_google_play_fallback_packs_splits_and_discards_bad_fallback(
     tmp_path, monkeypatch
 ):
     """Split fallback downloads pack into .apks; wrong versions are rejected."""
-    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
-
     tier6._AUTH_CACHE_DIRS.clear()
     fake_script = tmp_path / "gplay-downloader.py"
     fake_script.write_text("# stub\n", encoding="utf-8")
@@ -980,7 +980,7 @@ def test_google_play_fallback_packs_splits_and_discards_bad_fallback(
 
     fallback_version = "2.4.0"
 
-    def fake_gplay_cli(cmd, env, tag):  # pylint: disable=unused-argument
+    def fake_gplay_cli(cmd, env, tag):
         if cmd[2] == "auth-account":
             (Path(env["HOME"]) / ".gplay-auth.json").write_text(
                 "{}", encoding="utf-8"
@@ -1025,8 +1025,6 @@ def test_google_play_fallback_skips_without_vc_or_refreshes_stale_auth(
     tmp_path, monkeypatch
 ):
     """Skips fallback without versionCode; refreshes expired auth cache once."""
-    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
-
     tier6._AUTH_CACHE_DIRS.clear()
     fake_script = tmp_path / "gplay-downloader.py"
     fake_script.write_text("# stub\n", encoding="utf-8")
@@ -1062,7 +1060,7 @@ def test_google_play_fallback_skips_without_vc_or_refreshes_stale_auth(
 
     attempts = {"download": 0}
 
-    def retry_gplay_cli(cmd, env, tag):  # pylint: disable=unused-argument
+    def retry_gplay_cli(cmd, env, tag):
         called.append(cmd[2])
         if cmd[2] == "auth":
             (Path(env["HOME"]) / ".gplay-auth.json").write_text(
@@ -1091,8 +1089,6 @@ def test_vault_download_play_succeeds_via_version_code_fallback(
     tmp_path, monkeypatch
 ):
     """vault_sync._download_play verifies and accepts matched versionCode rescue."""
-    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
-
     tier6._AUTH_CACHE_DIRS.clear()
     fake_script = tmp_path / "gplay-downloader.py"
     fake_script.write_text("# stub\n", encoding="utf-8")
@@ -1104,7 +1100,7 @@ def test_vault_download_play_succeeds_via_version_code_fallback(
 
     monkeypatch.setattr(tier6, "run_apkeep", lambda *_a, **_kw: None)
 
-    def fake_gplay_cli(cmd, env, tag):  # pylint: disable=unused-argument
+    def fake_gplay_cli(cmd, env, tag):
         if cmd[2] == "auth-account":
             (Path(env["HOME"]) / ".gplay-auth.json").write_text(
                 "{}", encoding="utf-8"
@@ -1143,8 +1139,6 @@ def test_vault_download_play_reports_detailed_non_transient_reasons(
     tmp_path, monkeypatch
 ):
     """Play 404/400/mismatch reasons propagate clearly without spurious retries."""
-    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
-
     tier6._AUTH_CACHE_DIRS.clear()
     fake_script = tmp_path / "gplay-downloader.py"
     fake_script.write_text("# stub\n", encoding="utf-8")
@@ -1169,7 +1163,7 @@ def test_vault_download_play_reports_detailed_non_transient_reasons(
     )
 
     def fake_run_cli_text(error_text):
-        def _runner(cmd, env, tag):  # pylint: disable=unused-argument
+        def _runner(cmd, env, tag):
             if cmd[2] == "auth-account":
                 (Path(env["HOME"]) / ".gplay-auth.json").write_text(
                     "{}", encoding="utf-8"
@@ -1281,9 +1275,6 @@ def test_print_summary_lists_failed_reasons(capsys):
 
 def test_hf_config_env_overrides_across_tier0_and_sync(monkeypatch, tmp_path):
     """Centralized HF source-vault config honors env overrides without hardcoding."""
-    from core import hf_config  # pylint: disable=import-outside-toplevel
-    import scrapers.tier0_huggingface as tier0  # pylint: disable=import-outside-toplevel
-
     artifact = _load_module("builder_artifact_sync", ".github/scripts/artifact_sync.py")
     auto_cfg = _load_module("builder_auto_update_config", ".github/scripts/auto_update_config.py")
 

@@ -975,7 +975,7 @@ class ApkmirrorScraper(BaseScraper):
                 ver_code,
                 ctx.app_data.get("force_bundle", False),
             )
-        except Exception as err:  # pylint: disable=broad-except
+        except Exception as err:
             print(f"[ERROR] Tier 1 failed: {err}", flush=True)
             set_failure_reason(
                 ctx, f"APKMirror scraper error: {err}", transient=True
