@@ -1,0 +1,247 @@
+---
+name: 🏆 GinDoki19 Ecosystem Patcher
+
+"on":
+  workflow_dispatch:
+    inputs:
+      app_1dm:
+        description: 'Patch 1dm'
+        required: true
+        type: boolean
+        default: true
+      app_adguard:
+        description: 'Patch adguard'
+        required: true
+        type: boolean
+        default: true
+      app_apk_decompiler:
+        description: 'Patch apk-decompiler'
+        required: true
+        type: boolean
+        default: true
+      app_crexify_tv:
+        description: 'Patch crexify-tv'
+        required: true
+        type: boolean
+        default: true
+      app_cricfy_tv:
+        description: 'Patch cricfy-tv'
+        required: true
+        type: boolean
+        default: true
+      app_cricz_tv:
+        description: 'Patch cricz-tv'
+        required: true
+        type: boolean
+        default: true
+      app_daylio:
+        description: 'Patch daylio'
+        required: true
+        type: boolean
+        default: true
+      app_mx_player:
+        description: 'Patch mx-player'
+        required: true
+        type: boolean
+        default: true
+      app_playfy_tv:
+        description: 'Patch playfy-tv'
+        required: true
+        type: boolean
+        default: true
+      app_playz_tv:
+        description: 'Patch playz-tv'
+        required: true
+        type: boolean
+        default: true
+      app_sk_tech_tv:
+        description: 'Patch sk-tech-tv'
+        required: true
+        type: boolean
+        default: true
+      app_wps_office:
+        description: 'Patch wps-office'
+        required: true
+        type: boolean
+        default: true
+      architecture:
+        description: 'Target Architecture'
+        required: true
+        type: choice
+        default: 'arm64-v8a'
+        options: [arm64-v8a, armeabi-v7a, x86_64, x86, universal]
+      version_selection:
+        description: 'App Version Selection'
+        required: true
+        type: choice
+        default: 'Latest Recommended'
+        options: [Latest Recommended, Beta, Custom]
+      custom_version:
+        description: 'Custom App Version'
+        required: false
+        type: string
+        default: ''
+      custom_version_code:
+        description: 'Custom Version Code (blank for auto)'
+        required: false
+        type: string
+        default: ''
+      download_source:
+        description: 'Download Source'
+        required: true
+        type: choice
+        default: 'default'
+        options:
+          - default
+          - google_play
+          - huggingface
+          - archive
+          - apkmirror
+          - apkpure
+      continue_on_error:
+        description: 'Debug: Continue on patch error'
+        required: true
+        type: boolean
+        default: false
+      cli_track:
+        description: 'Morphe CLI Track'
+        required: true
+        type: choice
+        default: 'Stable'
+        options: [Stable, Pre-release]
+      patches_track:
+        description: 'Ecosystem Patches Track'
+        required: true
+        type: choice
+        default: 'Stable'
+        options: [Stable, Pre-release, Custom Local]
+      upload_github_release:
+        description: 'Upload to GitHub Release'
+        required: true
+        type: boolean
+        default: true
+      upload_huggingface:
+        description: 'Upload to HuggingFace Dataset'
+        required: true
+        type: boolean
+        default: false
+      send_to_telegram:
+        description: 'Send to Telegram'
+        required: true
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  prepare-apps:
+    runs-on: ubuntu-latest
+    outputs:
+      selected: ${{ steps.build-list.outputs.apps }}
+    env:
+      APP_1DM: ${{ inputs.app_1dm }}
+      APP_ADGUARD: ${{ inputs.app_adguard }}
+      APP_APK_DECOMPILER: ${{ inputs.app_apk_decompiler }}
+      APP_CREXIFY_TV: ${{ inputs.app_crexify_tv }}
+      APP_CRICFY_TV: ${{ inputs.app_cricfy_tv }}
+      APP_CRICZ_TV: ${{ inputs.app_cricz_tv }}
+      APP_DAYLIO: ${{ inputs.app_daylio }}
+      APP_MX_PLAYER: ${{ inputs.app_mx_player }}
+      APP_PLAYFY_TV: ${{ inputs.app_playfy_tv }}
+      APP_PLAYZ_TV: ${{ inputs.app_playz_tv }}
+      APP_SK_TECH_TV: ${{ inputs.app_sk_tech_tv }}
+      APP_WPS_OFFICE: ${{ inputs.app_wps_office }}
+    steps:
+      - id: build-list
+        run: |
+          set -euo pipefail
+          LIST=""
+          if [[ "$APP_1DM" == "true" ]]; then
+            LIST="$LIST,1dm"
+          fi
+          if [[ "$APP_ADGUARD" == "true" ]]; then
+            LIST="$LIST,adguard"
+          fi
+          if [[ "$APP_APK_DECOMPILER" == "true" ]]; then
+            LIST="$LIST,apk-decompiler"
+          fi
+          if [[ "$APP_CREXIFY_TV" == "true" ]]; then
+            LIST="$LIST,crexify-tv"
+          fi
+          if [[ "$APP_CRICFY_TV" == "true" ]]; then
+            LIST="$LIST,cricfy-tv"
+          fi
+          if [[ "$APP_CRICZ_TV" == "true" ]]; then
+            LIST="$LIST,cricz-tv"
+          fi
+          if [[ "$APP_DAYLIO" == "true" ]]; then
+            LIST="$LIST,daylio"
+          fi
+          if [[ "$APP_MX_PLAYER" == "true" ]]; then
+            LIST="$LIST,mx-player"
+          fi
+          if [[ "$APP_PLAYFY_TV" == "true" ]]; then
+            LIST="$LIST,playfy-tv"
+          fi
+          if [[ "$APP_PLAYZ_TV" == "true" ]]; then
+            LIST="$LIST,playz-tv"
+          fi
+          if [[ "$APP_SK_TECH_TV" == "true" ]]; then
+            LIST="$LIST,sk-tech-tv"
+          fi
+          if [[ "$APP_WPS_OFFICE" == "true" ]]; then
+            LIST="$LIST,wps-office"
+          fi
+          LIST="${LIST#,}"
+          if [[ -z "$LIST" ]]; then
+            echo "::error::No applications selected!"
+            exit 1
+          fi
+          {
+            echo "apps<<EOF"
+            echo "$LIST"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+  call-patcher:
+    needs: prepare-apps
+    permissions:
+      contents: write
+    uses: ./.github/workflows/core-engine.yml
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+      KEYSTORE_SIGNER_NAME: ${{ secrets.KEYSTORE_SIGNER_NAME }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      HA_API_KEY: ${{ secrets.HA_API_KEY }}
+      MD_API_KEY: ${{ secrets.MD_API_KEY }}
+      PLAY_EMAIL: ${{ secrets.PLAY_EMAIL }}
+      PLAY_AAS_TOKEN: ${{ secrets.PLAY_AAS_TOKEN }}
+      DEVICE_PROPERTIES_B64: ${{ secrets.DEVICE_PROPERTIES_B64 }}
+      API_ID: ${{ secrets.API_ID }}
+      API_HASH: ${{ secrets.API_HASH }}
+      SESSION_STRING: ${{ secrets.SESSION_STRING }}
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+      CHAT_ID: ${{ secrets.CHAT_ID }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_DATASET_ID: ${{ secrets.HF_DATASET_ID }}
+      HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}
+    with:
+      ecosystem: "ginDoki19"
+      apps: ${{ needs.prepare-apps.outputs.selected }}
+      architecture: ${{ inputs.architecture }}
+      version_selection: ${{ inputs.version_selection }}
+      custom_version: ${{ inputs.custom_version }}
+      custom_version_code: ${{ inputs.custom_version_code }}
+      download_source: ${{ inputs.download_source }}
+      continue_on_error: ${{ inputs.continue_on_error }}
+      cli_track: ${{ inputs.cli_track }}
+      patches_track: ${{ inputs.patches_track }}
+      repo_url: "ginDoki19/GinArena-patch"
+      custom_patch_filename: "ginDoki19-custom.mpp"
+      upload_github_release: ${{ inputs.upload_github_release }}
+      upload_huggingface: ${{ inputs.upload_huggingface }}
+      send_to_telegram: ${{ inputs.send_to_telegram }}
+      release_tag_prefix: "ginDoki19"

@@ -1,0 +1,16 @@
+# Application Configuration
+# Change to `true` to patch, `false` to skip.
+
+[apps]
+"1dm" = true
+"adguard" = true
+"apk-decompiler" = true
+"crexify-tv" = true
+"cricfy-tv" = true
+"cricz-tv" = true
+"daylio" = true
+"mx-player" = true
+"playfy-tv" = true
+"playz-tv" = true
+"sk-tech-tv" = true
+"wps-office" = true
