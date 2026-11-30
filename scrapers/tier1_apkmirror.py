@@ -9,7 +9,7 @@ from urllib.parse import quote_plus, urljoin, urlparse
 from bs4 import BeautifulSoup
 import requests
 
-from core.context import Context
+from core.context import Context, clear_failure_reason, set_failure_reason
 from core.utils import download_file_stream, resolve_ver_code as _resolve_ver_code
 from .base import BaseScraper
 
@@ -58,13 +58,17 @@ def _is_arch_token(text: str, token: str) -> bool:
     return re.search(pattern, text, re.IGNORECASE) is not None
 
 
-def _has_version_token(value: str, version: str) -> bool:
+def _has_version_token(
+    value: str, version: str, *, hyphenated: bool = False
+) -> bool:
     """Matches *version* as a complete token, not as a numeric prefix.
 
     Without the digit boundaries a target like ``21.46.52`` would also
-    match ``21.46.524``, which is a different APKMirror release.
+    match ``21.46.524``, and in hyphenated URL slugs a target ``1-4``
+    must not match ``1-4-1-140`` (which is ``1.4.1.140``).
     """
-    pattern = rf"(?<![\d.]){re.escape(version)}(?![\d.])"
+    trailing = r"(?![\d.]|-\d)" if hyphenated else r"(?![\d.])"
+    pattern = rf"(?<![\d.]){re.escape(version)}{trailing}"
     return re.search(pattern, value, re.IGNORECASE) is not None
 
 
@@ -278,7 +282,7 @@ class ApkmirrorScraper(BaseScraper):
 
         has_ver_text = _has_version_token(text, base_ver)
         has_ver_href = _has_version_token(
-            href, base_ver.replace(".", "-")
+            href, base_ver.replace(".", "-"), hyphenated=True
         )
 
         is_smart_match = False
@@ -287,7 +291,7 @@ class ApkmirrorScraper(BaseScraper):
             pattern = (
                 r"\b"
                 + r"-".join(map(re.escape, base_parts))
-                + r"(?:-[a-zA-Z0-9]+)*\b"
+                + r"(?![\d.]|-\d)(?:-[a-zA-Z0-9]+)*\b"
             )
             if re.search(pattern, href, re.IGNORECASE):
                 is_smart_match = True
@@ -356,7 +360,7 @@ class ApkmirrorScraper(BaseScraper):
             return None
 
         if not _has_version_token(
-            lowered, base_ver.replace(".", "-")
+            lowered, base_ver.replace(".", "-"), hyphenated=True
         ):
             return None
 
@@ -370,6 +374,7 @@ class ApkmirrorScraper(BaseScraper):
         exc_kws, inc_kws = self._get_filter_kws(ctx)
         total = len(queries)
         beta_fallback = None
+        saw_response = False
 
         for idx, query in enumerate(queries, start=1):
             print(
@@ -384,6 +389,7 @@ class ApkmirrorScraper(BaseScraper):
 
             if not resp:
                 continue
+            saw_response = True
 
             if (
                 "?post_type=app_release" not in resp.url
@@ -444,6 +450,18 @@ class ApkmirrorScraper(BaseScraper):
                 f"[INFO] Falling back to upload: "
                 f"{_short_url(beta_fallback)}",
                 flush=True,
+            )
+        elif not saw_response:
+            set_failure_reason(
+                ctx,
+                "APKMirror search failed (FlareSolverr WAF/network unavailable)",
+                transient=True,
+            )
+        else:
+            set_failure_reason(
+                ctx,
+                f"APKMirror release {ctx.target_ver} not found",
+                transient=False,
             )
         return beta_fallback
 
@@ -523,6 +541,11 @@ class ApkmirrorScraper(BaseScraper):
         v_resp = self._safe_get(ctx, var_url)
         if not v_resp:
             print("[WARN] APKMirror variant page failed.", flush=True)
+            set_failure_reason(
+                ctx,
+                "APKMirror variant page fetch failed (WAF/network)",
+                transient=True,
+            )
             time.sleep(random.uniform(4.0, 7.0))
             return None
 
@@ -533,6 +556,11 @@ class ApkmirrorScraper(BaseScraper):
             print(
                 "[WARN] Download button not found on variant page.",
                 flush=True,
+            )
+            set_failure_reason(
+                ctx,
+                "APKMirror download button missing on variant page",
+                transient=True,
             )
             return None
 
@@ -554,6 +582,11 @@ class ApkmirrorScraper(BaseScraper):
 
         if not d_resp:
             print("[WARN] APKMirror download page failed.", flush=True)
+            set_failure_reason(
+                ctx,
+                "APKMirror download page fetch failed (WAF/network)",
+                transient=True,
+            )
             return None
 
         print("[INFO] Extracting final download link...", flush=True)
@@ -582,8 +615,14 @@ class ApkmirrorScraper(BaseScraper):
                     f"{time.monotonic() - start:.1f}s.",
                     flush=True,
                 )
+                set_failure_reason(
+                    ctx,
+                    "APKMirror stream download failed or rejected by scanner/hash",
+                    transient=True,
+                )
                 out_path = None
             else:
+                clear_failure_reason(ctx)
                 print(
                     f"[INFO] APKMirror download completed in "
                     f"{time.monotonic() - start:.1f}s.",
@@ -593,6 +632,11 @@ class ApkmirrorScraper(BaseScraper):
             print(
                 "[WARN] Final download link not found on APKMirror.",
                 flush=True,
+            )
+            set_failure_reason(
+                ctx,
+                "APKMirror final download link not found on page",
+                transient=True,
             )
 
         return out_path
@@ -848,6 +892,11 @@ class ApkmirrorScraper(BaseScraper):
         resp = self._safe_get(ctx, rel_url)
         if not resp:
             print("[WARN] APKMirror release page failed.", flush=True)
+            set_failure_reason(
+                ctx,
+                "APKMirror release page fetch failed (WAF/network)",
+                transient=True,
+            )
             return None
 
         soup = BeautifulSoup(resp.text, "html.parser")
@@ -874,6 +923,13 @@ class ApkmirrorScraper(BaseScraper):
                 "[WARN] No matching variants found in release table.",
                 flush=True,
             )
+            if not getattr(ctx, "failure_reason", ""):
+                set_failure_reason(
+                    ctx,
+                    f"APKMirror release found, but no {ctx.arch} variant "
+                    f"matched (vc={ver_code or '?'})",
+                    transient=False,
+                )
             return None
 
         dl_btn = soup.find(
@@ -891,11 +947,17 @@ class ApkmirrorScraper(BaseScraper):
             "[WARN] Release table and fallback download button both missing.",
             flush=True,
         )
+        set_failure_reason(
+            ctx,
+            "APKMirror release table and fallback download button missing",
+            transient=True,
+        )
         return None
 
     def scrape(self, ctx: Context) -> str | None:
         """Executes the scraping process from APKMirror."""
         print(f"[TIER 1] APKMirror: v{ctx.target_ver}", flush=True)
+        clear_failure_reason(ctx)
         ver_code = _resolve_ver_code(ctx.app_data, ctx.arch)
 
         self._log_target_info(ctx, ver_code)
@@ -913,6 +975,9 @@ class ApkmirrorScraper(BaseScraper):
             )
         except Exception as err:  # pylint: disable=broad-except
             print(f"[ERROR] Tier 1 failed: {err}", flush=True)
+            set_failure_reason(
+                ctx, f"APKMirror scraper error: {err}", transient=True
+            )
         return None
 
     @staticmethod

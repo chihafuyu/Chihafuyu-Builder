@@ -63,6 +63,8 @@ class Context:
     original_name: str = ""
     source_name: str = ""
     source_url: str = ""
+    failure_reason: str = ""
+    failure_transient: bool = True
 
     @property
     def pkg(self) -> str:
@@ -79,3 +81,21 @@ class Context:
         pkg_str = _safe_filename(self.pkg)
         ver_str = _safe_filename(self.target_ver)
         return os.path.join(self.out_dir, f"{pkg_str}_{ver_str}{ext}")
+
+
+def set_failure_reason(
+    ctx: Any, reason: str, *, transient: bool = True
+) -> None:
+    """Records a diagnostic failure reason on Context safely."""
+    if ctx is None:
+        return
+    try:
+        ctx.failure_reason = reason
+        ctx.failure_transient = transient
+    except AttributeError:
+        pass
+
+
+def clear_failure_reason(ctx: Any) -> None:
+    """Resets recorded failure metadata before a scraper attempt."""
+    set_failure_reason(ctx, "", transient=True)

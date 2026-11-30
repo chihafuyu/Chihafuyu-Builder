@@ -5,13 +5,14 @@ import base64
 import binascii
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
 from core.apk_manifest import read_version_name, versions_match
-from core.context import Context
+from core.context import Context, clear_failure_reason, set_failure_reason
 from core.utils import (
     SUBPROCESS_TIMEOUT_SECONDS,
     _safe_filename,
@@ -34,6 +35,134 @@ _GPLAY_DL_ARCH_MAP = {
     "universal": "arm64",
 }
 _AUTH_CACHE_DIRS: dict[str, str] = {}
+_LAST_CLI_DIAGNOSTIC = {"text": "", "status": ""}
+
+
+def _combined_cli_output(res: subprocess.CompletedProcess) -> str:
+    """Combines non-empty stdout and stderr from a subprocess result."""
+    parts = [
+        part.strip()
+        for part in (getattr(res, "stdout", "") or "", getattr(res, "stderr", "") or "")
+        if part and part.strip()
+    ]
+    return "\n".join(parts)
+
+
+def _last_nonempty_line(text: str, limit: int = 180) -> str:
+    """Returns a concise single-line tail from CLI output."""
+    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
+    if not lines:
+        return ""
+    tail = lines[-1]
+    return tail if len(tail) <= limit else f"{tail[: limit - 3]}..."
+
+
+def _classify_play_output(
+    raw_output: str, *, tool: str, ver_code: str = ""
+) -> tuple[str, bool]:
+    """Translates raw Play tool output into a human-readable reason and retry flag."""
+    text = (raw_output or "").strip()
+    lower = text.casefold()
+    vc_note = f" for versionCode {ver_code}" if ver_code else ""
+
+    if "failed to get app details: 404" in lower or "app not found" in lower:
+        return (
+            "app not found on Google Play (HTTP 404: removed/delisted, "
+            "region-blocked for runner IP, or hidden for this device/Android SDK profile)",
+            False,
+        )
+
+    details_match = re.search(r"failed to get app details:\s*(\d{3})", lower)
+    if details_match:
+        code = details_match.group(1)
+        transient = code in ("429", "500", "502", "503", "504")
+        return (
+            f"Google Play app details failed (HTTP {code}: auth/session or "
+            "device/region policy rejected)",
+            transient,
+        )
+
+    if "no compatible version" in lower:
+        return (
+            "no compatible build on Google Play for the registered Android SDK, "
+            "device profile, or architecture",
+            False,
+        )
+
+    if "this app is not free" in lower:
+        return ("paid app on Google Play (requires purchase)", False)
+
+    acquire_match = re.search(r"failed to acquire app:\s*(\d{3})", lower)
+    if acquire_match:
+        code = acquire_match.group(1)
+        if code == "400":
+            return (
+                f"Google Play rejected acquire{vc_note} (HTTP 400: unsupported "
+                "Android version/device profile, region restriction, obsolete app, "
+                "or pulled build)",
+                False,
+            )
+        return (
+            f"Google Play acquire failed{vc_note} (HTTP {code})",
+            code in ("429", "500", "502", "503", "504"),
+        )
+
+    delivery_match = re.search(
+        r"(?:failed to get download url|download failed):\s*(\d{3})", lower
+    )
+    if delivery_match:
+        code = delivery_match.group(1)
+        return (
+            f"Google Play delivery failed{vc_note} (HTTP {code})",
+            code in ("429", "500", "502", "503", "504"),
+        )
+
+    if "no download url available" in lower:
+        return (
+            f"Google Play returned no download URL{vc_note} (old build may be "
+            "unpublished/pulled, paid, geo-blocked, or incompatible with this "
+            "Android version/device profile)",
+            False,
+        )
+
+    if re.search(
+        r"\b(429|too many requests|timed out|timeout|temporarily|502|503|504|connection)\b",
+        lower,
+    ):
+        snippet = _last_nonempty_line(text) or "transient network error"
+        return (f"{tool} network/rate-limit error: {snippet}", True)
+
+    if re.search(
+        r"\b(auth|token|login|401|403|forbidden|unauthorized|expired)\b",
+        lower,
+    ):
+        snippet = _last_nonempty_line(text) or "authentication rejected"
+        return (f"{tool} Play auth/access rejected: {snippet}", False)
+
+    if tool == "apkeep" and (
+        not text
+        or re.fullmatch(r"downloading\s+\S+\s+from google play\.{0,3}", lower)
+    ):
+        return (
+            "apkeep returned no file from Google Play (incompatible with "
+            "DEVICE_PROPERTIES_B64 Android/device profile, geo-blocked, paid, "
+            "or delisted)",
+            True,
+        )
+
+    snippet = _last_nonempty_line(text)
+    return (
+        f"{tool} failed: {snippet}" if snippet else f"{tool} returned no artifact",
+        True,
+    )
+
+
+def _should_refresh_gplay_auth(raw_output: str) -> bool:
+    """Avoids pointless session refreshes when Play returned permanent 404/paid errors."""
+    lower = (raw_output or "").casefold()
+    if "this app is not free" in lower or "failed to get app details: 404" in lower:
+        return False
+    return True
 
 
 def _resolve_gplay_downloader() -> tuple[str, str] | None:
@@ -99,6 +228,8 @@ def _run_gplay_cli(
     cmd: list[str], env: dict[str, str], tag: str
 ) -> subprocess.CompletedProcess | None:
     """Executes gplay-downloader.py cleanly without echoing sensitive args."""
+    _LAST_CLI_DIAGNOSTIC["text"] = ""
+    _LAST_CLI_DIAGNOSTIC["status"] = ""
     try:
         res = subprocess.run(
             cmd,
@@ -110,15 +241,23 @@ def _run_gplay_cli(
             timeout=SUBPROCESS_TIMEOUT_SECONDS,
         )
     except subprocess.TimeoutExpired:
-        print(f"[WARN] {tag} timed out after {SUBPROCESS_TIMEOUT_SECONDS}s.")
+        msg = f"{tag} timed out after {SUBPROCESS_TIMEOUT_SECONDS}s."
+        _LAST_CLI_DIAGNOSTIC["text"] = msg
+        _LAST_CLI_DIAGNOSTIC["status"] = "timeout"
+        print(f"[WARN] {msg}")
         return None
     except OSError as err:
-        print(f"[WARN] {tag} execution failed: {err}")
+        msg = f"{tag} execution failed: {err}"
+        _LAST_CLI_DIAGNOSTIC["text"] = msg
+        _LAST_CLI_DIAGNOSTIC["status"] = "os_error"
+        print(f"[WARN] {msg}")
         return None
 
     if res.returncode != 0:
-        err_tail = (res.stderr or res.stdout or "").strip()[-500:]
-        print(f"[WARN] {tag} exited {res.returncode}: {err_tail}")
+        combined = _combined_cli_output(res)
+        _LAST_CLI_DIAGNOSTIC["text"] = combined
+        _LAST_CLI_DIAGNOSTIC["status"] = f"exit:{res.returncode}"
+        print(f"[WARN] {tag} exited {res.returncode}: {combined[-500:]}")
         return None
     return res
 
@@ -147,6 +286,9 @@ class GooglePlayScraper(BaseScraper):
     """Downloads APK from Play Store using apkeep, falling back to
     gplay-apk-downloader when a pinned versionCode is required.
     """
+
+    def __init__(self) -> None:
+        self._apkeep_failure: tuple[str, bool] | None = None
 
     @classmethod
     def tier_name(cls) -> str:
@@ -257,19 +399,32 @@ class GooglePlayScraper(BaseScraper):
         props_b64: str | None,
     ) -> str | None:
         """Handles the temporary directory generation and subprocess execution."""
+        self._apkeep_failure = None
         with tempfile.TemporaryDirectory(prefix="apkeep-play-") as tmp:
             cmd = self._prepare_cmd(ctx, tmp, email, token, props_b64)
             if cmd is None:
+                self._apkeep_failure = (
+                    "invalid DEVICE_PROPERTIES_B64 secret",
+                    False,
+                )
                 return None
 
             res = run_apkeep(cmd, tag="Apkeep Play Store")
             if res is None:
+                self._apkeep_failure = (
+                    "apkeep execution failed or timed out on Google Play",
+                    True,
+                )
                 return None
 
             copied_file = self._find_and_copy_apk(ctx, tmp, dl_dir)
             if not copied_file:
-                err_log = (res.stderr or res.stdout or "").strip()[-500:]
+                combined = _combined_cli_output(res)
+                err_log = combined[-500:]
                 print(f"[WARN] Apkeep produced no output. Log: {err_log}")
+                self._apkeep_failure = _classify_play_output(
+                    combined, tool="apkeep"
+                )
             return copied_file
 
     @staticmethod
@@ -281,10 +436,10 @@ class GooglePlayScraper(BaseScraper):
         token: str,
         gplay_arch: str,
         dispenser_url: str,
-    ) -> tuple[bool, bool]:
+    ) -> tuple[bool, bool, str]:
         """Ensures cached Play session auth exists for gplay-apk-downloader."""
         if _auth_cache_ready(cache_dir, gplay_arch):
-            return (True, True)
+            return (True, True, "")
 
         py_bin, script_path = tool
         if dispenser_url and (token.startswith(AUTH_TOKEN_PREFIX) or not token):
@@ -297,7 +452,7 @@ class GooglePlayScraper(BaseScraper):
                 "[INFO] gplay-apk-downloader fallback requires an AAS token or "
                 "GPLAY_DISPENSER_URL; skipping."
             )
-            return (False, False)
+            return (False, False, "")
         else:
             auth_cmd = [
                 py_bin, script_path, "auth-account",
@@ -307,8 +462,13 @@ class GooglePlayScraper(BaseScraper):
 
         res = _run_gplay_cli(auth_cmd, env, tag=tag)
         if res is None or not _auth_cache_ready(cache_dir, gplay_arch):
-            return (False, False)
-        return (True, False)
+            return (
+                False,
+                False,
+                _LAST_CLI_DIAGNOSTIC["text"]
+                or "gplay-apk-downloader Play authentication failed",
+            )
+        return (True, False, "")
 
     def _execute_gplay_downloader(  # pylint: disable=too-many-positional-arguments
         self,
@@ -327,6 +487,11 @@ class GooglePlayScraper(BaseScraper):
                 f"[INFO] gplay-apk-downloader fallback does not support "
                 f"arch {ctx.arch!r}; skipping."
             )
+            set_failure_reason(
+                ctx,
+                f"gplay-apk-downloader does not support arch {ctx.arch!r}",
+                transient=False,
+            )
             return None
 
         tool = _resolve_gplay_downloader()
@@ -342,10 +507,15 @@ class GooglePlayScraper(BaseScraper):
         cache_dir = _get_auth_cache_dir(email, token, dispenser_url)
         env = _gplay_cli_env(cache_dir)
 
-        auth_ok, used_cached = self._ensure_gplay_auth(
+        auth_ok, used_cached, auth_err = self._ensure_gplay_auth(
             tool, env, cache_dir, email, token, gplay_arch, dispenser_url
         )
         if not auth_ok:
+            if auth_err:
+                reason, transient = _classify_play_output(
+                    auth_err, tool="gplay-apk-downloader", ver_code=ver_code
+                )
+                set_failure_reason(ctx, reason, transient=transient)
             return None
 
         print(
@@ -361,24 +531,40 @@ class GooglePlayScraper(BaseScraper):
             ]
             tag = f"gplay-apk-downloader ({ctx.pkg} vc={ver_code})"
             res = _run_gplay_cli(cmd, env, tag=tag)
-            if res is None and used_cached:
+            if (
+                res is None
+                and used_cached
+                and _should_refresh_gplay_auth(_LAST_CLI_DIAGNOSTIC["text"])
+            ):
                 print(
                     "[INFO] Refreshing cached gplay-apk-downloader session "
                     "and retrying once..."
                 )
                 _clear_gplay_auth(cache_dir)
-                auth_ok, _ = self._ensure_gplay_auth(
+                auth_ok, _, _ = self._ensure_gplay_auth(
                     tool, env, cache_dir, email, token, gplay_arch, dispenser_url
                 )
                 if auth_ok:
                     res = _run_gplay_cli(cmd, env, tag=tag)
 
             if res is None:
+                reason, transient = _classify_play_output(
+                    _LAST_CLI_DIAGNOSTIC["text"],
+                    tool="gplay-apk-downloader",
+                    ver_code=ver_code,
+                )
+                print(f"[WARN] Play failure reason ({ctx.pkg}): {reason}")
+                set_failure_reason(ctx, reason, transient=transient)
                 return None
 
             staged = self._find_and_copy_apk(ctx, tmp_out, stage_dir)
             if not staged:
                 print("[WARN] gplay-apk-downloader produced no APK output.")
+                set_failure_reason(
+                    ctx,
+                    f"gplay-apk-downloader produced no APK output for vc={ver_code}",
+                    transient=True,
+                )
                 return None
 
             target = (ctx.target_ver or "").strip()
@@ -389,12 +575,19 @@ class GooglePlayScraper(BaseScraper):
                         f"[WARN] gplay-apk-downloader returned {actual!r} for "
                         f"vc={ver_code}, expected {target!r}; discarding."
                     )
+                    set_failure_reason(
+                        ctx,
+                        f"gplay-apk-downloader returned {actual!r} for "
+                        f"vc={ver_code}, expected {target!r}",
+                        transient=False,
+                    )
                     return None
                 print(
                     f"[INFO] gplay-apk-downloader matched {target!r} "
                     f"(versionName={actual!r}, vc={ver_code})."
                 )
 
+            clear_failure_reason(ctx)
             if replace_path and os.path.isfile(replace_path):
                 try:
                     os.remove(replace_path)
@@ -418,10 +611,13 @@ class GooglePlayScraper(BaseScraper):
         if not target or target.lower() == "any":
             return apkeep_file
 
+        mismatched_actual = ""
         if apkeep_file:
             actual = read_version_name(apkeep_file)
             if versions_match(actual, [target]):
+                clear_failure_reason(ctx)
                 return apkeep_file
+            mismatched_actual = actual
             print(
                 f"[WARN] Google Play (apkeep) returned {actual!r}, expected "
                 f"{target!r}; checking version_code fallback...",
@@ -435,6 +631,19 @@ class GooglePlayScraper(BaseScraper):
                     f"[INFO] No numeric version_code for {ctx.pkg} "
                     f"({ctx.arch}); skipping gplay-apk-downloader fallback."
                 )
+                set_failure_reason(
+                    ctx,
+                    f"Play version mismatch (got {mismatched_actual!r}, "
+                    f"expected {target!r}; no numeric version_code for fallback)",
+                    transient=False,
+                )
+            elif getattr(self, "_apkeep_failure", None):
+                reason, transient = self._apkeep_failure
+                set_failure_reason(
+                    ctx,
+                    f"{reason}; no numeric version_code for fallback",
+                    transient=transient,
+                )
             return apkeep_file
 
         fallback_file = self._execute_gplay_downloader(
@@ -445,11 +654,35 @@ class GooglePlayScraper(BaseScraper):
             ver_code,
             replace_path=apkeep_file,
         )
-        return fallback_file or apkeep_file
+        if fallback_file:
+            return fallback_file
+
+        fallback_reason = getattr(ctx, "failure_reason", "")
+        if mismatched_actual:
+            if fallback_reason:
+                set_failure_reason(
+                    ctx,
+                    f"Play version mismatch (got {mismatched_actual!r}, "
+                    f"expected {target!r}; vc={ver_code}: {fallback_reason})",
+                    transient=False,
+                )
+            else:
+                set_failure_reason(
+                    ctx,
+                    f"Play version mismatch (got {mismatched_actual!r}, "
+                    f"expected {target!r})",
+                    transient=False,
+                )
+        elif not fallback_reason and getattr(self, "_apkeep_failure", None):
+            reason, transient = self._apkeep_failure
+            set_failure_reason(ctx, reason, transient=transient)
+
+        return apkeep_file
 
     def scrape(self, ctx: Context) -> str | None:
         """Executes Google Play scraping via apkeep, then version_code fallback."""
         print(f"[TIER 9] Secure Google Play: v{ctx.target_ver}")
+        clear_failure_reason(ctx)
         ctx.source_url = (
             f"https://play.google.com/store/apps/details?id={ctx.pkg}"
         )
@@ -460,6 +693,9 @@ class GooglePlayScraper(BaseScraper):
 
         if not email or not token:
             print("[WARN] Missing 'PLAY_EMAIL' or 'PLAY_AAS_TOKEN' in env.")
+            set_failure_reason(
+                ctx, "PLAY_EMAIL or PLAY_AAS_TOKEN missing", transient=False
+            )
             return None
 
         token_kind = (

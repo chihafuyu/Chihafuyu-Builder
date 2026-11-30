@@ -239,6 +239,61 @@ jobs:
 
           python -u .github/scripts/vault_sync.py "${ARGS[@]}"
 
+      - name: Write Vault Step Summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          summary_file = Path("vault-downloads/vault-sync-summary.json")
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY", "")
+          if not step_summary or not summary_file.is_file():
+              raise SystemExit(0)
+
+          data = json.loads(summary_file.read_text(encoding="utf-8"))
+          counts = data.get("counts", {})
+          lines = [
+              "## Source Vault Sync",
+              "",
+              f"- **Planned:** {counts.get('planned', 0)} | "
+              f"**Attempted:** {counts.get('attempted', 0)}",
+              f"- **Uploaded:** {counts.get('uploaded', 0)} | "
+              f"**Already Present:** {counts.get('already_present', 0)}",
+              f"- **Pruned:** {counts.get('pruned', 0)} | "
+              f"**Failed:** {counts.get('failed', 0)}",
+          ]
+          failed = [
+              r
+              for r in data.get("results", [])
+              if isinstance(r, dict) and r.get("status") == "failed"
+          ]
+          if failed:
+              lines.extend(
+                  [
+                      "",
+                      "### Failed Artifacts",
+                      "",
+                      "| App | Package | Target | Reason |",
+                      "| --- | --- | --- | --- |",
+                  ]
+              )
+              for row in failed:
+                  label = f"{row.get('ecosystem', '')}/{row.get('app', '')}"
+                  pkg = row.get("package", "")
+                  ver = row.get("version", "")
+                  reason = str(row.get("reason") or "unknown").replace(
+                      "|", "/"
+                  )
+                  lines.append(
+                      f"| `{label}` | `{pkg}` | `{ver}` | {reason} |"
+                  )
+
+          with open(step_summary, "a", encoding="utf-8") as handle:
+              handle.write("\n".join(lines) + "\n")
+          PY
+
       - name: Upload Vault Sync Summary
         if: always()
         uses: actions/upload-artifact@v7

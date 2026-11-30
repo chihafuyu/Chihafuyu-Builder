@@ -1002,6 +1002,50 @@ def test_find_release_rejects_longer_version_prefix(monkeypatch):
     assert scraper._find_release(ctx) is None
 
 
+def test_find_release_rejects_hyphenated_subversion_and_records_reason(
+    monkeypatch,
+):
+    """Target 1.4 must not match 1-4-1-140 in URL slugs and sets exact reason."""
+    sub_html = (
+        '<a class="fontBlack" href="/apk/arc-video-player/video-player-all-format-4/'
+        'video-player-all-format-4-1-4-1-140-release/">Video Player All Format</a>'
+    )
+    exact_html = (
+        '<a class="fontBlack" href="/apk/arc-video-player/video-player-all-format-4/'
+        'video-player-all-format-4-1-4-release/">All Video Player App 1.4</a>'
+    )
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+
+    ctx_miss = SimpleNamespace(
+        pkg="com.allformatplayer.streamvideoplayer",
+        app_data={"search_term": "All Video Player App"},
+        target_ver="1.4",
+    )
+    monkeypatch.setattr(
+        scraper, "_safe_get", lambda _ctx, url: SimpleNamespace(url=url, text=sub_html)
+    )
+    assert scraper._find_release(ctx_miss) is None
+    assert ctx_miss.failure_reason == "APKMirror release 1.4 not found"
+    assert ctx_miss.failure_transient is False
+
+    monkeypatch.setattr(
+        scraper, "_safe_get", lambda _ctx, url: SimpleNamespace(url=url, text=exact_html)
+    )
+    assert scraper._find_release(ctx_miss).endswith(
+        "video-player-all-format-4-1-4-release/"
+    )
+
+    ctx_waf = SimpleNamespace(
+        pkg="com.allformatplayer.streamvideoplayer",
+        app_data={"search_term": "All Video Player App"},
+        target_ver="1.4",
+    )
+    monkeypatch.setattr(scraper, "_safe_get", lambda _ctx, url: None)
+    assert scraper._find_release(ctx_waf) is None
+    assert "WAF" in ctx_waf.failure_reason
+    assert ctx_waf.failure_transient is True
+
+
 def test_find_release_rejects_excluded_auto_redirect(monkeypatch):
     """An auto-redirect to a secondary upload must not be downloaded."""
     redirect = (

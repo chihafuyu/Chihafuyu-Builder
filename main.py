@@ -85,6 +85,10 @@ def _clear_download_source(ctx: Context) -> None:
     ctx.original_name = ""
     ctx.source_name = ""
     ctx.source_url = ""
+    if hasattr(ctx, "failure_reason"):
+        ctx.failure_reason = ""
+    if hasattr(ctx, "failure_transient"):
+        ctx.failure_transient = True
 
 
 def _finalize_download(ctx: Context, raw_path: str) -> str | None:
@@ -116,6 +120,7 @@ def download_apk(ctx: Context, args: Any) -> str | None:
 
     os.makedirs(ctx.pkg_dir, exist_ok=True)
 
+    reasons: list[str] = []
     req_source = args.download_source.lower()
     if req_source in AVAILABLE_SCRAPERS:
         _reset_download_source(ctx, req_source)
@@ -123,7 +128,11 @@ def download_apk(ctx: Context, args: Any) -> str | None:
             path = scraper_instance.scrape(ctx)
             if path:
                 return _finalize_download(ctx, path)
-        print(f"[INFO] Primary source '{req_source}' returned nothing; falling back.")
+        detail = getattr(ctx, "failure_reason", "") or "returned nothing"
+        reasons.append(f"{req_source}: {detail}")
+        print(
+            f"[INFO] Primary source '{req_source}' failed ({detail}); falling back."
+        )
 
     fallback_order = [
         "direct", "github", "huggingface", "apkmirror",
@@ -137,8 +146,12 @@ def download_apk(ctx: Context, args: Any) -> str | None:
                 path = scraper_instance.scrape(ctx)
                 if path:
                     return _finalize_download(ctx, path)
+            detail = getattr(ctx, "failure_reason", "")
+            if detail:
+                reasons.append(f"{src_name}: {detail}")
 
-    print(f"[FATAL] Exhausted sources or specific source failed for {ctx.pkg}.")
+    summary = f" ({'; '.join(reasons)})" if reasons else ""
+    print(f"[FATAL] Exhausted sources or specific source failed for {ctx.pkg}{summary}.")
     _clear_download_source(ctx)
     return None
 

@@ -591,7 +591,13 @@ def _download_play(
         with GooglePlayScraper() as scraper:
             raw_path = scraper.scrape(ctx)
         if not raw_path:
-            return FetchOutcome(reason="Play returned no artifact", transient=True)
+            return FetchOutcome(
+                reason=(
+                    getattr(ctx, "failure_reason", "")
+                    or "Play returned no artifact"
+                ),
+                transient=bool(getattr(ctx, "failure_transient", True)),
+            )
 
         if not zipfile.is_zipfile(raw_path):
             _remove_quietly(raw_path)
@@ -615,8 +621,11 @@ def _download_play(
                 f"expected {plan.version_raw!r}; discarding."
             )
             _remove_quietly(raw_path)
+            reason = getattr(ctx, "failure_reason", "") or (
+                f"Play version mismatch ({actual})"
+            )
             return FetchOutcome(
-                reason=f"Play version mismatch ({actual})",
+                reason=reason,
                 transient=False,
                 actual_version=actual,
             )
@@ -654,7 +663,11 @@ def _download_apkmirror(
             raw_path = scraper.scrape(ctx)
         if not raw_path:
             return FetchOutcome(
-                reason="APKMirror returned no artifact", transient=True
+                reason=(
+                    getattr(ctx, "failure_reason", "")
+                    or "APKMirror returned no artifact"
+                ),
+                transient=bool(getattr(ctx, "failure_transient", True)),
             )
 
         if not zipfile.is_zipfile(raw_path):
@@ -1319,7 +1332,7 @@ def _write_summary(path: Path, summary: dict[str, Any]) -> None:
 
 
 def _print_summary(summary: dict[str, Any]) -> None:
-    """Prints the final counts in a stable, grep-friendly format."""
+    """Prints the final counts and failed artifact reasons in a grep-friendly format."""
     counts = summary.get("counts", {})
     print(
         "[INFO] Vault sync finished: "
@@ -1332,6 +1345,19 @@ def _print_summary(summary: dict[str, Any]) -> None:
         f"failed={counts.get('failed', 0)} "
         f"skipped={counts.get('skipped', 0)}"
     )
+    failed = [
+        item
+        for item in summary.get("results", [])
+        if isinstance(item, dict) and item.get("status") == "failed"
+    ]
+    if failed:
+        print(f"[ERROR] Failed artifacts ({len(failed)}):")
+        for item in failed:
+            label = f"{item.get('ecosystem', '?')}/{item.get('app', '?')}"
+            pkg = item.get("package", "")
+            ver = item.get("version", "")
+            reason = item.get("reason") or "unknown failure"
+            print(f"  - {label} ({pkg} {ver}): {reason}")
 
 
 def _config_failure(

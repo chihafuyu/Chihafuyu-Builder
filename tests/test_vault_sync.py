@@ -1134,3 +1134,143 @@ def test_vault_download_play_succeeds_via_version_code_fallback(
     assert outcome.path is not None
     assert outcome.source == "google_play"
     assert outcome.actual_version == "2.4.0"
+
+
+def test_vault_download_play_reports_detailed_non_transient_reasons(
+    tmp_path, monkeypatch
+):
+    """Play 404/400/mismatch reasons propagate clearly without spurious retries."""
+    import scrapers.tier6_google_play as tier6  # pylint: disable=import-outside-toplevel
+
+    tier6._AUTH_CACHE_DIRS.clear()
+    fake_script = tmp_path / "gplay-downloader.py"
+    fake_script.write_text("# stub\n", encoding="utf-8")
+
+    monkeypatch.setenv("PLAY_EMAIL", "user@example.com")
+    monkeypatch.setenv("PLAY_AAS_TOKEN", "aas_et/test-secret-token")
+    monkeypatch.setenv("GPLAY_DOWNLOADER_SCRIPT", str(fake_script))
+    monkeypatch.setenv("GPLAY_DOWNLOADER_PYTHON", sys.executable)
+
+    plan_404 = VAULT.ArtifactPlan(
+        repo="owner/vault",
+        package="com.community.oneroom",
+        version_raw="4.0.03.1022.03",
+        version_name="4.0.03.1022.03",
+        filename_stem="com.community.oneroom_4.0.03.1022.03",
+        app_key="moviebox",
+        ecosystem="hxreborn",
+        app_data={
+            "package": "com.community.oneroom",
+            "version_codes": {"arm64-v8a": "50020133"},
+        },
+    )
+
+    def fake_run_cli_text(error_text):
+        def _runner(cmd, env, tag):  # pylint: disable=unused-argument
+            if cmd[2] == "auth-account":
+                (Path(env["HOME"]) / ".gplay-auth.json").write_text(
+                    "{}", encoding="utf-8"
+                )
+                return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+            tier6._LAST_CLI_DIAGNOSTIC["text"] = error_text
+            tier6._LAST_CLI_DIAGNOSTIC["status"] = "exit:1"
+            return None
+
+        return _runner
+
+    monkeypatch.setattr(tier6, "run_apkeep", lambda *_a, **_kw: None)
+    monkeypatch.setattr(
+        tier6,
+        "_run_gplay_cli",
+        fake_run_cli_text(
+            "Failed to get app details: 404\n"
+            "The app might not be available in your region or device profile."
+        ),
+    )
+    out_404 = VAULT._download_play(
+        plan_404, str(tmp_path / "w404"), VAULT.RateLimiter(0.0), "arm64-v8a"
+    )
+    assert out_404.path is None
+    assert out_404.transient is False
+    assert "HTTP 404" in out_404.reason
+
+    plan_400 = VAULT.ArtifactPlan(
+        repo="owner/vault",
+        package="com.allformatplayer.streamvideoplayer",
+        version_raw="1.4",
+        version_name="1.4",
+        filename_stem="com.allformatplayer.streamvideoplayer_1.4",
+        app_key="all-video-player-app",
+        ecosystem="hxreborn",
+        app_data={
+            "package": "com.allformatplayer.streamvideoplayer",
+            "version_codes": {"arm64-v8a": "14"},
+        },
+    )
+    monkeypatch.setattr(
+        tier6,
+        "_run_gplay_cli",
+        fake_run_cli_text(
+            "Failed to acquire app: 400\n"
+            "No download URL available.\n"
+            "The app might require purchase or not be available for this device."
+        ),
+    )
+    out_400 = VAULT._download_play(
+        plan_400, str(tmp_path / "w400"), VAULT.RateLimiter(0.0), "arm64-v8a"
+    )
+    assert out_400.path is None
+    assert out_400.transient is False
+    assert "HTTP 400" in out_400.reason and "versionCode 14" in out_400.reason
+
+    plan_mm = VAULT.ArtifactPlan(
+        repo="owner/vault",
+        package="app.privacynotes",
+        version_raw="0.654.2",
+        version_name="0.654.2",
+        filename_stem="app.privacynotes_0.654.2",
+        app_key="privacy-notes",
+        ecosystem="hxreborn",
+        app_data={
+            "package": "app.privacynotes",
+            "version_codes": {"arm64-v8a": "654002"},
+        },
+    )
+    monkeypatch.setattr(tier6, "run_apkeep", _fake_apkeep_version("0.864.3"))
+    monkeypatch.setattr(
+        tier6,
+        "_run_gplay_cli",
+        fake_run_cli_text(
+            "No download URL available.\n"
+            "The app might require purchase or not be available for this device."
+        ),
+    )
+    out_mm = VAULT._download_play(
+        plan_mm, str(tmp_path / "wmm"), VAULT.RateLimiter(0.0), "arm64-v8a"
+    )
+    assert out_mm.path is None
+    assert out_mm.transient is False
+    assert "0.864.3" in out_mm.reason and "654002" in out_mm.reason
+
+
+def test_print_summary_lists_failed_reasons(capsys):
+    """_print_summary appends failed app names and failure reasons."""
+    VAULT._print_summary(
+        {
+            "counts": {"planned": 2, "attempted": 1, "failed": 1},
+            "results": [
+                {
+                    "ecosystem": "hxreborn",
+                    "app": "moviebox",
+                    "package": "com.community.oneroom",
+                    "version": "4.0.03.1022.03",
+                    "status": "failed",
+                    "reason": "app not found on Google Play (HTTP 404)",
+                }
+            ],
+        }
+    )
+    out = capsys.readouterr().out
+    assert "Failed artifacts (1):" in out
+    assert "hxreborn/moviebox (com.community.oneroom 4.0.03.1022.03)" in out
+    assert "HTTP 404" in out
