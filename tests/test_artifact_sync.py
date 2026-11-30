@@ -267,6 +267,24 @@ def test_pick_track_release_for_mpp_jar_and_microg_all_apks():
     ) is None
 
 
+def test_pick_track_release_selects_only_newest_mpp_in_multi_asset_release():
+    """Releases bundling two .mpp files (e.g. browzomje) keep only the newest."""
+    ref = artifact_sync.parse_repo_url("browzomje/browzomje-patches")
+    releases = [
+        _release(
+            "v1.21.3",
+            prerelease=False,
+            assets=[
+                _asset("patches-1.21.2.mpp", size=759),
+                _asset("patches-1.21.3.mpp", size=759),
+            ],
+        )
+    ]
+    picked = artifact_sync.pick_track_release(releases, "stable", ref, "mpp")
+    assert picked is not None
+    assert [a.name for a in picked.assets] == ["patches-1.21.3.mpp"]
+
+
 def test_plan_target_files_disambiguates_colliding_asset_names():
     """Unversioned asset names shared by stable & dev get `-stable`/`-dev` tags."""
     ref = artifact_sync.parse_repo_url("example/repo")
