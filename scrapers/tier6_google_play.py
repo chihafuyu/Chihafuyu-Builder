@@ -1,5 +1,7 @@
 """Tier 9 Scraper: Google Play via Apkeep with gplay-apk-downloader fallback."""
 
+from __future__ import annotations
+
 import atexit
 import base64
 import binascii

@@ -99,6 +99,8 @@ name: ⚙️ Core Patcher Engine
         required: false
       HF_DATASET_ID:
         required: false
+      HF_SOURCE_DATASET_ID:
+        required: false
       PATCH_SOURCE_TOKEN:
         required: false
 
@@ -582,6 +584,7 @@ jobs:
           PLAY_EMAIL: ${{ secrets.PLAY_EMAIL }}
           PLAY_AAS_TOKEN: ${{ secrets.PLAY_AAS_TOKEN }}
           DEVICE_PROPERTIES_B64: ${{ secrets.DEVICE_PROPERTIES_B64 }}
+          HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}
           INPUT_ECOSYSTEM: ${{ inputs.ecosystem }}
           INPUT_APPS: ${{ inputs.apps }}
           INPUT_ARCH: ${{ inputs.architecture }}

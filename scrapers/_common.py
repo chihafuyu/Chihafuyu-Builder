@@ -1,5 +1,7 @@
 """Shared helper functions for scraper tiers."""
 
+from __future__ import annotations
+
 import requests
 
 from core.context import Context

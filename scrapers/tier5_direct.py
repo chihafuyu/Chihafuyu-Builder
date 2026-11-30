@@ -1,5 +1,7 @@
 """Tier 8 Scraper: Direct URL."""
 
+from __future__ import annotations
+
 from urllib.parse import quote
 
 from core.context import Context

@@ -5,7 +5,7 @@ Gitea/Forgejo, and repo-level fallback mirrors) alongside ``MorpheApp/morphe-des
 and ``MorpheApp/MicroG-RE``. Resolves both the latest published stable release
 and the latest published dev/experimental pre-release for each source, verifies
 downloaded archives, uploads them under ``Patches/<name>/`` in the configured
-HuggingFace dataset (default: ``chihafuyu/ZeNiX``), and prunes older versions
+HuggingFace dataset (env ``HF_SOURCE_DATASET_ID``), and prunes older versions
 of the same source/track only after replacement uploads succeed.
 """
 
@@ -32,11 +32,19 @@ import requests
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 try:
+    from core.hf_config import (
+        DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
+        default_hf_dataset,
+    )
     from core.repo_url import RepoRef, parse_repo_url
     from core.utils import _safe_filename
 except ModuleNotFoundError:  # pragma: no cover - direct script execution fallback
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
+    from core.hf_config import (
+        DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
+        default_hf_dataset,
+    )
     from core.repo_url import RepoRef, parse_repo_url
     from core.utils import _safe_filename
 
@@ -57,8 +65,7 @@ except ImportError:  # pragma: no cover - local download-only installs
 
 
 REPO_MAP_PATH = REPO_ROOT / "repo_map.json"
-DEFAULT_HF_DATASET = "chihafuyu/ZeNiX"
-DEFAULT_HF_DATASET_ENV = "HF_SOURCE_DATASET_ID"
+DEFAULT_HF_DATASET = default_hf_dataset()
 ROOT_PREFIX = "Patches"
 MANIFEST_PATH = f"{ROOT_PREFIX}/artifacts_manifest.json"
 
@@ -197,11 +204,7 @@ def _parse_csv(raw_value: str) -> list[str]:
 
 def resolve_hf_dataset(cli_value: str = "") -> str:
     """Resolves and validates the target HuggingFace dataset repository."""
-    candidate = (
-        cli_value.strip()
-        or os.environ.get(DEFAULT_HF_DATASET_ENV, "").strip()
-        or DEFAULT_HF_DATASET
-    )
+    candidate = cli_value.strip() or default_hf_dataset()
     if not HF_REPO_RE.fullmatch(candidate):
         raise ConfigError(
             f"Invalid HuggingFace dataset ID {candidate!r}; "

@@ -1,10 +1,13 @@
 """Unit tests for the FlareSolverr cached image tarball verifier."""
 
+from __future__ import annotations
+
 import hashlib
 import importlib.util
 import io
 import json
 from pathlib import Path
+import sys
 import tarfile
 
 import pytest
@@ -15,6 +18,7 @@ _SPEC = importlib.util.spec_from_file_location(
     REPO_ROOT / ".github/actions/start-flaresolverr/verify_cache_tar.py",
 )
 VERIFY = importlib.util.module_from_spec(_SPEC)
+sys.modules["start_flaresolverr_verify"] = VERIFY
 _SPEC.loader.exec_module(VERIFY)
 
 

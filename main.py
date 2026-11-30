@@ -3,6 +3,8 @@ Automated APK Downloader and Patcher using the CLI.
 Modular architecture: Main Execution Entrypoint.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import os

@@ -3,6 +3,8 @@ Core utility functions.
 Handles network streaming, file extraction, WAF detection, hash checking, and option injections.
 """
 
+from __future__ import annotations
+
 import glob
 import hashlib
 import json

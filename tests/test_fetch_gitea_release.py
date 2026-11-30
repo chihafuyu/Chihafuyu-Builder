@@ -1,5 +1,7 @@
 """Unit tests for the Gitea/Forgejo release fetcher."""
 
+from __future__ import annotations
+
 # Test modules legitimately exercise private helpers; the production code
 # keeps the protected-access check enabled.
 # pylint: disable=protected-access
@@ -20,6 +22,7 @@ _SPEC = importlib.util.spec_from_file_location(
     REPO_ROOT / ".github/scripts/fetch_gitea_release.py",
 )
 FETCH = importlib.util.module_from_spec(_SPEC)
+sys.modules["builder_fetch_gitea_release"] = FETCH
 _SPEC.loader.exec_module(FETCH)
 
 

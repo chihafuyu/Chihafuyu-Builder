@@ -1,5 +1,7 @@
 """Unit tests for the builder's pure parsing and matching helpers."""
 
+from __future__ import annotations
+
 # Test modules legitimately exercise private helpers; the production code
 # keeps the protected-access check enabled.
 # pylint: disable=protected-access
@@ -22,6 +24,7 @@ def _load_module(name, relative_path):
     """Loads a repository module by file path, avoiding static imports."""
     spec = importlib.util.spec_from_file_location(name, REPO_ROOT / relative_path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 

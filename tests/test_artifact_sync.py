@@ -1,5 +1,7 @@
 """Unit tests for artifact_sync."""
 
+from __future__ import annotations
+
 # Test modules legitimately exercise internal helpers cleanly; production code
 # keeps protected-access enabled.
 # pylint: disable=protected-access

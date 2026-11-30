@@ -1,5 +1,7 @@
 """Regression tests for the HuggingFace source-vault sync workflow."""
 
+from __future__ import annotations
+
 # Test modules legitimately exercise private helpers; production keeps the
 # protected-access check enabled.
 # pylint: disable=protected-access
@@ -23,6 +25,7 @@ def _load_module(name, relative_path):
     """Loads a repository module by file path, avoiding static imports."""
     spec = importlib.util.spec_from_file_location(name, REPO_ROOT / relative_path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -1274,3 +1277,40 @@ def test_print_summary_lists_failed_reasons(capsys):
     assert "Failed artifacts (1):" in out
     assert "hxreborn/moviebox (com.community.oneroom 4.0.03.1022.03)" in out
     assert "HTTP 404" in out
+
+
+def test_hf_config_env_overrides_across_tier0_and_sync(monkeypatch, tmp_path):
+    """Centralized HF source-vault config honors env overrides without hardcoding."""
+    from core import hf_config  # pylint: disable=import-outside-toplevel
+    import scrapers.tier0_huggingface as tier0  # pylint: disable=import-outside-toplevel
+
+    artifact = _load_module("builder_artifact_sync", ".github/scripts/artifact_sync.py")
+    auto_cfg = _load_module("builder_auto_update_config", ".github/scripts/auto_update_config.py")
+
+    monkeypatch.delenv("HF_SOURCE_DATASET_ID", raising=False)
+    monkeypatch.setenv("HF_SOURCE_USER", "forkuser")
+    monkeypatch.setenv("HF_SOURCE_ARCHIVE_ID", "ForkVault")
+
+    assert hf_config.default_hf_dataset() == "forkuser/ForkVault"
+    assert artifact.resolve_hf_dataset() == "forkuser/ForkVault"
+    assert VAULT._resolve_repo({"archive_id": "ZeNiX"}, "") == "forkuser/ZeNiX"
+    ctx = CONTEXT.Context(
+        scraper=None,
+        app_data={"package": "com.example.app", "archive_id": "ZeNiX"},
+        target_ver="1.0",
+        arch="arm64-v8a",
+        out_dir=str(tmp_path),
+        limiter=CONTEXT.RateLimiter(0.0),
+    )
+    assert tier0.HuggingfaceScraper._resolve_repo(ctx) == "forkuser/ZeNiX"
+    built_entry = auto_cfg._build_new_app_config(
+        {"package": "com.example.app", "name": "Example", "patches": {}}
+    )
+    assert built_entry["archive_id"] == "ForkVault"
+
+    monkeypatch.setenv("HF_SOURCE_DATASET_ID", "customorg/CustomDataset")
+    assert hf_config.default_hf_user() == "customorg"
+    assert hf_config.default_hf_archive_id() == "CustomDataset"
+    assert artifact.resolve_hf_dataset() == "customorg/CustomDataset"
+    assert VAULT._resolve_repo({"archive_id": "ZeNiX"}, "") == "customorg/CustomDataset"
+    assert tier0.HuggingfaceScraper._resolve_repo(ctx) == "customorg/CustomDataset"

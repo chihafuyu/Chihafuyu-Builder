@@ -4,6 +4,8 @@ Also normalizes app descriptions to match their slugified input keys.
 Run manually via GitHub Actions workflow_dispatch.
 """
 
+from __future__ import annotations
+
 import json
 import os
 import re
