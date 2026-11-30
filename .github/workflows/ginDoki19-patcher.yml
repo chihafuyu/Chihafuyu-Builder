@@ -14,6 +14,11 @@ name: 🏆 GinDoki19 Ecosystem Patcher
         required: true
         type: boolean
         default: true
+      app_adguard_mini:
+        description: 'Patch adguard-mini'
+        required: true
+        type: boolean
+        default: true
       app_apk_decompiler:
         description: 'Patch apk-decompiler'
         required: true
@@ -61,6 +66,11 @@ name: 🏆 GinDoki19 Ecosystem Patcher
         default: true
       app_wps_office:
         description: 'Patch wps-office'
+        required: true
+        type: boolean
+        default: true
+      app_xodo_pdf:
+        description: 'Patch xodo-pdf'
         required: true
         type: boolean
         default: true
@@ -141,6 +151,7 @@ jobs:
     env:
       APP_1DM: ${{ inputs.app_1dm }}
       APP_ADGUARD: ${{ inputs.app_adguard }}
+      APP_ADGUARD_MINI: ${{ inputs.app_adguard_mini }}
       APP_APK_DECOMPILER: ${{ inputs.app_apk_decompiler }}
       APP_CREXIFY_TV: ${{ inputs.app_crexify_tv }}
       APP_CRICFY_TV: ${{ inputs.app_cricfy_tv }}
@@ -151,6 +162,7 @@ jobs:
       APP_PLAYZ_TV: ${{ inputs.app_playz_tv }}
       APP_SK_TECH_TV: ${{ inputs.app_sk_tech_tv }}
       APP_WPS_OFFICE: ${{ inputs.app_wps_office }}
+      APP_XODO_PDF: ${{ inputs.app_xodo_pdf }}
     steps:
       - id: build-list
         run: |
@@ -161,6 +173,9 @@ jobs:
           fi
           if [[ "$APP_ADGUARD" == "true" ]]; then
             LIST="$LIST,adguard"
+          fi
+          if [[ "$APP_ADGUARD_MINI" == "true" ]]; then
+            LIST="$LIST,adguard-mini"
           fi
           if [[ "$APP_APK_DECOMPILER" == "true" ]]; then
             LIST="$LIST,apk-decompiler"
@@ -191,6 +206,9 @@ jobs:
           fi
           if [[ "$APP_WPS_OFFICE" == "true" ]]; then
             LIST="$LIST,wps-office"
+          fi
+          if [[ "$APP_XODO_PDF" == "true" ]]; then
+            LIST="$LIST,xodo-pdf"
           fi
           LIST="${LIST#,}"
           if [[ -z "$LIST" ]]; then

@@ -100,7 +100,7 @@
                 "package": "com.nokoprint",
                 "search_term": "NokoPrint",
                 "stable": [
-                    "5.30.2"
+                    "5.30.8"
                 ],
                 "beta": [],
                 "strip": true,

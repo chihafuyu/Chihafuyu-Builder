@@ -1263,6 +1263,22 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {}
+            },
+            "yelp": {
+                "package": "com.yelp.android",
+                "search_term": "Yelp",
+                "stable": [
+                    "26.47.0-28264703"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Black theme": {
+                        "enabled": false
+                    }
+                },
+                "force_bundle": true
             }
         }
     }
