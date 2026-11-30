@@ -7,7 +7,7 @@
 "acalendar" = true
 "aliexpress" = false
 "all-in-one-calculator" = true
-"all-video-player-app" = true
+"all-video-player-app" = false
 "air-explorer" = true
 "albo" = false
 "aloa" = false
@@ -111,7 +111,7 @@
 "minishare" = false
 "monet-launcher" = false
 "moon-reader" = true
-"moviebox" = true
+"moviebox" = false
 "moviebox-tv" = false
 "musclewiki" = false
 "musicolet" = true
@@ -153,7 +153,7 @@
 "poweramp-equalizer" = true
 "prayer-times-and-qibla" = true
 "preisj-ger" = false
-"privacy-notes" = true
+"privacy-notes" = false
 "promodescuentos" = false
 "proton-authenticator" = false
 "proton-lumo" = false
