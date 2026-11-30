@@ -4,6 +4,7 @@
 [apps]
 "1dm" = true
 "adguard" = true
+"adguard-mini" = true
 "apk-decompiler" = true
 "crexify-tv" = true
 "cricfy-tv" = true
@@ -14,3 +15,4 @@
 "playz-tv" = true
 "sk-tech-tv" = true
 "wps-office" = true
+"xodo-pdf" = true

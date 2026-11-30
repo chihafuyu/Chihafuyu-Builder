@@ -43,6 +43,27 @@
                     "x86": "42421001"
                 }
             },
+            "adguard-mini": {
+                "package": "com.adguard.android.contentblocker",
+                "search_term": "AdGuard Mini",
+                "stable": [
+                    "3.1.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable AdGuard Mini analytics": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "30705001",
+                    "armeabi-v7a": "30705001",
+                    "x86_64": "30705001",
+                    "x86": "30705001"
+                }
+            },
             "apk-decompiler": {
                 "package": "com.apktools.app.decompile",
                 "search_term": "APK Decompiler",
@@ -297,6 +318,25 @@
                     "armeabi-v7a": "1651",
                     "x86_64": "1651",
                     "x86": "1651"
+                }
+            },
+            "xodo-pdf": {
+                "package": "com.xodo.pdf.reader",
+                "search_term": "Xodo PDF",
+                "stable": [
+                    "11.4.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Spoof Xodo APK signature": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "armeabi-v7a": "111040001",
+                    "arm64-v8a": "211040001"
                 }
             }
         }

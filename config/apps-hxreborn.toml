@@ -126,6 +126,7 @@
 "neetprep" = false
 "neetprep-essential" = false
 "network-analyzer" = false
+"network-manager" = true
 "networkflow" = true
 "nextdoor" = false
 "notein" = false
@@ -134,6 +135,7 @@
 "one-sec" = false
 "one4home-launcher" = false
 "opal" = false
+"oto-music" = true
 "outlook" = false
 "patreon" = false
 "pcapdroid" = true
