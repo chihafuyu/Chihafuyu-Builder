@@ -6,7 +6,6 @@
 "automate" = true
 "autosync" = true
 "backdrops" = true
-"blockerx" = true
 "cosmic-watch" = true
 "everycircuit" = true
 "inshorts" = true
@@ -21,4 +20,5 @@
 "stellarium" = true
 "ufo-vpn" = false
 "vpnify" = false
+"xodo" = true
 "zangi" = false
