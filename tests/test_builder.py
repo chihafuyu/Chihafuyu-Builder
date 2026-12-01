@@ -1908,10 +1908,95 @@ def test_scrape_rejects_wrong_package_and_uses_next_candidate(tmp_path, monkeypa
     result = scraper.scrape(ctx)
     assert result == str(tmp_path / "cand-2.apk")
     assert not (tmp_path / "cand-1.apk").exists()
+    assert not getattr(ctx, "failure_reason", "")
 
 
-def test_finalize_download_rejects_wrong_package(tmp_path):
-    """main._finalize_download discards APKs whose package differs from ctx.pkg."""
+def test_scrape_rejects_corrupt_non_zip_and_clears_button_error(
+    tmp_path, monkeypatch
+):
+    """Non-ZIP downloads fall through; direct-button failures stay accurate."""
+    search_html = (
+        '<a class="fontBlack" href="/apk/dev/one/one-1-0-release/">One 1.0</a>'
+        '<a class="fontBlack" href="/apk/dev/two/two-1-0-release/">Two 1.0</a>'
+    )
+    row_html = (
+        '<div class="variants-table"><div class="table-row">'
+        '<a class="accent_color" href="/apk/v/1/">v1</a> arm64-v8a nodpi</div></div>'
+    )
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+    ctx = SimpleNamespace(
+        pkg="com.example.two",
+        app_data={"search_term": "One"},
+        target_ver="1.0",
+        arch="arm64-v8a",
+        out_dir=str(tmp_path),
+    )
+    monkeypatch.setattr(
+        scraper,
+        "_safe_get",
+        lambda _c, url: SimpleNamespace(
+            url=url, text=search_html if "post_type=app_release" in url else row_html
+        ),
+    )
+    calls = {"n": 0}
+
+    def fake_process(_c, _var_url, _is_bundle):
+        calls["n"] += 1
+        out = tmp_path / f"dl-{calls['n']}.apk"
+        if calls["n"] == 1:
+            out.write_bytes(b"<html>WAF page</html>")
+        else:
+            out.write_bytes(_tiny_apk("1.0", "com.example.two"))
+        return str(out)
+
+    monkeypatch.setattr(scraper, "_process_variant_page", fake_process)
+    assert scraper.scrape(ctx) == str(tmp_path / "dl-2.apk")
+    assert not (tmp_path / "dl-1.apk").exists()
+    assert not getattr(ctx, "failure_reason", "")
+
+    btn_html = '<a class="downloadButton" href="/apk/dev/two/dl/">Download</a>'
+    btn_search = '<a class="fontBlack" href="/apk/dev/two/two-1-0-release/">Two 1.0</a>'
+    ctx_btn = SimpleNamespace(
+        pkg="com.example.two",
+        app_data={"search_term": "Two"},
+        target_ver="1.0",
+        arch="arm64-v8a",
+        out_dir=str(tmp_path),
+    )
+    monkeypatch.setattr(
+        scraper,
+        "_safe_get",
+        lambda _c, url: SimpleNamespace(
+            url=url, text=btn_search if "post_type=app_release" in url else btn_html
+        ),
+    )
+    monkeypatch.setattr(scraper, "_process_variant_page", lambda *_a: None)
+    assert scraper.scrape(ctx_btn) is None
+    assert "button missing" not in ctx_btn.failure_reason
+
+
+def test_edition_rules_respect_underscores_and_auto_app_names():
+    """Underscore packages allow lite editions; auto words don't falsely exclude."""
+    has_excluded = TIER1._has_excluded_edition
+    assert not has_excluded(
+        "/apk/dev/app-lite/app-lite-1-0-release/",
+        "App Lite 1.0",
+        "com.example.app_lite 1.0",
+    )
+    assert not has_excluded(
+        "/apk/dev/auto-backup/auto-backup-1-0-release/",
+        "Auto Backup 1.0",
+        "com.example.backup 1.0",
+    )
+    assert has_excluded(
+        "/apk/dev/maps-android-auto/maps-android-auto-1-0-release/",
+        "Maps (Android Auto) 1.0",
+        "com.example.maps 1.0",
+    )
+
+
+def test_finalize_download_rejects_wrong_package(tmp_path, monkeypatch):
+    """main._finalize_download discards wrong-package or non-ZIP downloads."""
     bad = tmp_path / "wrong.apk"
     bad.write_bytes(_tiny_apk("4.16.1", "hede.sparkle"))
     ctx = SimpleNamespace(
@@ -1925,3 +2010,9 @@ def test_finalize_download_rejects_wrong_package(tmp_path):
     assert ctx.original_name == ""
     assert ctx.source_name == ""
     assert ctx.source_url == ""
+
+    raw = tmp_path / "notzip.apk"
+    raw.write_bytes(b"corrupt")
+    monkeypatch.setattr(MAIN, "process_downloaded_file", lambda path: path)
+    assert MAIN._finalize_download(ctx, str(raw)) is None
+    assert "!= com.playz.tv" in ctx.failure_reason

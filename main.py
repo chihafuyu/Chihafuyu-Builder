@@ -103,8 +103,10 @@ def _finalize_download(ctx: Context, raw_path: str) -> str | None:
         _clear_download_source(ctx)
         return None
     target_pkg = str(getattr(ctx, "pkg", "") or "").strip()
-    if target_pkg and zipfile.is_zipfile(path):
-        actual_pkg = read_manifest_info(path).package
+    if target_pkg:
+        actual_pkg = (
+            read_manifest_info(path).package if zipfile.is_zipfile(path) else None
+        )
         if not actual_pkg or actual_pkg != target_pkg:
             print(
                 f"[WARN] Downloaded package {actual_pkg!r} does not match "
