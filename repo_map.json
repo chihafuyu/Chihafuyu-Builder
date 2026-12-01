@@ -102,13 +102,13 @@
         "repo_url": "kuchingneko28/ipusnas-patches"
     },
     "kveld9": {
-        "repo_url": "kveld9/kveld-morphe-patches",
+        "repo_url": "https://codeberg.org/kveld9/kveld-morphe-patches",
         "fallback_urls": [
             "https://git.kvkdns.org/kveld9/kveld-morphe-patches"
         ]
     },
     "kveld9-extra": {
-        "repo_url": "kveld9/kveld-extra-morphe-patches",
+        "repo_url": "https://codeberg.org/kveld9/kveld-extra-morphe-patches",
         "fallback_urls": [
             "https://git.kvkdns.org/kveld9/kveld-extra-morphe-patches"
         ]

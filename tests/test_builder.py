@@ -244,19 +244,37 @@ def test_process_ecosystem_falls_back_on_invalid_payload(monkeypatch, tmp_path):
 
 
 def test_load_ecosystems_reads_fallbacks_from_repo_map():
-    """repo_map.json mirrors are expanded for the updater."""
+    """repo_map.json primaries and mirrors are expanded for the updater."""
     ecosystems = AUTO_CONFIG.load_ecosystems()
     by_name = {Path(path).stem: info for path, info in ecosystems.items()}
+    assert by_name["kveld9"]["url"] == (
+        "https://codeberg.org/kveld9/kveld-morphe-patches/"
+        "raw/branch/main/patches-list.json"
+    )
     assert by_name["kveld9"]["fallback_urls"] == [
         "https://git.kvkdns.org/kveld9/kveld-morphe-patches/"
         "raw/branch/main/patches-list.json"
     ]
+    assert by_name["kveld9-extra"]["url"] == (
+        "https://codeberg.org/kveld9/kveld-extra-morphe-patches/"
+        "raw/branch/main/patches-list.json"
+    )
     assert by_name["kveld9-extra"]["fallback_urls"] == [
         "https://git.kvkdns.org/kveld9/kveld-extra-morphe-patches/"
         "raw/branch/main/patches-list.json"
     ]
     for removed in ("hoo-dles", "Riky", "venusisjaded"):
         assert removed not in by_name
+
+    wf_root = REPO_ROOT / ".github" / "workflows"
+    assert (
+        'repo_url: "https://codeberg.org/kveld9/kveld-morphe-patches"'
+        in (wf_root / "kveld9-patcher.yml").read_text(encoding="utf-8")
+    )
+    assert (
+        'repo_url: "https://codeberg.org/kveld9/kveld-extra-morphe-patches"'
+        in (wf_root / "kveld9-extra-patcher.yml").read_text(encoding="utf-8")
+    )
 
 
 def test_load_ecosystems_without_repo_map_has_no_hidden_fallback(monkeypatch):
