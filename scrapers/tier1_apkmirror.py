@@ -30,7 +30,8 @@ _EDITION_RULES: tuple[tuple[re.Pattern[str], re.Pattern[str]], ...] = (
     (
         _word_token_re(r"(?:android[-_\s]*tv|androidtv)"),
         re.compile(
-            r"android[-_.\s]*tv|androidtv|\.tv(?:\s|$)|_tv(?![a-z0-9])|\(tv\)",
+            r"android[-_.\s]*tv|androidtv|\.tv(?![a-z0-9])|"
+            r"_tv(?![a-z0-9])|\(tv\)",
             re.IGNORECASE,
         ),
     ),
@@ -54,7 +55,11 @@ _EDITION_RULES: tuple[tuple[re.Pattern[str], re.Pattern[str]], ...] = (
             r"(?![a-z0-9])|\(auto\)",
             re.IGNORECASE,
         ),
-        re.compile(r"(?<![a-z0-9])auto", re.IGNORECASE),
+        re.compile(
+            r"(?<![a-z0-9])(?:android[-_.\s]*auto|auto[-_.\s]*edition|"
+            r"android_auto)(?![a-z0-9])|\(auto\)",
+            re.IGNORECASE,
+        ),
     ),
     (_word_token_re(r"amazon"), _word_token_re(r"amazon")),
     (_word_token_re(r"lite"), _word_token_re(r"lite")),
@@ -181,7 +186,11 @@ def _release_name_penalty(href: str, text: str, search_term: str) -> int:
     if not tokens:
         return 0
     haystack = f"{text} {_release_slug_scope(href)}".lower()
-    return 0 if all(token in haystack for token in tokens) else 1
+    matched = all(
+        re.search(rf"(?<![a-z0-9]){re.escape(token)}(?![a-z0-9])", haystack)
+        for token in tokens
+    )
+    return 0 if matched else 1
 
 
 def _release_priority(href: str, text: str, base_ver: str) -> int:
@@ -463,8 +472,8 @@ class ApkmirrorScraper(BaseScraper):
 
         return _release_priority(url, "", base_ver)
 
-    def _iter_release_candidates(self, ctx: Context):
-        """Yields matching release URLs in priority order without eager scanning."""
+    def _iter_candidate_entries(self, ctx: Context):
+        """Yields (priority, release_url) tuples without eager scanning."""
         ver_match = re.search(r"(v?\d+(?:\.\d+)+)", ctx.target_ver, re.IGNORECASE)
         base_ver = ver_match.group(1) if ver_match else ctx.target_ver
 
@@ -514,7 +523,7 @@ class ApkmirrorScraper(BaseScraper):
                     if redirect_url not in seen:
                         seen.add(redirect_url)
                         yielded += 1
-                        yield redirect_url
+                        yield priority, redirect_url
                 else:
                     beta_fallbacks.append(((priority, 0), redirect_url))
                 continue
@@ -552,12 +561,12 @@ class ApkmirrorScraper(BaseScraper):
                         f"[INFO] Matched release: {_short_url(cand_url)}",
                         flush=True,
                     )
-                    yield cand_url
+                    yield priority, cand_url
                 else:
                     beta_fallbacks.append(((priority, _penalty), cand_url))
 
         beta_fallbacks.sort(key=lambda item: item[0])
-        for _rank, fallback_url in beta_fallbacks:
+        for (priority, _penalty), fallback_url in beta_fallbacks:
             if fallback_url in seen:
                 continue
             seen.add(fallback_url)
@@ -566,7 +575,7 @@ class ApkmirrorScraper(BaseScraper):
                 f"[INFO] Falling back to upload: {_short_url(fallback_url)}",
                 flush=True,
             )
-            yield fallback_url
+            yield priority, fallback_url
 
         if yielded == 0:
             if not saw_response:
@@ -581,6 +590,11 @@ class ApkmirrorScraper(BaseScraper):
                     f"APKMirror release {ctx.target_ver} not found",
                     transient=False,
                 )
+
+    def _iter_release_candidates(self, ctx: Context):
+        """Yields matching release URLs in priority order."""
+        for _priority, rel_url in self._iter_candidate_entries(ctx):
+            yield rel_url
 
     def _find_release(self, ctx: Context) -> str | None:
         return next(self._iter_release_candidates(ctx), None)
@@ -1211,6 +1225,34 @@ class ApkmirrorScraper(BaseScraper):
         )
         return None
 
+    def _retry_deferred_candidates(
+        self,
+        ctx: Context,
+        deferred: list[str],
+        bad_urls: set[str],
+        ver_code: str | None,
+        force_b: bool,
+        page_cache: dict[str, tuple[BeautifulSoup, list[Any]]],
+        state: dict[str, Any],
+    ) -> str | None:
+        """Runs relaxed variant passes over deferred cached candidates."""
+        for rel_url in deferred:
+            if rel_url in bad_urls:
+                continue
+            out, rejected, page_kind = self._try_release_candidate(
+                ctx, rel_url, ver_code, force_b, (2, 4), page_cache
+            )
+            if out:
+                return out
+            if rejected:
+                bad_urls.add(rel_url)
+                state["rejected_count"] += 1
+                if state["rejected_count"] >= MAX_PACKAGE_MISMATCH_RETRIES:
+                    return None
+            elif page_kind == "rows":
+                state["saw_missing_variant"] = True
+        return None
+
     def scrape(self, ctx: Context) -> str | None:
         """Executes the scraping process from APKMirror."""
         print(f"[TIER 1] APKMirror: v{ctx.target_ver}", flush=True)
@@ -1224,14 +1266,30 @@ class ApkmirrorScraper(BaseScraper):
             page_cache: dict[str, tuple[BeautifulSoup, list[Any]]] = {}
             deferred: list[str] = []
             bad_urls: set[str] = set()
-            rejected_count = 0
+            state: dict[str, Any] = {
+                "rejected_count": 0,
+                "saw_missing_variant": False,
+                "saw_button_failure": False,
+                "saw_empty_page": False,
+            }
             saw_candidate = False
-            saw_missing_variant = False
-            saw_button_failure = False
-            saw_empty_page = False
+            flushed_stable = False
 
-            for rel_url in self._iter_release_candidates(ctx):
+            for priority, rel_url in self._iter_candidate_entries(ctx):
                 saw_candidate = True
+                # Exhaust relaxed stable candidates before considering beta/other
+                # fallbacks even when a beta happens to carry an exact version code.
+                if priority > 0 and not flushed_stable:
+                    flushed_stable = True
+                    out = self._retry_deferred_candidates(
+                        ctx, deferred, bad_urls, ver_code, force_b, page_cache, state
+                    )
+                    if out:
+                        return out
+                    deferred.clear()
+                    if state["rejected_count"] >= MAX_PACKAGE_MISMATCH_RETRIES:
+                        return None
+
                 strict_passes = (1, 3) if ver_code else (1, 2, 3, 4)
                 out, rejected, page_kind = self._try_release_candidate(
                     ctx, rel_url, ver_code, force_b, strict_passes, page_cache
@@ -1240,37 +1298,30 @@ class ApkmirrorScraper(BaseScraper):
                     return out
                 if rejected:
                     bad_urls.add(rel_url)
-                    rejected_count += 1
-                    if rejected_count >= MAX_PACKAGE_MISMATCH_RETRIES:
+                    state["rejected_count"] += 1
+                    if state["rejected_count"] >= MAX_PACKAGE_MISMATCH_RETRIES:
                         return None
                     continue
                 if ver_code and page_kind == "rows":
                     deferred.append(rel_url)
                 elif page_kind == "rows":
-                    saw_missing_variant = True
+                    state["saw_missing_variant"] = True
                 elif page_kind == "button":
-                    saw_button_failure = True
+                    state["saw_button_failure"] = True
                 elif page_kind == "empty":
-                    saw_empty_page = True
+                    state["saw_empty_page"] = True
 
-            for rel_url in deferred:
-                if rel_url in bad_urls:
-                    continue
-                out, rejected, page_kind = self._try_release_candidate(
-                    ctx, rel_url, ver_code, force_b, (2, 4), page_cache
+            if deferred:
+                out = self._retry_deferred_candidates(
+                    ctx, deferred, bad_urls, ver_code, force_b, page_cache, state
                 )
                 if out:
                     return out
-                if rejected:
-                    rejected_count += 1
-                    if rejected_count >= MAX_PACKAGE_MISMATCH_RETRIES:
-                        return None
-                elif page_kind == "rows":
-                    saw_missing_variant = True
 
+            rejected_count = state["rejected_count"]
             if not saw_candidate:
                 print("[WARN] Release not found.", flush=True)
-            elif saw_missing_variant and not rejected_count:
+            elif state["saw_missing_variant"] and not rejected_count:
                 print(
                     "[WARN] No matching variants found in release table.",
                     flush=True,
@@ -1283,8 +1334,8 @@ class ApkmirrorScraper(BaseScraper):
                         transient=False,
                     )
             elif (
-                saw_empty_page
-                and not saw_button_failure
+                state["saw_empty_page"]
+                and not state["saw_button_failure"]
                 and not rejected_count
                 and not getattr(ctx, "failure_reason", "")
             ):
@@ -1294,7 +1345,7 @@ class ApkmirrorScraper(BaseScraper):
                     transient=True,
                 )
             elif (
-                saw_button_failure
+                state["saw_button_failure"]
                 and not rejected_count
                 and not getattr(ctx, "failure_reason", "")
             ):

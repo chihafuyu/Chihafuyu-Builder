@@ -1991,8 +1991,72 @@ def test_edition_rules_respect_underscores_and_auto_app_names():
     assert has_excluded(
         "/apk/dev/maps-android-auto/maps-android-auto-1-0-release/",
         "Maps (Android Auto) 1.0",
-        "com.example.maps 1.0",
+        "com.autodesk.app 1.0",
     )
+    assert not has_excluded(
+        "/apk/dev/app-android-tv/app-1-0-android-tv-release/",
+        "Example (Android TV) 1.0",
+        "com.example.tv.app 1.0",
+    )
+    assert (
+        TIER1._release_name_penalty(
+            "/apk/dev/dl/dl-1-0-release/", "Download Activity 1.0", "Ad TV"
+        )
+        == 1
+    )
+
+
+def test_scrape_prefers_deferred_stable_over_beta_with_exact_ver_code(
+    tmp_path, monkeypatch
+):
+    """Deferred plain stable release beats a beta carrying the exact ver_code."""
+    search_html = (
+        '<a class="fontBlack" href="/apk/dev/app/app-1-0-beta-release/">'
+        "App 1.0-BETA</a>"
+        '<a class="fontBlack" href="/apk/dev/app/app-1-0-release/">'
+        "App 1.0</a>"
+    )
+    stable_html = (
+        '<div class="variants-table"><div class="table-row">'
+        '<a class="accent_color" href="/apk/dev/app/app-1-0-release/s1/">1.0</a>'
+        " arm64-v8a 42421099 nodpi</div></div>"
+    )
+    beta_html = (
+        '<div class="variants-table"><div class="table-row">'
+        '<a class="accent_color" href="/apk/dev/app/app-1-0-beta-release/b1/">1.0</a>'
+        " arm64-v8a 42421001 nodpi</div></div>"
+    )
+
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+    ctx = SimpleNamespace(
+        pkg="com.example.app",
+        app_data={"search_term": "App", "version_codes": {"arm64-v8a": "42421001"}},
+        target_ver="1.0",
+        arch="arm64-v8a",
+        out_dir=str(tmp_path),
+    )
+
+    def fake_get(_c, url):
+        if "post_type=app_release" in url:
+            return SimpleNamespace(url=url, text=search_html)
+        if "-beta-release" in url:
+            return SimpleNamespace(url=url, text=beta_html)
+        return SimpleNamespace(url=url, text=stable_html)
+
+    downloaded_from = []
+
+    def fake_process(_c, var_url, _is_bundle):
+        downloaded_from.append(var_url)
+        out = tmp_path / "stable.apk"
+        out.write_bytes(_tiny_apk("1.0", "com.example.app"))
+        return str(out)
+
+    monkeypatch.setattr(scraper, "_safe_get", fake_get)
+    monkeypatch.setattr(scraper, "_process_variant_page", fake_process)
+
+    assert scraper.scrape(ctx) == str(tmp_path / "stable.apk")
+    assert len(downloaded_from) == 1
+    assert "-beta-release" not in downloaded_from[0]
 
 
 def test_finalize_download_rejects_wrong_package(tmp_path, monkeypatch):
@@ -2004,15 +2068,20 @@ def test_finalize_download_rejects_wrong_package(tmp_path, monkeypatch):
         original_name="wrong.apk",
         source_name="APKMirror",
         source_url="https://www.apkmirror.com/apk/x/",
+        failure_reason="",
+        failure_transient=True,
     )
     assert MAIN._finalize_download(ctx, str(bad)) is None
     assert not bad.exists()
     assert ctx.original_name == ""
     assert ctx.source_name == ""
     assert ctx.source_url == ""
+    assert "!= com.playz.tv" in ctx.failure_reason
+    assert ctx.failure_transient is False
 
     raw = tmp_path / "notzip.apk"
     raw.write_bytes(b"corrupt")
     monkeypatch.setattr(MAIN, "process_downloaded_file", lambda path: path)
     assert MAIN._finalize_download(ctx, str(raw)) is None
-    assert "!= com.playz.tv" in ctx.failure_reason
+    assert "valid ZIP/APK container" in ctx.failure_reason
+    assert ctx.failure_transient is True
