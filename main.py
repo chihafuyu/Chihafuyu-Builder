@@ -15,10 +15,12 @@ import sys
 import tempfile
 import threading
 import time
+import zipfile
 from contextlib import ExitStack
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+from core.apk_manifest import read_manifest_info
 from core.context import Context, RateLimiter
 from core.repo_url import normalize_repo_url
 from core.utils import (
@@ -100,6 +102,24 @@ def _finalize_download(ctx: Context, raw_path: str) -> str | None:
     if not path:
         _clear_download_source(ctx)
         return None
+    target_pkg = str(getattr(ctx, "pkg", "") or "").strip()
+    if target_pkg and zipfile.is_zipfile(path):
+        actual_pkg = read_manifest_info(path).package
+        if not actual_pkg or actual_pkg != target_pkg:
+            print(
+                f"[WARN] Downloaded package {actual_pkg!r} does not match "
+                f"expected {target_pkg!r}; discarding."
+            )
+            try:
+                if os.path.exists(path):
+                    os.remove(path)
+            except OSError:
+                pass
+            _clear_download_source(ctx)
+            ctx.failure_reason = (
+                f"downloaded package {actual_pkg or '?'} != {target_pkg}"
+            )
+            return None
     if not ctx.original_name:
         ctx.original_name = fallback_name
     return path

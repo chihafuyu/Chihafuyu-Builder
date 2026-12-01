@@ -7,8 +7,11 @@ from __future__ import annotations
 # pylint: disable=protected-access
 
 import importlib.util
+import io
 import json
+import struct
 import sys
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -1692,3 +1695,233 @@ def test_piko_twitter_newx_config_blocks_legacy_patches():
     assert "Disable Play Store updates" in tw["allowed_patch_names"]
     assert "Dynamic color" not in tw.get("options_override", {})
     assert "Handle custom twitter links" not in tw.get("options_override", {})
+
+
+def _tiny_apk(version, package):
+    """Builds a minimal binary-manifest APK archive for package gate tests."""
+    strings = [
+        "manifest",
+        "package",
+        package,
+        "versionName",
+        version,
+        "android",
+        "http://schemas.android.com/apk/res/android",
+    ]
+    encoded = [s.encode("utf-8") for s in strings]
+    string_data = b""
+    offsets = []
+    for s, raw in zip(strings, encoded):
+        offsets.append(len(string_data))
+        string_data += bytes([len(s), len(raw)]) + raw + b"\x00"
+    table_size = 28 + (4 * len(strings))
+    strings_start = (table_size + 3) // 4 * 4
+    chunk_size = (strings_start + len(string_data) + 3) // 4 * 4
+    pool = struct.pack(
+        "<HHIIIIII",
+        0x0001,
+        28,
+        chunk_size,
+        len(strings),
+        0,
+        0x0100,
+        strings_start,
+        0,
+    )
+    pool += b"".join(struct.pack("<I", off) for off in offsets)
+    pool += b"\x00" * (strings_start - len(pool))
+    pool += string_data + (b"\x00" * (chunk_size - strings_start - len(string_data)))
+
+    attrs = struct.pack(
+        "<IIIHBBI", 0xFFFFFFFF, 1, 0xFFFFFFFF, 8, 0, 0x03, 2
+    ) + struct.pack("<IIIHBBI", 5, 3, 0xFFFFFFFF, 8, 0, 0x03, 4)
+    ext = struct.pack("<IIHHHHHH", 0xFFFFFFFF, 0, 20, 20, 2, 0, 0, 0)
+    elem = struct.pack(
+        "<HHIII", 0x0102, 16, 16 + len(ext) + len(attrs), 1, 0xFFFFFFFF
+    )
+    total_manifest = 8 + len(pool) + len(elem) + len(ext) + len(attrs)
+    manifest = (
+        struct.pack("<HHI", 0x0003, 8, total_manifest)
+        + pool
+        + elem
+        + ext
+        + attrs
+    )
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as arc:
+        arc.writestr("AndroidManifest.xml", manifest)
+        arc.writestr("classes.dex", b"dex\n035\x00")
+    return buf.getvalue()
+
+
+def test_find_release_skips_android_tv_for_mobile_adguard(monkeypatch):
+    """AdGuard mobile search must skip AdGuard (Android TV) and pick For Android."""
+    html = (
+        '<a class="fontBlack" href="/apk/adguard-software-limited/adguard-android-tv/'
+        'adguard-android-tv-4-16-1-release/">AdGuard (Android TV) 4.16.1</a>'
+        '<a class="fontBlack" href="/apk/adguard-software-limited/adguard/'
+        'adguard-for-android-4-16-1-release/">AdGuard for Android 4.16.1</a>'
+    )
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+    ctx = SimpleNamespace(
+        pkg="com.adguard.android",
+        app_data={"search_term": "AdGuard"},
+        target_ver="4.16.1",
+    )
+    monkeypatch.setattr(
+        scraper, "_safe_get", lambda _c, url: SimpleNamespace(url=url, text=html)
+    )
+    assert scraper._find_release(ctx) == (
+        "https://www.apkmirror.com/apk/adguard-software-limited/adguard/"
+        "adguard-for-android-4-16-1-release/"
+    )
+
+
+def test_find_release_keeps_android_tv_when_target_requests_tv(monkeypatch):
+    """Android TV ecosystems and Amazon-dev mobile apps must keep matching."""
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+
+    tv_html = (
+        '<a class="fontBlack" href="/apk/disney/disney-android-tv/'
+        'disney-26-16-0-android-tv-release/">Disney+ (Android TV) 26.16.0</a>'
+    )
+    tv_ctx = SimpleNamespace(
+        pkg="com.disney.disneyplus",
+        app_data={"search_term": "Disney+", "apkm_include": ["android tv"]},
+        target_ver="26.16.0",
+    )
+    monkeypatch.setattr(
+        scraper, "_safe_get", lambda _c, url: SimpleNamespace(url=url, text=tv_html)
+    )
+    assert scraper._find_release(tv_ctx).endswith("disney-26-16-0-android-tv-release/")
+
+    prime_html = (
+        '<a class="fontBlack" href="/apk/amazon-mobile-llc/prime-video/'
+        'prime-video-6-24-7-release/">Prime Video 6.24.7</a>'
+    )
+    prime_ctx = SimpleNamespace(
+        pkg="com.amazon.amazonvideo.livingroom",
+        app_data={"search_term": "Prime Video"},
+        target_ver="6.24.7",
+    )
+    monkeypatch.setattr(
+        scraper, "_safe_get", lambda _c, url: SimpleNamespace(url=url, text=prime_html)
+    )
+    assert scraper._find_release(prime_ctx).endswith("prime-video-6-24-7-release/")
+
+
+def test_scrape_prefers_exact_version_code_across_candidates(tmp_path, monkeypatch):
+    """When two releases match version, exact version_code wins without bad download."""
+    search_html = (
+        '<a class="fontBlack" href="/apk/dev/app-alt/app-alt-4-16-1-release/">'
+        "App Alt 4.16.1</a>"
+        '<a class="fontBlack" href="/apk/dev/app/app-4-16-1-release/">'
+        "App 4.16.1</a>"
+    )
+    rel_alt_html = (
+        '<div class="variants-table"><div class="table-row">'
+        '<a class="accent_color" href="/apk/dev/app-alt/app-alt-4-16-1-release/v1/">4.16.1</a>'
+        " arm64-v8a 42421002 nodpi</div></div>"
+    )
+    rel_ok_html = (
+        '<div class="variants-table"><div class="table-row">'
+        '<a class="accent_color" href="/apk/dev/app/app-4-16-1-release/v1/">4.16.1</a>'
+        " arm64-v8a 42421001 nodpi</div></div>"
+    )
+
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+    ctx = SimpleNamespace(
+        pkg="com.example.app",
+        app_data={"search_term": "App", "version_codes": {"arm64-v8a": "42421001"}},
+        target_ver="4.16.1",
+        arch="arm64-v8a",
+        out_dir=str(tmp_path),
+    )
+    fetched = []
+
+    def fake_get(_c, url):
+        fetched.append(url)
+        if "post_type=app_release" in url:
+            return SimpleNamespace(url=url, text=search_html)
+        if "/app-alt/" in url:
+            return SimpleNamespace(url=url, text=rel_alt_html)
+        return SimpleNamespace(url=url, text=rel_ok_html)
+
+    downloaded_from = []
+
+    def fake_process(_c, var_url, _is_bundle):
+        downloaded_from.append(var_url)
+        out = tmp_path / "good.apk"
+        out.write_bytes(_tiny_apk("4.16.1", "com.example.app"))
+        return str(out)
+
+    monkeypatch.setattr(scraper, "_safe_get", fake_get)
+    monkeypatch.setattr(scraper, "_process_variant_page", fake_process)
+
+    result = scraper.scrape(ctx)
+    assert result == str(tmp_path / "good.apk")
+    assert len(downloaded_from) == 1
+    assert "/app/" in downloaded_from[0]
+    assert fetched.count("https://www.apkmirror.com/apk/dev/app-alt/app-alt-4-16-1-release/") == 1
+
+
+def test_scrape_rejects_wrong_package_and_uses_next_candidate(tmp_path, monkeypatch):
+    """An APK with wrong manifest package is deleted so the next release is tried."""
+    search_html = (
+        '<a class="fontBlack" href="/apk/other/sparkle/sparkle-2-3-1-release/">'
+        "Sparkle TV 2.3.1</a>"
+        '<a class="fontBlack" href="/apk/real/playz/playz-tv-2-3-1-release/">'
+        "PlayZ TV 2.3.1</a>"
+    )
+    row_html = (
+        '<div class="variants-table"><div class="table-row">'
+        '<a class="accent_color" href="/apk/v/1/">v1</a> arm64-v8a nodpi</div></div>'
+    )
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+    ctx = SimpleNamespace(
+        pkg="com.playz.tv",
+        app_data={"search_term": "OtherName"},
+        target_ver="2.3.1",
+        arch="arm64-v8a",
+        out_dir=str(tmp_path),
+    )
+    monkeypatch.setattr(
+        scraper,
+        "_safe_get",
+        lambda _c, url: SimpleNamespace(
+            url=url, text=search_html if "post_type=app_release" in url else row_html
+        ),
+    )
+    attempts = {"n": 0}
+
+    def fake_process(c, _var_url, _is_bundle):
+        attempts["n"] += 1
+        out = tmp_path / f"cand-{attempts['n']}.apk"
+        pkg = "hede.sparkle" if attempts["n"] == 1 else "com.playz.tv"
+        out.write_bytes(_tiny_apk("2.3.1", pkg))
+        c.source_url = f"https://www.apkmirror.com/cand/{attempts['n']}"
+        c.original_name = out.name
+        return str(out)
+
+    monkeypatch.setattr(scraper, "_process_variant_page", fake_process)
+    result = scraper.scrape(ctx)
+    assert result == str(tmp_path / "cand-2.apk")
+    assert not (tmp_path / "cand-1.apk").exists()
+
+
+def test_finalize_download_rejects_wrong_package(tmp_path):
+    """main._finalize_download discards APKs whose package differs from ctx.pkg."""
+    bad = tmp_path / "wrong.apk"
+    bad.write_bytes(_tiny_apk("4.16.1", "hede.sparkle"))
+    ctx = SimpleNamespace(
+        pkg="com.playz.tv",
+        original_name="wrong.apk",
+        source_name="APKMirror",
+        source_url="https://www.apkmirror.com/apk/x/",
+    )
+    assert MAIN._finalize_download(ctx, str(bad)) is None
+    assert not bad.exists()
+    assert ctx.original_name == ""
+    assert ctx.source_name == ""
+    assert ctx.source_url == ""
