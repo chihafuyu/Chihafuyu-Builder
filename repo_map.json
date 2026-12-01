@@ -44,6 +44,9 @@
     "heval99": {
         "repo_url": "heval99/Heval-Morphe-Patches"
     },
+    "hoodles": {
+        "repo_url": "https://codeberg.org/hoodles/morphe-patches"
+    },
     "hushfacebook": {
         "repo_url": "SysAdminDoc/HushFacebook",
         "config_path": "ecosystem/hushfacebook.json"
