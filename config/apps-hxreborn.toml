@@ -95,6 +95,7 @@
 "keepa" = false
 "kick" = false
 "klassik-radio" = false
+"kwgt" = true
 "lagguy-wallpapers" = false
 "launchbox" = false
 "led-blinker" = false
@@ -168,6 +169,7 @@
 "public" = false
 "pydroid-3" = true
 "qr-barcode-scanner" = false
+"quitzilla" = true
 "quranify" = true
 "quick-cursor" = false
 "radio-javan" = false

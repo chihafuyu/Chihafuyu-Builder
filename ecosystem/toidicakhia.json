@@ -165,7 +165,7 @@
                 "package": "vn.vtv.vtvgo",
                 "search_term": "VTVGo",
                 "stable": [
-                    "12.11.19"
+                    "12.12.01"
                 ],
                 "beta": [],
                 "strip": true,
@@ -179,10 +179,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "260938",
-                    "armeabi-v7a": "260938",
-                    "x86_64": "260938",
-                    "x86": "260938"
+                    "arm64-v8a": "260941",
+                    "armeabi-v7a": "260941",
+                    "x86_64": "260941",
+                    "x86": "260941"
                 },
                 "force_bundle": true
             },
