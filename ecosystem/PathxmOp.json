@@ -5,7 +5,7 @@
                 "package": "com.chess",
                 "search_term": "Chess",
                 "stable": [
-                    "4.10.0"
+                    "4.10.29-googleplay"
                 ],
                 "beta": [],
                 "strip": true,
