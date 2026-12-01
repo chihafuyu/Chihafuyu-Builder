@@ -5,7 +5,7 @@
 "adobe-lightroom" = false
 "adobe-photoshop" = true
 "adobe-premiere" = true
-"arc-player" = true
+"arc-player" = false
 "audio-editor" = false
 "calendar" = false
 "call-filter" = false

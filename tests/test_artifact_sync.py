@@ -212,6 +212,21 @@ def test_build_targets_filters_raw_fallbacks_and_validates_selectors(tmp_path):
     assert artifact_sync.build_tool_targets("microg-re")[0].name == "MicroG-RE"
     assert not artifact_sync.build_tool_targets("none")
 
+    real_kveld = {
+        t.name: t
+        for t in artifact_sync.build_ecosystem_targets(
+            artifact_sync.REPO_MAP_PATH, "kveld9,kveld9-extra"
+        )
+    }
+    assert [r.url for r in real_kveld["kveld9"].repos] == [
+        "https://codeberg.org/kveld9/kveld-morphe-patches",
+        "https://git.kvkdns.org/kveld9/kveld-morphe-patches",
+    ]
+    assert [r.url for r in real_kveld["kveld9-extra"].repos] == [
+        "https://codeberg.org/kveld9/kveld-extra-morphe-patches",
+        "https://git.kvkdns.org/kveld9/kveld-extra-morphe-patches",
+    ]
+
 
 def test_pick_track_release_for_mpp_jar_and_microg_all_apks():
     """Tracks resolve latest stable and dev independently for every asset mode."""

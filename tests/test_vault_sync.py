@@ -75,8 +75,8 @@ def _axml_string_pool(strings):
     return chunk
 
 
-def _axml_manifest(version):
-    """Builds a minimal binary AndroidManifest.xml with one versionName."""
+def _axml_manifest(version, package=None):
+    """Builds a minimal binary AndroidManifest.xml with package/version."""
     strings = [
         "manifest",
         "versionName",
@@ -89,26 +89,56 @@ def _axml_manifest(version):
     version_value_index = strings.index(version)
     android_index = strings.index("android")
 
-    attribute = struct.pack(
-        "<III", android_index, version_name_index, 0xFFFFFFFF
-    )
-    attribute += struct.pack("<HBBI", 8, 0, 0x03, version_value_index)
+    attrs = [
+        struct.pack(
+            "<IIIHBBI",
+            android_index,
+            version_name_index,
+            0xFFFFFFFF,
+            8,
+            0,
+            0x03,
+            version_value_index,
+        )
+    ]
+    if package is not None:
+        strings.extend(["package", package])
+        pkg_attr_index = strings.index("package")
+        pkg_value_index = strings.index(package)
+        attrs.insert(
+            0,
+            struct.pack(
+                "<IIIHBBI",
+                0xFFFFFFFF,
+                pkg_attr_index,
+                0xFFFFFFFF,
+                8,
+                0,
+                0x03,
+                pkg_value_index,
+            ),
+        )
+
     extension = struct.pack(
         "<IIHHHHHH",
         0xFFFFFFFF,
         tag_index,
         20,
         20,
-        1,
+        len(attrs),
         0,
         0,
         0,
     )
-    element_size = 16 + len(extension) + len(attribute)
     element = struct.pack(
-        "<HHIII", 0x0102, 16, element_size, 1, 0xFFFFFFFF
+        "<HHIII",
+        0x0102,
+        16,
+        16 + len(extension) + (len(attrs) * 20),
+        1,
+        0xFFFFFFFF,
     )
-    element += extension + attribute
+    element += extension + b"".join(attrs)
 
     pool = _axml_string_pool(strings)
     total_size = 8 + len(pool) + len(element)
@@ -125,10 +155,10 @@ def _make_zip(members):
     return buffer.getvalue()
 
 
-def _make_apk(version):
+def _make_apk(version, package=None):
     """Builds a minimal APK-like ZIP containing an AndroidManifest.xml."""
     return _make_zip({
-        "AndroidManifest.xml": _axml_manifest(version),
+        "AndroidManifest.xml": _axml_manifest(version, package=package),
         "classes.dex": b"dex\n035\x00",
     })
 
@@ -191,6 +221,29 @@ def test_apk_manifest_reader_returns_none_for_garbage(tmp_path):
     bad_path = tmp_path / "broken.apk"
     bad_path.write_bytes(b"not a zip")
     assert APK_MANIFEST.read_version_name(str(bad_path)) is None
+
+
+def test_apk_manifest_reader_extracts_package_and_version(tmp_path):
+    """Plain APKs and bundles report both packageName and versionName."""
+    apk_path = tmp_path / "adguard.apk"
+    apk_path.write_bytes(_make_apk("4.16.1", package="com.adguard.android"))
+    info = APK_MANIFEST.read_manifest_info(str(apk_path))
+    assert info.package == "com.adguard.android"
+    assert info.version_name == "4.16.1"
+    assert APK_MANIFEST.read_package_name(str(apk_path)) == "com.adguard.android"
+
+    bundle_path = tmp_path / "adguard.apks"
+    bundle_path.write_bytes(
+        _make_zip({
+            "split_config.arm64_v8a.apk": _make_apk(
+                "4.16.1", package="com.adguard.android"
+            ),
+            "base.apk": _make_apk("4.16.1", package="com.adguard.android"),
+        })
+    )
+    bundle_info = APK_MANIFEST.read_manifest_info(str(bundle_path))
+    assert bundle_info.package == "com.adguard.android"
+    assert bundle_info.version_name == "4.16.1"
 
 
 def _write_ecosystem(root, ecosystem, toggles, apps):
@@ -902,11 +955,12 @@ def _make_play_ctx(tmp_path, target_ver="2.4.0", arch="arm64-v8a", version_codes
     )
 
 
-def _fake_apkeep_version(version: str):
+def _fake_apkeep_version(version: str, package: str | None = None):
     """Returns a fake run_apkeep stub writing an APK with *version*."""
     def _runner(cmd, tag="apkeep"):
         out_dir = Path(cmd[-1])
-        (out_dir / "com.mchutov.Quranify.apk").write_bytes(_make_apk(version))
+        apk_bytes = _make_apk(version, package=package)
+        (out_dir / "com.mchutov.Quranify.apk").write_bytes(apk_bytes)
         return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
     return _runner
 
@@ -1072,7 +1126,7 @@ def test_google_play_fallback_skips_without_vc_or_refreshes_stale_auth(
             return None
         out_dir = Path(cmd[cmd.index("-o") + 1])
         (out_dir / "com.mchutov.Quranify-85.apk").write_bytes(
-            _make_apk("2.4.0")
+            _make_apk("2.4.0", package="com.mchutov.Quranify")
         )
         return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
 
@@ -1108,7 +1162,7 @@ def test_vault_download_play_succeeds_via_version_code_fallback(
             return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
         out_dir = Path(cmd[cmd.index("-o") + 1])
         (out_dir / "com.mchutov.Quranify-85.apk").write_bytes(
-            _make_apk("2.4.0")
+            _make_apk("2.4.0", package="com.mchutov.Quranify")
         )
         return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
 
@@ -1233,7 +1287,11 @@ def test_vault_download_play_reports_detailed_non_transient_reasons(
             "version_codes": {"arm64-v8a": "654002"},
         },
     )
-    monkeypatch.setattr(tier6, "run_apkeep", _fake_apkeep_version("0.864.3"))
+    monkeypatch.setattr(
+        tier6,
+        "run_apkeep",
+        _fake_apkeep_version("0.864.3", package="app.privacynotes"),
+    )
     monkeypatch.setattr(
         tier6,
         "_run_gplay_cli",
@@ -1381,3 +1439,131 @@ def test_hf_config_env_overrides_across_tier0_and_sync(monkeypatch, tmp_path):
 
     bad_ctx = make_ctx({"package": "com.example.bad", "hf_repo": "a/b/c"})
     assert tier0.HuggingfaceScraper._resolve_repo(bad_ctx) is None
+
+
+def test_vault_download_apkmirror_rejects_wrong_package_and_missing_pkg(
+    tmp_path, monkeypatch
+):
+    """Same-version unrelated APKs or unverified manifests are rejected."""
+    tier1 = importlib.import_module("scrapers.tier1_apkmirror")
+
+    def _fake_scraper(apk_bytes):
+        class _FakeApkmirror:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def scrape(self, ctx):
+                """Writes the stub APK artifact and records a source URL."""
+                path = Path(ctx.out_dir) / "dl.apk"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(apk_bytes)
+                ctx.source_url = "https://www.apkmirror.com/apk/wrong/"
+                return str(path)
+
+        return _FakeApkmirror
+
+    plan = VAULT.ArtifactPlan(
+        repo="owner/vault",
+        package="com.playz.tv",
+        version_raw="2.3.1",
+        version_name="2.3.1",
+        filename_stem="com.playz.tv_2.3.1",
+        app_key="playz-tv",
+        ecosystem="ginDoki19",
+        app_data={"package": "com.playz.tv", "search_term": "PlayZ TV"},
+    )
+
+    monkeypatch.setattr(
+        tier1,
+        "ApkmirrorScraper",
+        _fake_scraper(_make_apk("2.3.1", package="hede.sparkle.tv")),
+    )
+    out_wrong = VAULT._download_apkmirror(
+        plan, str(tmp_path / "wrong"), VAULT.RateLimiter(0.0), "arm64-v8a"
+    )
+    assert out_wrong.path is None
+    assert out_wrong.transient is False
+    assert "package mismatch" in out_wrong.reason
+    assert not (tmp_path / "wrong" / "dl.apk").exists()
+
+    monkeypatch.setattr(
+        tier1, "ApkmirrorScraper", _fake_scraper(_make_apk("2.3.1"))
+    )
+    out_missing = VAULT._download_apkmirror(
+        plan, str(tmp_path / "missing"), VAULT.RateLimiter(0.0), "arm64-v8a"
+    )
+    assert out_missing.path is None
+    assert "package name could not be verified" in out_missing.reason
+    assert not (tmp_path / "missing" / "dl.apk").exists()
+
+    monkeypatch.setattr(
+        tier1,
+        "ApkmirrorScraper",
+        _fake_scraper(_make_apk("2.3.1", package="com.playz.tv")),
+    )
+    out_ok = VAULT._download_apkmirror(
+        plan, str(tmp_path / "ok"), VAULT.RateLimiter(0.0), "arm64-v8a"
+    )
+    assert out_ok.path is not None
+    assert out_ok.actual_version == "2.3.1"
+
+
+def test_vault_download_play_rejects_wrong_package(tmp_path, monkeypatch):
+    """Google Play validation rejects APKs whose manifest package mismatches."""
+    monkeypatch.setenv("PLAY_EMAIL", "user@example.com")
+    monkeypatch.setenv("PLAY_AAS_TOKEN", "aas_et/test-secret-token")
+
+    class _FakePlay:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def scrape(self, ctx):
+            """Writes a stub APK with a mismatched package name."""
+            path = Path(ctx.out_dir) / "play.apk"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(_make_apk("2.4.0", package="com.wrong.pkg"))
+            return str(path)
+
+    monkeypatch.setattr(tier6, "GooglePlayScraper", _FakePlay)
+    plan = VAULT.ArtifactPlan(
+        repo="owner/vault",
+        package="com.mchutov.Quranify",
+        version_raw="2.4.0",
+        version_name="2.4.0",
+        filename_stem="com.mchutov.Quranify_2.4.0",
+        app_key="quranify",
+        ecosystem="hxreborn",
+        app_data={"package": "com.mchutov.Quranify"},
+    )
+    out = VAULT._download_play(
+        plan, str(tmp_path / "play_wrong"), VAULT.RateLimiter(0.0), "arm64-v8a"
+    )
+    assert out.path is None
+    assert "package mismatch" in out.reason
+    assert not (tmp_path / "play_wrong" / "play.apk").exists()
+
+
+def test_gindoki19_toml_keeps_adguard_enabled_and_disables_iptv_sideloads():
+    """AdGuard stays enabled for APKMirror while unhosted TV apps stay off."""
+    toml_lib = importlib.import_module("tomllib")
+    apps = toml_lib.loads(
+        (REPO_ROOT / "config" / "apps-ginDoki19.toml").read_text(
+            encoding="utf-8"
+        )
+    )["apps"]
+    assert apps["adguard"] is True
+    for key in (
+        "crexify-tv",
+        "cricfy-tv",
+        "cricz-tv",
+        "playfy-tv",
+        "playz-tv",
+        "sk-tech-tv",
+    ):
+        assert apps[key] is False

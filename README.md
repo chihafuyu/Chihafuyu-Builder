@@ -107,9 +107,9 @@ Edit the JSON files under `ecosystem/` (e.g., `arandomhooman.json`, `byehi98.jso
 
 **For Termux local builds:** if your ecosystem uses complex matrices (like `Piko` or `SysAdminDoc`), place split `JSON` files in `ecosystem` directory and register them in `repo_map.json`. The Termux script parses this map to build its interactive menu.
 
-**Upstream mirror fallback:** the auto-update config workflow reads `repo_map.json`. Add `fallback_urls` to an ecosystem entry to retry a mirror when the GitHub raw source is unavailable or the account is suspended. Each entry can be a full raw JSON URL or a normal repository URL; repository URLs are expanded automatically for GitHub, GitLab, and Forgejo/Gitea hosts such as `git.kvkdns.org`. Adding another mirror now only needs a `repo_map.json` edit. `kveld9` and `kveld9-extra` currently mirror to `git.kvkdns.org`.
+**Upstream mirror fallback:** the auto-update config workflow reads `repo_map.json`. Add `fallback_urls` to an ecosystem entry to retry a mirror when the primary source is unavailable. Each entry can be a full raw JSON URL or a normal repository URL; repository URLs are expanded automatically for GitHub, GitLab, and Forgejo/Gitea hosts such as `codeberg.org` and `git.kvkdns.org`. Adding another mirror now only needs a `repo_map.json` edit. `kveld9` and `kveld9-extra` use Codeberg as primary with `git.kvkdns.org` as a mirror fallback.
 
-**Non-GitHub patch releases:** `repo_url` accepts either `owner/repo` (GitHub) or a full `https://host/owner/repo` URL. GitHub keeps using its Releases API; other HTTPS hosts are treated as Gitea/Forgejo and read `/api/v1/repos/{owner}/{repo}/releases`. `patches_track: Experimental` (an alias of `Pre-release`) selects releases marked pre-release and falls back to `Stable` with a warning when none exist, while `Stable` selects non-prerelease releases. Non-`Stable` `patches_track` runs enable `--force` automatically when the bundle does not already list the target version. `kveld9` and `kveld9-extra` use this to download their `.mpp` bundles directly from `git.kvkdns.org`.
+**Non-GitHub patch releases:** `repo_url` accepts either `owner/repo` (GitHub) or a full `https://host/owner/repo` URL. GitHub keeps using its Releases API; other HTTPS hosts are treated as Gitea/Forgejo and read `/api/v1/repos/{owner}/{repo}/releases`. `patches_track: Experimental` (an alias of `Pre-release`) selects releases marked pre-release and falls back to `Stable` with a warning when none exist, while `Stable` selects non-prerelease releases. Non-`Stable` `patches_track` runs enable `--force` automatically when the bundle does not already list the target version. `hoodles`, `kveld9`, and `kveld9-extra` use this to download their `.mpp` bundles directly from Codeberg.
 
 ### 6. Fill the Source Vault (Optional)
 
@@ -203,7 +203,7 @@ python .github/scripts/artifact_sync.py --ecosystems morphe,vortexnode --tools a
 
 ### 7. Local Build (Termux / Android)
 
-Patch directly on an Android device without depending on GitHub Actions limits. The Termux builder supports dynamic matrix routing via `repo_map.json` (including `fallback_urls`, Gitea/Forgejo releases such as `git.kvkdns.org`, and `Pre-release` → `Stable` fallback), anti-cache corruption, and GitHub API rate-limit bypass.
+Patch directly on an Android device without depending on GitHub Actions limits. The Termux builder supports dynamic matrix routing via `repo_map.json` (including `fallback_urls`, Gitea/Forgejo releases such as `codeberg.org` and `git.kvkdns.org`, and `Pre-release` → `Stable` fallback), anti-cache corruption, and GitHub API rate-limit bypass.
 
 #### Quick Start
 

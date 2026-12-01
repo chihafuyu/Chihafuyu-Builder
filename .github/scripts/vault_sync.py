@@ -36,7 +36,7 @@ import requests
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 try:
-    from core.apk_manifest import read_version_name, versions_match
+    from core.apk_manifest import read_manifest_info, versions_match
     from core.context import Context, RateLimiter, vault_filename
     from core.hf_config import (
         DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
@@ -47,7 +47,7 @@ try:
 except ModuleNotFoundError:  # pragma: no cover - direct script execution fallback
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
-    from core.apk_manifest import read_version_name, versions_match
+    from core.apk_manifest import read_manifest_info, versions_match
     from core.context import Context, RateLimiter, vault_filename
     from core.hf_config import (
         DEFAULT_HF_SOURCE_DATASET_ENV as DEFAULT_HF_DATASET_ENV,
@@ -562,10 +562,124 @@ def _flaresolverr_available() -> bool:
         return False
 
 
+def _verify_downloaded_artifact(
+    plan: ArtifactPlan,
+    raw_path: str,
+    ctx: VaultContext,
+    *,
+    source: str,
+    label: str,
+    scanner_verified: bool,
+) -> FetchOutcome:
+    """Validates container integrity, packageName, and versionName."""
+    if not zipfile.is_zipfile(raw_path):
+        _remove_quietly(raw_path)
+        return FetchOutcome(
+            reason=f"{label} artifact is not a ZIP/APK container",
+            transient=True,
+        )
+
+    info = read_manifest_info(raw_path)
+    if info.package and info.package != plan.package:
+        print(
+            f"[WARN] {plan.label}: {label} returned package "
+            f"{info.package!r}, expected {plan.package!r}; discarding."
+        )
+        _remove_quietly(raw_path)
+        return FetchOutcome(
+            reason=f"{label} package mismatch ({info.package})",
+            transient=False,
+        )
+
+    actual = info.version_name
+    if not actual:
+        _remove_quietly(raw_path)
+        return FetchOutcome(
+            reason=f"{label} artifact versionName could not be verified",
+            transient=False,
+        )
+    if not versions_match(actual, [plan.version_raw, plan.version_name]):
+        print(
+            f"[WARN] {plan.label}: {label} returned {actual!r}, "
+            f"expected {plan.version_raw!r}; discarding."
+        )
+        _remove_quietly(raw_path)
+        reason = getattr(ctx, "failure_reason", "") or (
+            f"{label} version mismatch ({actual})"
+        )
+        return FetchOutcome(
+            reason=reason,
+            transient=False,
+            actual_version=actual,
+        )
+
+    if not info.package:
+        _remove_quietly(raw_path)
+        return FetchOutcome(
+            reason=f"{label} artifact package name could not be verified",
+            transient=False,
+        )
+
+    print(
+        f"[INFO] {plan.label}: {label} versionName {actual!r} verified."
+    )
+    return FetchOutcome(
+        path=raw_path,
+        source=source,
+        source_url=ctx.source_url,
+        actual_version=actual,
+        scanner_verified=scanner_verified,
+    )
+
+
+def _run_verified_scraper(
+    scraper_cls: Any,
+    plan: ArtifactPlan,
+    work_dir: str,
+    limiter: RateLimiter,
+    arch: str,
+    *,
+    source: str,
+    label: str,
+    scanner_verified: bool,
+) -> FetchOutcome:
+    """Runs a vault scraper backend and validates its resulting APK."""
+    session = get_scraper()
+    ctx = VaultContext(
+        scraper=session,
+        app_data=dict(plan.app_data),
+        target_ver=plan.version_name,
+        arch=arch,
+        out_dir=work_dir,
+        limiter=limiter,
+    )
+    try:
+        with scraper_cls() as scraper:
+            raw_path = scraper.scrape(ctx)
+        if not raw_path:
+            return FetchOutcome(
+                reason=(
+                    getattr(ctx, "failure_reason", "")
+                    or f"{label} returned no artifact"
+                ),
+                transient=bool(getattr(ctx, "failure_transient", True)),
+            )
+        return _verify_downloaded_artifact(
+            plan,
+            raw_path,
+            ctx,
+            source=source,
+            label=label,
+            scanner_verified=scanner_verified,
+        )
+    finally:
+        session.close()
+
+
 def _download_play(
     plan: ArtifactPlan, work_dir: str, limiter: RateLimiter, arch: str
 ) -> FetchOutcome:
-    """Downloads the current Play artifact and verifies its versionName."""
+    """Downloads the current Play artifact and verifies its identity."""
     email = os.getenv("PLAY_EMAIL", "")
     token = os.getenv("PLAY_AAS_TOKEN", "")
     if not email or not token:
@@ -576,69 +690,16 @@ def _download_play(
 
     from scrapers.tier6_google_play import GooglePlayScraper  # pylint: disable=import-outside-toplevel
 
-    session = get_scraper()
-    ctx = VaultContext(
-        scraper=session,
-        app_data=dict(plan.app_data),
-        target_ver=plan.version_name,
-        arch=arch,
-        out_dir=work_dir,
-        limiter=limiter,
+    return _run_verified_scraper(
+        GooglePlayScraper,
+        plan,
+        work_dir,
+        limiter,
+        arch,
+        source="google_play",
+        label="Play",
+        scanner_verified=False,
     )
-    try:
-        with GooglePlayScraper() as scraper:
-            raw_path = scraper.scrape(ctx)
-        if not raw_path:
-            return FetchOutcome(
-                reason=(
-                    getattr(ctx, "failure_reason", "")
-                    or "Play returned no artifact"
-                ),
-                transient=bool(getattr(ctx, "failure_transient", True)),
-            )
-
-        if not zipfile.is_zipfile(raw_path):
-            _remove_quietly(raw_path)
-            return FetchOutcome(
-                reason="Play artifact is not a ZIP/APK container",
-                transient=True,
-            )
-
-        actual = read_version_name(raw_path)
-        if not actual:
-            _remove_quietly(raw_path)
-            return FetchOutcome(
-                reason="Play artifact versionName could not be verified",
-                transient=False,
-            )
-        if not versions_match(
-            actual, [plan.version_raw, plan.version_name]
-        ):
-            print(
-                f"[WARN] {plan.label}: Play returned {actual!r}, "
-                f"expected {plan.version_raw!r}; discarding."
-            )
-            _remove_quietly(raw_path)
-            reason = getattr(ctx, "failure_reason", "") or (
-                f"Play version mismatch ({actual})"
-            )
-            return FetchOutcome(
-                reason=reason,
-                transient=False,
-                actual_version=actual,
-            )
-
-        print(
-            f"[INFO] {plan.label}: Play versionName {actual!r} verified."
-        )
-        return FetchOutcome(
-            path=raw_path,
-            source="google_play",
-            source_url=ctx.source_url,
-            actual_version=actual,
-        )
-    finally:
-        session.close()
 
 
 def _download_apkmirror(
@@ -647,69 +708,18 @@ def _download_apkmirror(
     """Downloads the pinned target version from APKMirror."""
     from scrapers.tier1_apkmirror import ApkmirrorScraper  # pylint: disable=import-outside-toplevel
 
-    session = get_scraper()
-    ctx = VaultContext(
-        scraper=session,
-        app_data=dict(plan.app_data),
-        target_ver=plan.version_name,
-        arch=arch,
-        out_dir=work_dir,
-        limiter=limiter,
+    return _run_verified_scraper(
+        ApkmirrorScraper,
+        plan,
+        work_dir,
+        limiter,
+        arch,
+        source="apkmirror",
+        label="APKMirror",
+        # download_file_stream already ran the malware cascade before
+        # publishing this file; avoid spending scanner quota twice.
+        scanner_verified=True,
     )
-    try:
-        with ApkmirrorScraper() as scraper:
-            raw_path = scraper.scrape(ctx)
-        if not raw_path:
-            return FetchOutcome(
-                reason=(
-                    getattr(ctx, "failure_reason", "")
-                    or "APKMirror returned no artifact"
-                ),
-                transient=bool(getattr(ctx, "failure_transient", True)),
-            )
-
-        if not zipfile.is_zipfile(raw_path):
-            _remove_quietly(raw_path)
-            return FetchOutcome(
-                reason="APKMirror artifact is not a ZIP/APK container",
-                transient=True,
-            )
-
-        actual = read_version_name(raw_path)
-        if not actual:
-            _remove_quietly(raw_path)
-            return FetchOutcome(
-                reason="APKMirror artifact versionName could not be verified",
-                transient=False,
-            )
-        if not versions_match(
-            actual, [plan.version_raw, plan.version_name]
-        ):
-            print(
-                f"[WARN] {plan.label}: APKMirror returned {actual!r}, "
-                f"expected {plan.version_raw!r}; discarding."
-            )
-            _remove_quietly(raw_path)
-            return FetchOutcome(
-                reason=f"APKMirror version mismatch ({actual})",
-                transient=False,
-                actual_version=actual,
-            )
-
-        print(
-            f"[INFO] {plan.label}: APKMirror versionName {actual!r} verified."
-        )
-        return FetchOutcome(
-            path=raw_path,
-            source="apkmirror",
-            source_url=ctx.source_url,
-            actual_version=actual,
-            # download_file_stream already ran the malware cascade before
-            # publishing this file; avoid spending scanner quota twice.
-            scanner_verified=True,
-        )
-    finally:
-        session.close()
 
 
 def _attempt_with_retries(

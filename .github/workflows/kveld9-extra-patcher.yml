@@ -229,7 +229,7 @@ jobs:
       continue_on_error: ${{ inputs.continue_on_error }}
       cli_track: ${{ inputs.cli_track }}
       patches_track: ${{ inputs.patches_track }}
-      repo_url: "https://git.kvkdns.org/kveld9/kveld-extra-morphe-patches"
+      repo_url: "https://codeberg.org/kveld9/kveld-extra-morphe-patches"
       custom_patch_filename: "kveld9-extra-custom.mpp"
       upload_github_release: ${{ inputs.upload_github_release }}
       upload_huggingface: ${{ inputs.upload_huggingface }}

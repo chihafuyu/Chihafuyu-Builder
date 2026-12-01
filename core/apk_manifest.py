@@ -1,17 +1,20 @@
-"""Minimal Android binary XML reader used to verify APK versionName values.
+"""Minimal Android binary XML reader used to verify APK identity attributes.
 
 The vault sync workflow must never publish a Google Play latest artifact under
-an older target version. Pulling a full APK parser into the runtime just for
-that check would add a large dependency, so this module reads the binary
-``AndroidManifest.xml`` chunk stream directly.
+an older target version or an unrelated package returned by fuzzy search.
+Pulling a full APK parser into the runtime just for those checks would add a
+large dependency, so this module reads the binary ``AndroidManifest.xml`` chunk
+stream directly.
 
 Only the small XML subset needed for ``manifest`` attributes is implemented.
 Malformed or unusual manifests raise :class:`ManifestParseError` (or are
-reported as ``None`` by :func:`read_version_name`) instead of guessing.
+reported as ``None`` by :func:`read_manifest_info` and friends) instead of
+guessing.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import re
 import shutil
 import struct
@@ -28,7 +31,17 @@ MAX_MANIFEST_BYTES = 16 * 1024 * 1024
 MAX_APK_MEMBER_BYTES = 1536 * 1024 * 1024
 MAX_NESTED_APKS = 24
 CHUNK_SIZE = 1024 * 1024
+MANIFEST_ELEMENT = "manifest"
+PACKAGE_ATTRIBUTE = "package"
 VERSION_ATTRIBUTE = "versionName"
+
+
+@dataclass(frozen=True)
+class ManifestInfo:
+    """Identity fields read from an APK's AndroidManifest.xml."""
+
+    package: str | None = None
+    version_name: str | None = None
 
 
 class ManifestParseError(ValueError):
@@ -110,12 +123,34 @@ def _parse_string_pool(
     return strings
 
 
+def _read_attribute_string(
+    data: bytes, attribute: int, strings: list[str]
+) -> str | None:
+    """Decodes a string attribute value from a binary XML element."""
+    raw_index = _u32(data, attribute + 8)
+    if raw_index != NO_ENTRY and raw_index < len(strings):
+        value = strings[raw_index]
+    else:
+        data_type = data[attribute + 15]
+        data_value = _u32(data, attribute + 16)
+        if data_type != TYPE_STRING or data_value >= len(strings):
+            return None
+        value = strings[data_value]
+
+    stripped = value.strip()
+    return stripped or None
+
+
 def _parse_start_element(
     data: bytes, offset: int, chunk_size: int, strings: list[str]
-) -> str | None:
-    """Returns the versionName attribute from a start-element chunk."""
+) -> ManifestInfo:
+    """Extracts package and versionName attributes from a manifest element."""
     if chunk_size < 36:
         raise ManifestParseError("start element header too small")
+
+    tag_index = _u32(data, offset + 20)
+    if tag_index >= len(strings) or strings[tag_index] != MANIFEST_ELEMENT:
+        return ManifestInfo()
 
     attribute_start = _u16(data, offset + 24)
     attribute_size = _u16(data, offset + 26)
@@ -125,6 +160,8 @@ def _parse_start_element(
 
     chunk_end = offset + chunk_size
     attribute_base = offset + 16 + attribute_start
+    package: str | None = None
+    version_name: str | None = None
 
     for index in range(attribute_count):
         attribute = attribute_base + (index * attribute_size)
@@ -134,28 +171,26 @@ def _parse_start_element(
         name_index = _u32(data, attribute + 4)
         if name_index >= len(strings):
             continue
-        if strings[name_index] != VERSION_ATTRIBUTE:
+        attr_name = strings[name_index]
+        if attr_name not in (PACKAGE_ATTRIBUTE, VERSION_ATTRIBUTE):
             continue
 
-        raw_index = _u32(data, attribute + 8)
-        if raw_index != NO_ENTRY and raw_index < len(strings):
-            value = strings[raw_index]
-        else:
-            data_type = data[attribute + 15]
-            data_value = _u32(data, attribute + 16)
-            if data_type != TYPE_STRING or data_value >= len(strings):
-                continue
-            value = strings[data_value]
+        value = _read_attribute_string(data, attribute, strings)
+        if not value:
+            continue
+        if attr_name == PACKAGE_ATTRIBUTE and package is None:
+            package = value
+        elif attr_name == VERSION_ATTRIBUTE and version_name is None:
+            version_name = value
 
-        stripped = value.strip()
-        if stripped:
-            return stripped
+        if package and version_name:
+            break
 
-    return None
+    return ManifestInfo(package=package, version_name=version_name)
 
 
-def find_version_name(data: bytes) -> str | None:
-    """Extracts versionName from an in-memory binary AndroidManifest.xml."""
+def find_manifest_info(data: bytes) -> ManifestInfo:
+    """Extracts package and versionName from binary AndroidManifest.xml."""
     if len(data) < 8:
         raise ManifestParseError("manifest too small")
 
@@ -179,13 +214,18 @@ def find_version_name(data: bytes) -> str | None:
         if chunk_type == RES_STRING_POOL_TYPE:
             strings = _parse_string_pool(data, offset, chunk_size)
         elif chunk_type == RES_XML_START_ELEMENT_TYPE and strings:
-            value = _parse_start_element(data, offset, chunk_size, strings)
-            if value:
-                return value
+            info = _parse_start_element(data, offset, chunk_size, strings)
+            if info.package or info.version_name:
+                return info
 
         offset += chunk_size
 
-    return None
+    return ManifestInfo()
+
+
+def find_version_name(data: bytes) -> str | None:
+    """Extracts versionName from an in-memory binary AndroidManifest.xml."""
+    return find_manifest_info(data).version_name
 
 
 def _read_manifest_member(archive: zipfile.ZipFile) -> bytes:
@@ -218,10 +258,10 @@ def _apk_candidates(names: list[str]) -> list[str]:
     return sorted(apks, key=rank)
 
 
-def _read_nested_version(
+def _read_nested_info(
     archive: zipfile.ZipFile, member: str
-) -> str | None:
-    """Extracts versionName from an APK stored inside a split bundle."""
+) -> ManifestInfo:
+    """Extracts package and versionName from an APK inside a split bundle."""
     info = archive.getinfo(member)
     if info.file_size > MAX_APK_MEMBER_BYTES:
         raise ManifestParseError("nested APK exceeds size limit")
@@ -232,8 +272,42 @@ def _read_nested_version(
         nested.seek(0)
         with zipfile.ZipFile(nested, "r") as inner:
             if "AndroidManifest.xml" not in inner.namelist():
-                return None
-            return find_version_name(_read_manifest_member(inner))
+                return ManifestInfo()
+            return find_manifest_info(_read_manifest_member(inner))
+
+
+def read_manifest_info(path: str) -> ManifestInfo:
+    """Returns package and versionName stored in an APK, XAPK, APKM, or APKS.
+
+    Missing fields stay ``None``. Callers must treat missing fields as
+    unverified and never relabel an unconfirmed artifact.
+    """
+    try:
+        with zipfile.ZipFile(path, "r") as archive:
+            names = archive.namelist()
+            if "AndroidManifest.xml" in names:
+                try:
+                    info = find_manifest_info(_read_manifest_member(archive))
+                except ManifestParseError:
+                    info = ManifestInfo()
+                if info.package or info.version_name:
+                    return info
+
+            partial: ManifestInfo | None = None
+            for member in _apk_candidates(names)[:MAX_NESTED_APKS]:
+                try:
+                    info = _read_nested_info(archive, member)
+                except ManifestParseError:
+                    continue
+                if info.package and info.version_name:
+                    return info
+                if (info.package or info.version_name) and partial is None:
+                    partial = info
+            if partial is not None:
+                return partial
+    except (OSError, RuntimeError, ValueError, zipfile.BadZipFile):
+        return ManifestInfo()
+    return ManifestInfo()
 
 
 def read_version_name(path: str) -> str | None:
@@ -243,27 +317,12 @@ def read_version_name(path: str) -> str | None:
     confirmed. The caller must treat that as unverified and never relabel the
     artifact as a different version.
     """
-    try:
-        with zipfile.ZipFile(path, "r") as archive:
-            names = archive.namelist()
-            if "AndroidManifest.xml" in names:
-                try:
-                    value = find_version_name(_read_manifest_member(archive))
-                except ManifestParseError:
-                    value = None
-                if value:
-                    return value
+    return read_manifest_info(path).version_name
 
-            for member in _apk_candidates(names)[:MAX_NESTED_APKS]:
-                try:
-                    value = _read_nested_version(archive, member)
-                except ManifestParseError:
-                    continue
-                if value:
-                    return value
-    except (OSError, RuntimeError, ValueError, zipfile.BadZipFile):
-        return None
-    return None
+
+def read_package_name(path: str) -> str | None:
+    """Returns the manifest package name stored in an APK/XAPK/APKM/APKS."""
+    return read_manifest_info(path).package
 
 
 _VERSION_PREFIX_RE = re.compile(r"(\d+(?:\.\d+)+)")
