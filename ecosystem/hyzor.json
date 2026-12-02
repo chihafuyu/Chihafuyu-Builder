@@ -1,0 +1,250 @@
+{
+    "hyzor": {
+        "apps": {
+            "calm": {
+                "package": "com.calm.android",
+                "search_term": "Calm",
+                "stable": [
+                    "7.6.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "4120485",
+                    "armeabi-v7a": "4120485",
+                    "x86_64": "4120485",
+                    "x86": "4120485"
+                },
+                "force_bundle": true
+            },
+            "chess-com": {
+                "package": "com.chess",
+                "search_term": "Chess.com",
+                "stable": [
+                    "4.10.27-googleplay"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Clone Chess.com": {
+                        "enabled": false
+                    }
+                }
+            },
+            "duolingo": {
+                "package": "com.duolingo",
+                "search_term": "Duolingo",
+                "stable": [
+                    "6.104.5"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable dynamic app icon": {
+                        "enabled": false
+                    },
+                    "Enable debug mode": {
+                        "enabled": false
+                    },
+                    "Unlimited RampUp time": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2494",
+                    "armeabi-v7a": "2494",
+                    "x86_64": "2494",
+                    "x86": "2494"
+                },
+                "force_bundle": true
+            },
+            "foldersync": {
+                "package": "dk.tacit.android.foldersync.lite",
+                "search_term": "FolderSync",
+                "stable": [
+                    "4.17.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "2020100219",
+                    "armeabi-v7a": "2020100219",
+                    "x86_64": "2020100219",
+                    "x86": "2020100219"
+                },
+                "force_bundle": true
+            },
+            "nova-launcher": {
+                "package": "com.teslacoilsw.launcher",
+                "search_term": "Nova Launcher",
+                "stable": [
+                    "90200 (9.0.2)"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Remove internet & tracking permissions": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "90200",
+                    "armeabi-v7a": "90200",
+                    "x86_64": "90200",
+                    "x86": "90200"
+                }
+            },
+            "nyt-games": {
+                "package": "com.nytimes.crossword",
+                "search_term": "NYT Games",
+                "stable": [
+                    "6.51.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "6428514",
+                    "armeabi-v7a": "6428514",
+                    "x86_64": "6428514",
+                    "x86": "6428514"
+                },
+                "force_bundle": true
+            },
+            "nzb360": {
+                "package": "com.kevinforeman.nzb360",
+                "search_term": "nzb360",
+                "stable": [
+                    "25.4"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "538",
+                    "armeabi-v7a": "538",
+                    "x86_64": "538",
+                    "x86": "538"
+                }
+            },
+            "projectivy-launcher": {
+                "package": "com.spocky.projengmenu",
+                "search_term": "Projectivy Launcher",
+                "stable": [
+                    "4.74"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "101",
+                    "armeabi-v7a": "101",
+                    "x86_64": "101",
+                    "x86": "101"
+                }
+            },
+            "sleep-as-android": {
+                "package": "com.urbandroid.sleep",
+                "search_term": "Sleep as Android",
+                "stable": [
+                    "20261125"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Enable Cloud Premium": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2311741",
+                    "armeabi-v7a": "2311741",
+                    "x86_64": "2311741",
+                    "x86": "2311741"
+                }
+            },
+            "snorelab": {
+                "package": "com.snorelab.app",
+                "search_term": "SnoreLab",
+                "stable": [
+                    "2.34.0.8791"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "87910",
+                    "armeabi-v7a": "87910",
+                    "x86_64": "87910",
+                    "x86": "87910"
+                },
+                "force_bundle": true
+            },
+            "solid-explorer": {
+                "package": "pl.solidexplorer2",
+                "search_term": "Solid Explorer",
+                "stable": [
+                    "3.6.5"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "306051",
+                    "armeabi-v7a": "306051",
+                    "x86_64": "306051",
+                    "x86": "306051"
+                },
+                "force_bundle": true
+            },
+            "sparkle-tv": {
+                "package": "se.hedekonsult.sparkle",
+                "search_term": "Sparkle TV",
+                "stable": [
+                    "2.4.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "204004",
+                    "armeabi-v7a": "204004",
+                    "x86_64": "204004",
+                    "x86": "204004"
+                }
+            },
+            "trakt": {
+                "package": "tv.trakt.trakt",
+                "search_term": "Trakt",
+                "stable": [
+                    "3.31.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "456",
+                    "armeabi-v7a": "456",
+                    "x86_64": "456",
+                    "x86": "456"
+                },
+                "force_bundle": true
+            }
+        }
+    }
+}

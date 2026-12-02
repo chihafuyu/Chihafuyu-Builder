@@ -28,17 +28,17 @@ name: 🏆 GinDoki19 Ecosystem Patcher
         description: 'Patch crexify-tv'
         required: true
         type: boolean
-        default: true
+        default: false
       app_cricfy_tv:
         description: 'Patch cricfy-tv'
         required: true
         type: boolean
-        default: true
+        default: false
       app_cricz_tv:
         description: 'Patch cricz-tv'
         required: true
         type: boolean
-        default: true
+        default: false
       app_daylio:
         description: 'Patch daylio'
         required: true
@@ -53,17 +53,17 @@ name: 🏆 GinDoki19 Ecosystem Patcher
         description: 'Patch playfy-tv'
         required: true
         type: boolean
-        default: true
+        default: false
       app_playz_tv:
         description: 'Patch playz-tv'
         required: true
         type: boolean
-        default: true
+        default: false
       app_sk_tech_tv:
         description: 'Patch sk-tech-tv'
         required: true
         type: boolean
-        default: true
+        default: false
       app_wps_office:
         description: 'Patch wps-office'
         required: true

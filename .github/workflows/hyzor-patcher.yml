@@ -1,0 +1,256 @@
+---
+name: 🧬 Hyzor Ecosystem Patcher
+
+"on":
+  workflow_dispatch:
+    inputs:
+      app_calm:
+        description: 'Patch calm'
+        required: true
+        type: boolean
+        default: true
+      app_chess_com:
+        description: 'Patch chess-com'
+        required: true
+        type: boolean
+        default: false
+      app_duolingo:
+        description: 'Patch duolingo'
+        required: true
+        type: boolean
+        default: true
+      app_foldersync:
+        description: 'Patch foldersync'
+        required: true
+        type: boolean
+        default: true
+      app_nova_launcher:
+        description: 'Patch nova-launcher'
+        required: true
+        type: boolean
+        default: true
+      app_nyt_games:
+        description: 'Patch nyt-games'
+        required: true
+        type: boolean
+        default: false
+      app_nzb360:
+        description: 'Patch nzb360'
+        required: true
+        type: boolean
+        default: false
+      app_projectivy_launcher:
+        description: 'Patch projectivy-launcher'
+        required: true
+        type: boolean
+        default: true
+      app_sleep_as_android:
+        description: 'Patch sleep-as-android'
+        required: true
+        type: boolean
+        default: true
+      app_snorelab:
+        description: 'Patch snorelab'
+        required: true
+        type: boolean
+        default: true
+      app_solid_explorer:
+        description: 'Patch solid-explorer'
+        required: true
+        type: boolean
+        default: true
+      app_sparkle_tv:
+        description: 'Patch sparkle-tv'
+        required: true
+        type: boolean
+        default: false
+      app_trakt:
+        description: 'Patch trakt'
+        required: true
+        type: boolean
+        default: true
+      architecture:
+        description: 'Target Architecture'
+        required: true
+        type: choice
+        default: 'arm64-v8a'
+        options: [arm64-v8a, armeabi-v7a, x86_64, x86, universal]
+      version_selection:
+        description: 'App Version Selection'
+        required: true
+        type: choice
+        default: 'Latest Recommended'
+        options: [Latest Recommended, Beta, Custom]
+      custom_version:
+        description: 'Custom App Version'
+        required: false
+        type: string
+        default: ''
+      custom_version_code:
+        description: 'Custom Version Code (blank for auto)'
+        required: false
+        type: string
+        default: ''
+      download_source:
+        description: 'Download Source'
+        required: true
+        type: choice
+        default: 'default'
+        options:
+          - default
+          - google_play
+          - huggingface
+          - archive
+          - apkmirror
+          - apkpure
+      continue_on_error:
+        description: 'Debug: Continue on patch error'
+        required: true
+        type: boolean
+        default: false
+      cli_track:
+        description: 'Morphe CLI Track'
+        required: true
+        type: choice
+        default: 'Stable'
+        options: [Stable, Pre-release]
+      patches_track:
+        description: 'Ecosystem Patches Track'
+        required: true
+        type: choice
+        default: 'Stable'
+        options: [Stable, Pre-release, Custom Local]
+      upload_github_release:
+        description: 'Upload to GitHub Release'
+        required: true
+        type: boolean
+        default: true
+      upload_huggingface:
+        description: 'Upload to HuggingFace Dataset'
+        required: true
+        type: boolean
+        default: false
+      send_to_telegram:
+        description: 'Send to Telegram'
+        required: true
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  prepare-apps:
+    runs-on: ubuntu-latest
+    outputs:
+      selected: ${{ steps.build-list.outputs.apps }}
+    env:
+      APP_CALM: ${{ inputs.app_calm }}
+      APP_CHESS_COM: ${{ inputs.app_chess_com }}
+      APP_DUOLINGO: ${{ inputs.app_duolingo }}
+      APP_FOLDERSYNC: ${{ inputs.app_foldersync }}
+      APP_NOVA_LAUNCHER: ${{ inputs.app_nova_launcher }}
+      APP_NYT_GAMES: ${{ inputs.app_nyt_games }}
+      APP_NZB360: ${{ inputs.app_nzb360 }}
+      APP_PROJECTIVY_LAUNCHER: ${{ inputs.app_projectivy_launcher }}
+      APP_SLEEP_AS_ANDROID: ${{ inputs.app_sleep_as_android }}
+      APP_SNORELAB: ${{ inputs.app_snorelab }}
+      APP_SOLID_EXPLORER: ${{ inputs.app_solid_explorer }}
+      APP_SPARKLE_TV: ${{ inputs.app_sparkle_tv }}
+      APP_TRAKT: ${{ inputs.app_trakt }}
+    steps:
+      - id: build-list
+        run: |
+          set -euo pipefail
+          LIST=""
+          if [[ "$APP_CALM" == "true" ]]; then
+            LIST="$LIST,calm"
+          fi
+          if [[ "$APP_CHESS_COM" == "true" ]]; then
+            LIST="$LIST,chess-com"
+          fi
+          if [[ "$APP_DUOLINGO" == "true" ]]; then
+            LIST="$LIST,duolingo"
+          fi
+          if [[ "$APP_FOLDERSYNC" == "true" ]]; then
+            LIST="$LIST,foldersync"
+          fi
+          if [[ "$APP_NOVA_LAUNCHER" == "true" ]]; then
+            LIST="$LIST,nova-launcher"
+          fi
+          if [[ "$APP_NYT_GAMES" == "true" ]]; then
+            LIST="$LIST,nyt-games"
+          fi
+          if [[ "$APP_NZB360" == "true" ]]; then
+            LIST="$LIST,nzb360"
+          fi
+          if [[ "$APP_PROJECTIVY_LAUNCHER" == "true" ]]; then
+            LIST="$LIST,projectivy-launcher"
+          fi
+          if [[ "$APP_SLEEP_AS_ANDROID" == "true" ]]; then
+            LIST="$LIST,sleep-as-android"
+          fi
+          if [[ "$APP_SNORELAB" == "true" ]]; then
+            LIST="$LIST,snorelab"
+          fi
+          if [[ "$APP_SOLID_EXPLORER" == "true" ]]; then
+            LIST="$LIST,solid-explorer"
+          fi
+          if [[ "$APP_SPARKLE_TV" == "true" ]]; then
+            LIST="$LIST,sparkle-tv"
+          fi
+          if [[ "$APP_TRAKT" == "true" ]]; then
+            LIST="$LIST,trakt"
+          fi
+          LIST="${LIST#,}"
+          if [[ -z "$LIST" ]]; then
+            echo "::error::No applications selected!"
+            exit 1
+          fi
+          {
+            echo "apps<<EOF"
+            echo "$LIST"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+  call-patcher:
+    needs: prepare-apps
+    permissions:
+      contents: write
+    uses: ./.github/workflows/core-engine.yml
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+      KEYSTORE_SIGNER_NAME: ${{ secrets.KEYSTORE_SIGNER_NAME }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      HA_API_KEY: ${{ secrets.HA_API_KEY }}
+      MD_API_KEY: ${{ secrets.MD_API_KEY }}
+      PLAY_EMAIL: ${{ secrets.PLAY_EMAIL }}
+      PLAY_AAS_TOKEN: ${{ secrets.PLAY_AAS_TOKEN }}
+      DEVICE_PROPERTIES_B64: ${{ secrets.DEVICE_PROPERTIES_B64 }}
+      API_ID: ${{ secrets.API_ID }}
+      API_HASH: ${{ secrets.API_HASH }}
+      SESSION_STRING: ${{ secrets.SESSION_STRING }}
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+      CHAT_ID: ${{ secrets.CHAT_ID }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_DATASET_ID: ${{ secrets.HF_DATASET_ID }}
+      HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}
+    with:
+      ecosystem: "hyzor"
+      apps: ${{ needs.prepare-apps.outputs.selected }}
+      architecture: ${{ inputs.architecture }}
+      version_selection: ${{ inputs.version_selection }}
+      custom_version: ${{ inputs.custom_version }}
+      custom_version_code: ${{ inputs.custom_version_code }}
+      download_source: ${{ inputs.download_source }}
+      continue_on_error: ${{ inputs.continue_on_error }}
+      cli_track: ${{ inputs.cli_track }}
+      patches_track: ${{ inputs.patches_track }}
+      repo_url: "hyzor/hyzor-morphe-patches"
+      custom_patch_filename: "hyzor-custom.mpp"
+      upload_github_release: ${{ inputs.upload_github_release }}
+      upload_huggingface: ${{ inputs.upload_huggingface }}
+      send_to_telegram: ${{ inputs.send_to_telegram }}
+      release_tag_prefix: "hyzor"

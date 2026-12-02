@@ -86,6 +86,9 @@
     "hxreborn": {
         "repo_url": "hxreborn/morphe-patches"
     },
+    "hyzor": {
+        "repo_url": "hyzor/hyzor-morphe-patches"
+    },
     "icysymmetra": {
         "repo_url": "icysymmetra/tiktok-patches-for-morphe"
     },
@@ -130,6 +133,9 @@
     },
     "morphe": {
         "repo_url": "MorpheApp/morphe-patches"
+    },
+    "MrCool-888": {
+        "repo_url": "MrCool-888/mrcool-patches"
     },
     "ImNoammm": {
         "repo_url": "ImNoammm/Noams-Morphe-Patches"

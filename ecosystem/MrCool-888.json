@@ -1,0 +1,58 @@
+{
+    "MrCool-888": {
+        "apps": {
+            "icon-pack-studio": {
+                "package": "ginlemon.iconpackstudio",
+                "search_term": "Icon Pack Studio",
+                "stable": [
+                    "2.5 build 005"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "openbubbles": {
+                "package": "com.openbubbles.messaging",
+                "search_term": "OpenBubbles",
+                "stable": [
+                    "2.0.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Classic reply menu": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "20002296",
+                    "armeabi-v7a": "20002296"
+                }
+            },
+            "smart-launcher": {
+                "package": "ginlemon.flowerfree",
+                "search_term": "Smart Launcher",
+                "stable": [
+                    "6.6 build 030"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "wallpaper-studio": {
+                "package": "net.smartlauncher.wallpaperstudio",
+                "search_term": "Wallpaper Studio",
+                "stable": [
+                    "1.0 build 012"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+# Application Configuration
+# Change to `true` to patch, `false` to skip.
+
+[apps]
+"calm" = true
+"chess-com" = true
+"duolingo" = true
+"foldersync" = true
+"nova-launcher" = true
+"nyt-games" = true
+"nzb360" = true
+"projectivy-launcher" = true
+"sleep-as-android" = true
+"snorelab" = true
+"solid-explorer" = true
+"sparkle-tv" = true
+"trakt" = true
