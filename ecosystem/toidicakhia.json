@@ -5,7 +5,7 @@
                 "package": "com.cloudflare.onedotonedotonedotone",
                 "search_term": "1.1.1.1",
                 "stable": [
-                    "6.38.11"
+                    "6.38.12"
                 ],
                 "beta": [],
                 "strip": true,
@@ -16,10 +16,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "5703",
-                    "armeabi-v7a": "5703",
-                    "x86_64": "5703",
-                    "x86": "5703"
+                    "arm64-v8a": "5722",
+                    "armeabi-v7a": "5722",
+                    "x86_64": "5722",
+                    "x86": "5722"
                 },
                 "force_bundle": true
             },
@@ -27,7 +27,7 @@
                 "package": "com.ezviz",
                 "search_term": "EZVIZ",
                 "stable": [
-                    "7.6.1.0824"
+                    "7.6.11.1125"
                 ],
                 "beta": [],
                 "strip": true,
@@ -38,10 +38,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "1961",
-                    "armeabi-v7a": "1961",
-                    "x86_64": "1961",
-                    "x86": "1961"
+                    "arm64-v8a": "2236",
+                    "armeabi-v7a": "2236",
+                    "x86_64": "2236",
+                    "x86": "2236"
                 },
                 "force_bundle": true
             },
@@ -89,17 +89,17 @@
                 "package": "cz.mroczis.netmonster",
                 "search_term": "NetMonster",
                 "stable": [
-                    "4.0.5"
+                    "5.4.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "277",
-                    "armeabi-v7a": "277",
-                    "x86_64": "277",
-                    "x86": "277"
+                    "arm64-v8a": "287",
+                    "armeabi-v7a": "287",
+                    "x86_64": "287",
+                    "x86": "287"
                 },
                 "force_bundle": true
             },
@@ -125,7 +125,7 @@
                 "package": "com.dubox.drive",
                 "search_term": "TeraBox",
                 "stable": [
-                    "4.29.0"
+                    "4.30.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -136,10 +136,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "710",
-                    "armeabi-v7a": "710",
-                    "x86_64": "710",
-                    "x86": "710"
+                    "arm64-v8a": "712",
+                    "armeabi-v7a": "712",
+                    "x86_64": "712",
+                    "x86": "712"
                 },
                 "force_bundle": true
             },
@@ -147,17 +147,17 @@
                 "package": "com.camel.corp.universalcopy",
                 "search_term": "Universal Copy",
                 "stable": [
-                    "7.2.0"
+                    "7.2.3"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "106",
-                    "armeabi-v7a": "106",
-                    "x86_64": "106",
-                    "x86": "106"
+                    "arm64-v8a": "111",
+                    "armeabi-v7a": "111",
+                    "x86_64": "111",
+                    "x86": "111"
                 },
                 "force_bundle": true
             },
