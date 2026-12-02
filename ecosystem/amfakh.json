@@ -211,7 +211,7 @@
                 "package": "com.github.android",
                 "search_term": "GitHub",
                 "stable": [
-                    "1.285.0"
+                    "1.286.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -219,11 +219,29 @@
                 "options_override": {},
                 "force_bundle": true,
                 "version_codes": {
-                    "arm64-v8a": "956",
-                    "armeabi-v7a": "956",
-                    "x86_64": "956",
-                    "x86": "956"
+                    "arm64-v8a": "957",
+                    "armeabi-v7a": "957",
+                    "x86_64": "957",
+                    "x86": "957"
                 }
+            },
+            "goodreads": {
+                "package": "com.goodreads",
+                "search_term": "Goodreads",
+                "stable": [
+                    "2.78.0 Build 4"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "1292078004",
+                    "armeabi-v7a": "1292078004",
+                    "x86_64": "1292078004",
+                    "x86": "1292078004"
+                },
+                "force_bundle": true
             },
             "idn": {
                 "package": "com.idntimes.idntimes",
@@ -247,17 +265,17 @@
                 "package": "com.atlassian.android.jira.core",
                 "search_term": "Jira",
                 "stable": [
-                    "2026.22.1"
+                    "2026.23.5"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "202616088",
-                    "armeabi-v7a": "202616088",
-                    "x86_64": "202616088",
-                    "x86": "202616088"
+                    "arm64-v8a": "202616102",
+                    "armeabi-v7a": "202616102",
+                    "x86_64": "202616102",
+                    "x86": "202616102"
                 },
                 "force_bundle": true
             },
@@ -287,7 +305,7 @@
                 "package": "com.linkedin.android",
                 "search_term": "LinkedIn",
                 "stable": [
-                    "4.1.1278"
+                    "4.1.1280"
                 ],
                 "beta": [],
                 "strip": true,
@@ -311,10 +329,10 @@
                 },
                 "force_bundle": true,
                 "version_codes": {
-                    "arm64-v8a": "218600",
-                    "armeabi-v7a": "218600",
-                    "x86_64": "218600",
-                    "x86": "218600"
+                    "arm64-v8a": "218800",
+                    "armeabi-v7a": "218800",
+                    "x86_64": "218800",
+                    "x86": "218800"
                 }
             },
             "mazii-japanese-dictionary": {
@@ -365,13 +383,19 @@
                 "package": "com.appmind.radios.id",
                 "search_term": "Radio Indonesia",
                 "stable": [
-                    "4.2.30"
+                    "4.4.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
-                "force_bundle": true
+                "force_bundle": true,
+                "version_codes": {
+                    "arm64-v8a": "4030",
+                    "armeabi-v7a": "4030",
+                    "x86_64": "4030",
+                    "x86": "4030"
+                }
             },
             "smart-life": {
                 "package": "com.tuya.smartlife",
@@ -439,7 +463,7 @@
                 "package": "mobi.eup.jpnews",
                 "search_term": "Todaii: Learn Japanese N5-N1",
                 "stable": [
-                    "5.6.0"
+                    "5.6.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -450,10 +474,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "100014433",
-                    "armeabi-v7a": "100014433",
-                    "x86_64": "100014433",
-                    "x86": "100014433"
+                    "arm64-v8a": "100014434",
+                    "armeabi-v7a": "100014434",
+                    "x86_64": "100014434",
+                    "x86": "100014434"
                 },
                 "force_bundle": true
             },
@@ -461,7 +485,7 @@
                 "package": "com.eup.todaiisuper",
                 "search_term": "Todaii Super",
                 "stable": [
-                    "1.1.5"
+                    "1.1.6"
                 ],
                 "beta": [],
                 "strip": true,
@@ -472,10 +496,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "19",
-                    "armeabi-v7a": "19",
-                    "x86_64": "19",
-                    "x86": "19"
+                    "arm64-v8a": "20",
+                    "armeabi-v7a": "20",
+                    "x86_64": "20",
+                    "x86": "20"
                 },
                 "force_bundle": true
             },

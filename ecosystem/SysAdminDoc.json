@@ -849,9 +849,6 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "AMOLED dark theme": {
-                        "enabled": true
-                    },
                     "Block P2P video relay": {
                         "enabled": true
                     },
@@ -1150,7 +1147,8 @@
                             "account_facts_hide_private": false,
                             "account_facts_hide_sec_uid": false,
                             "account_facts_hide_pictures": false,
-                            "account_facts_hide_cover": false
+                            "account_facts_hide_cover": false,
+                            "account_facts_hide_user_id": false
                         }
                     },
                     "Custom offline videos limit": {
@@ -1291,7 +1289,8 @@
                             "shared_video_alone": false,
                             "hide_feed_tab_strip": false,
                             "exit_with_one_back": false,
-                            "community_bottom_tab": false
+                            "community_bottom_tab": false,
+                            "search_bottom_tab": false
                         }
                     },
                     "Fit the video to the screen": {
@@ -1417,7 +1416,8 @@
                             "hide_inbox_suggested_lives": false,
                             "hide_inbox_suggested_stories": false,
                             "hide_inbox_widget_guide": false,
-                            "keep_chat_place": false
+                            "keep_chat_place": false,
+                            "hide_inbox_contacts": false
                         }
                     },
                     "Hide inbox stories": {
@@ -1522,7 +1522,9 @@
                             "hide_may_know_tag": false,
                             "hide_pause_icon": false,
                             "pages_under_bottom_bar": false,
-                            "glass_sheets": false
+                            "glass_sheets": false,
+                            "hide_quick_comment_bar": false,
+                            "glass_edge_light": false
                         }
                     },
                     "Hold-and-slide 2x lock": {
@@ -1623,7 +1625,8 @@
                             "hide_live_room_id": false,
                             "hide_live_ping": false,
                             "hide_live_latency": false,
-                            "hide_live_download_speed": false
+                            "hide_live_download_speed": false,
+                            "live_window_share": false
                         }
                     },
                     "Lift text length limits": {
@@ -1688,7 +1691,8 @@
                             "hide_follower_notifications": false,
                             "turn_off_push_notifications": false,
                             "hide_message_streaks": false,
-                            "hide_streak_popups": false
+                            "hide_streak_popups": false,
+                            "swipe_in_app_alerts_away": false
                         }
                     },
                     "Open the comments at full height": {
@@ -1700,7 +1704,9 @@
                     "Picture-in-picture": {
                         "enabled": true,
                         "options": {
-                            "picture_in_picture": false
+                            "picture_in_picture": false,
+                            "picture_in_picture_menu": false,
+                            "live_window_line": false
                         }
                     },
                     "Play SDR instead of HDR": {
@@ -1714,7 +1720,8 @@
                         "options": {
                             "default_speed_enabled": false,
                             "hold_speed_slide": false,
-                            "hide_speed_toasts": false
+                            "hide_speed_toasts": false,
+                            "see_through_lock_prompt": false
                         }
                     },
                     "Prefer H.264 playback": {
@@ -1792,7 +1799,8 @@
                             "share_block_author": false,
                             "hide_share_contacts": false,
                             "share_tap_copies_link": false,
-                            "hide_share_new_group": false
+                            "hide_share_new_group": false,
+                            "hide_share_not_interested": false
                         }
                     },
                     "Show LIVE search": {
@@ -1923,7 +1931,8 @@
                         "enabled": true,
                         "options": {
                             "story_loop": false,
-                            "story_photo_hold": false
+                            "story_photo_hold": false,
+                            "story_like_count": false
                         }
                     },
                     "Subtitle tools": {
@@ -1998,6 +2007,24 @@
                         "enabled": true,
                         "options": {
                             "hide_sound_page_buttons": false
+                        }
+                    },
+                    "AMOLED dark theme": {
+                        "enabled": true,
+                        "options": {
+                            "amoled_dark_mode": false
+                        }
+                    },
+                    "Activity status log": {
+                        "enabled": true,
+                        "options": {
+                            "activity_log": false
+                        }
+                    },
+                    "Enable creator playlists": {
+                        "enabled": true,
+                        "options": {
+                            "creator_playlists": false
                         }
                     }
                 },
@@ -2164,6 +2191,12 @@
                         "enabled": true,
                         "options": {
                             "lite_dark_mode": false
+                        }
+                    },
+                    "Sanitize sharing links": {
+                        "enabled": true,
+                        "options": {
+                            "expand_short_share_links": false
                         }
                     }
                 },

@@ -5,23 +5,17 @@
                 "package": "com.google.android.apps.photos",
                 "search_term": "Google Photos",
                 "stable": [
-                    "7.99.0.1007655401"
+                    "8.0.0.1011730683"
                 ],
                 "beta": [
-                    "8.0.0.1011730683"
+                    "8.3.0.1032258758"
                 ],
                 "strip": true,
                 "force_bundle": false,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Official package name": {
-                        "enabled": false
-                    },
                     "Custom branding": {
                         "enabled": false
-                    },
-                    "GmsCore support": {
-                        "enabled": true
                     }
                 }
             }
