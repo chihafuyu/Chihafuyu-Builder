@@ -3775,6 +3775,12 @@
                     },
                     "Fix Google login": {
                         "enabled": false
+                    },
+                    "Hide navigation buttons": {
+                        "enabled": false,
+                        "options": {
+                            "hideHome": false
+                        }
                     }
                 },
                 "version_codes": {
