@@ -1206,7 +1206,8 @@
                         "options": {
                             "keep_photos_as_sent": false,
                             "download_unmetered_only": false,
-                            "skip_post_download_share_sheet": false
+                            "skip_post_download_share_sheet": false,
+                            "save_new_saved_stickers": false
                         }
                     },
                     "Drop the animated image cache": {
@@ -2197,6 +2198,15 @@
                         "enabled": true,
                         "options": {
                             "expand_short_share_links": false
+                        }
+                    },
+                    "Downloads": {
+                        "enabled": true,
+                        "options": {
+                            "keep_photos_as_sent": false,
+                            "download_unmetered_only": false,
+                            "save_new_saved_stickers": false,
+                            "skip_post_download_share_sheet": false
                         }
                     }
                 },
