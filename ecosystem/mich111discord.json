@@ -5,9 +5,11 @@
                 "package": "com.adobe.lrmobile",
                 "search_term": "Adobe Lightroom",
                 "stable": [
-                    "9.1.1"
+                    "12.0.02"
                 ],
-                "beta": [],
+                "beta": [
+                    "12.0.0"
+                ],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {}
@@ -143,6 +145,19 @@
                 "archive_id": "ZeNiX",
                 "options_override": {}
             },
+            "duolingo": {
+                "package": "com.duolingo",
+                "search_term": "Duolingo",
+                "stable": [
+                    "6.106.7"
+                ],
+                "beta": [
+                    "6.106.0"
+                ],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
             "eset-mobile-security": {
                 "package": "com.eset.ems2.gp",
                 "search_term": "ESET Mobile Security",
@@ -167,6 +182,26 @@
                 "archive_id": "ZeNiX",
                 "options_override": {
                     "Disable telemetry": {
+                        "enabled": false
+                    }
+                }
+            },
+            "hongguo": {
+                "package": "com.phoenix.read",
+                "search_term": "Hongguo",
+                "stable": [
+                    "7.4.7.32"
+                ],
+                "beta": [
+                    "7.4.7"
+                ],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Force Indonesian language (Experimental)": {
+                        "enabled": false
+                    },
+                    "Force ad-free (Experimental)": {
                         "enabled": false
                     }
                 }
@@ -243,26 +278,6 @@
                     }
                 }
             },
-            "mt-manager": {
-                "package": "bin.mt.plus",
-                "search_term": "MT Manager",
-                "stable": [
-                    "2.26.10"
-                ],
-                "beta": [
-                    "2.26.9"
-                ],
-                "strip": true,
-                "archive_id": "ZeNiX",
-                "options_override": {
-                    "Unlock Premium (Experimental)": {
-                        "enabled": true,
-                        "options": {
-                            "aggressive": false
-                        }
-                    }
-                }
-            },
             "music-pitcher-radio": {
                 "package": "com.appums.music_pitcher_radio",
                 "search_term": "Music Pitcher Radio",
@@ -327,6 +342,19 @@
                     "2.8.1"
                 ],
                 "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "photoshop-express": {
+                "package": "com.adobe.psmobile",
+                "search_term": "Photoshop Express",
+                "stable": [
+                    "18.5.45"
+                ],
+                "beta": [
+                    "18.5.0"
+                ],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {}
@@ -506,10 +534,10 @@
                 "package": "com.whatsapp",
                 "search_term": "WhatsApp",
                 "stable": [
-                    "2.26.46.82"
+                    "2.26.47.82"
                 ],
                 "beta": [
-                    "2.26.44.70"
+                    "2.26.46.0"
                 ],
                 "strip": true,
                 "archive_id": "ZeNiX",

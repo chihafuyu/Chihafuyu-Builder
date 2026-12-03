@@ -258,6 +258,21 @@
                     "x86": "8"
                 }
             },
+            "quick-rename": {
+                "package": "com.krepelstudio.quickrename",
+                "search_term": "Quick Rename",
+                "stable": [
+                    "7.3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "armeabi-v7a": "73",
+                    "arm64-v8a": "73"
+                }
+            },
             "sk-tech-tv": {
                 "package": "com.live.sktechtv",
                 "search_term": "SK Tech TV",

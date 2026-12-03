@@ -4,76 +4,13 @@ name: 🏆 GinDoki19 Ecosystem Patcher
 "on":
   workflow_dispatch:
     inputs:
-      app_1dm:
-        description: 'Patch 1dm'
+      apps_to_patch:
+        description: >-
+          Type "all" to follow config/apps-ginDoki19.toml,
+          or type the name of a specific app (eg: 1weather,3way)
         required: true
-        type: boolean
-        default: true
-      app_adguard:
-        description: 'Patch adguard'
-        required: true
-        type: boolean
-        default: true
-      app_adguard_mini:
-        description: 'Patch adguard-mini'
-        required: true
-        type: boolean
-        default: true
-      app_apk_decompiler:
-        description: 'Patch apk-decompiler'
-        required: true
-        type: boolean
-        default: true
-      app_crexify_tv:
-        description: 'Patch crexify-tv'
-        required: true
-        type: boolean
-        default: false
-      app_cricfy_tv:
-        description: 'Patch cricfy-tv'
-        required: true
-        type: boolean
-        default: false
-      app_cricz_tv:
-        description: 'Patch cricz-tv'
-        required: true
-        type: boolean
-        default: false
-      app_daylio:
-        description: 'Patch daylio'
-        required: true
-        type: boolean
-        default: true
-      app_mx_player:
-        description: 'Patch mx-player'
-        required: true
-        type: boolean
-        default: true
-      app_playfy_tv:
-        description: 'Patch playfy-tv'
-        required: true
-        type: boolean
-        default: false
-      app_playz_tv:
-        description: 'Patch playz-tv'
-        required: true
-        type: boolean
-        default: false
-      app_sk_tech_tv:
-        description: 'Patch sk-tech-tv'
-        required: true
-        type: boolean
-        default: false
-      app_wps_office:
-        description: 'Patch wps-office'
-        required: true
-        type: boolean
-        default: true
-      app_xodo_pdf:
-        description: 'Patch xodo-pdf'
-        required: true
-        type: boolean
-        default: true
+        type: string
+        default: 'all'
       architecture:
         description: 'Target Architecture'
         required: true
@@ -148,76 +85,109 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       selected: ${{ steps.build-list.outputs.apps }}
-    env:
-      APP_1DM: ${{ inputs.app_1dm }}
-      APP_ADGUARD: ${{ inputs.app_adguard }}
-      APP_ADGUARD_MINI: ${{ inputs.app_adguard_mini }}
-      APP_APK_DECOMPILER: ${{ inputs.app_apk_decompiler }}
-      APP_CREXIFY_TV: ${{ inputs.app_crexify_tv }}
-      APP_CRICFY_TV: ${{ inputs.app_cricfy_tv }}
-      APP_CRICZ_TV: ${{ inputs.app_cricz_tv }}
-      APP_DAYLIO: ${{ inputs.app_daylio }}
-      APP_MX_PLAYER: ${{ inputs.app_mx_player }}
-      APP_PLAYFY_TV: ${{ inputs.app_playfy_tv }}
-      APP_PLAYZ_TV: ${{ inputs.app_playz_tv }}
-      APP_SK_TECH_TV: ${{ inputs.app_sk_tech_tv }}
-      APP_WPS_OFFICE: ${{ inputs.app_wps_office }}
-      APP_XODO_PDF: ${{ inputs.app_xodo_pdf }}
     steps:
-      - id: build-list
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Validate and Normalize App List
+        id: build-list
+        env:
+          APPS_RAW: ${{ inputs.apps_to_patch }}
+          ECO_NAME: "ginDoki19"
         run: |
           set -euo pipefail
-          LIST=""
-          if [[ "$APP_1DM" == "true" ]]; then
-            LIST="$LIST,1dm"
-          fi
-          if [[ "$APP_ADGUARD" == "true" ]]; then
-            LIST="$LIST,adguard"
-          fi
-          if [[ "$APP_ADGUARD_MINI" == "true" ]]; then
-            LIST="$LIST,adguard-mini"
-          fi
-          if [[ "$APP_APK_DECOMPILER" == "true" ]]; then
-            LIST="$LIST,apk-decompiler"
-          fi
-          if [[ "$APP_CREXIFY_TV" == "true" ]]; then
-            LIST="$LIST,crexify-tv"
-          fi
-          if [[ "$APP_CRICFY_TV" == "true" ]]; then
-            LIST="$LIST,cricfy-tv"
-          fi
-          if [[ "$APP_CRICZ_TV" == "true" ]]; then
-            LIST="$LIST,cricz-tv"
-          fi
-          if [[ "$APP_DAYLIO" == "true" ]]; then
-            LIST="$LIST,daylio"
-          fi
-          if [[ "$APP_MX_PLAYER" == "true" ]]; then
-            LIST="$LIST,mx-player"
-          fi
-          if [[ "$APP_PLAYFY_TV" == "true" ]]; then
-            LIST="$LIST,playfy-tv"
-          fi
-          if [[ "$APP_PLAYZ_TV" == "true" ]]; then
-            LIST="$LIST,playz-tv"
-          fi
-          if [[ "$APP_SK_TECH_TV" == "true" ]]; then
-            LIST="$LIST,sk-tech-tv"
-          fi
-          if [[ "$APP_WPS_OFFICE" == "true" ]]; then
-            LIST="$LIST,wps-office"
-          fi
-          if [[ "$APP_XODO_PDF" == "true" ]]; then
-            LIST="$LIST,xodo-pdf"
-          fi
-          LIST="${LIST#,}"
-          if [[ -z "$LIST" ]]; then
-            echo "::error::No applications selected!"
+
+          ECO="$ECO_NAME"
+          CONFIG="ecosystem/${ECO}.json"
+          TOML_CONFIG="config/apps-${ECO}.toml"
+
+          if [ ! -f "$CONFIG" ]; then
+            echo "::error::Config not found: $CONFIG"
             exit 1
           fi
+
+          SELECTED=$(
+            CONFIG_PATH="$CONFIG"             TOML_PATH="$TOML_CONFIG"             ECO_NAME="$ECO"             APPS_RAW="$APPS_RAW"             python3 -c "
+          import os, json, sys
+
+          try:
+              import tomllib
+          except ImportError:
+              print(
+                  '::error::Python 3.11+ required for tomllib',
+                  file=sys.stderr
+              )
+              sys.exit(1)
+
+          eco = os.environ['ECO_NAME']
+          config_path = os.environ['CONFIG_PATH']
+          toml_path = os.environ['TOML_PATH']
+          raw_input = os.environ.get('APPS_RAW', '').strip()
+
+          with open(config_path) as f:
+              valid_apps = json.load(f)[eco]['apps']
+
+          selected = []
+
+          if raw_input.lower() == 'all':
+              print(
+                  f'[INFO] Mode: Reading from {toml_path}',
+                  file=sys.stderr
+              )
+              if not os.path.exists(toml_path):
+                  print(
+                      f'::error::TOML file not found: {toml_path}',
+                      file=sys.stderr
+                  )
+                  sys.exit(1)
+
+              with open(toml_path, 'rb') as f:
+                  toml_data = tomllib.load(f)
+
+              apps_dict = toml_data.get('apps', {})
+              selected = [k for k, v in apps_dict.items() if v is True]
+
+              if not selected:
+                  print(
+                      f'::error::No apps enabled in {toml_path}',
+                      file=sys.stderr
+                  )
+                  sys.exit(1)
+
+          else:
+              print('[INFO] Mode: Manual Input', file=sys.stderr)
+              selected = [a.strip() for a in raw_input.split(',') if a.strip()]
+
+          invalid = [app for app in selected if app not in valid_apps]
+          if invalid:
+              print(
+                  f'::error::The following apps were not found in '
+                  f'{config_path}: {invalid}',
+                  file=sys.stderr
+              )
+              print('Valid apps:', file=sys.stderr)
+              for v in sorted(valid_apps):
+                  print(f'  - {v}', file=sys.stderr)
+              sys.exit(1)
+
+          print(','.join(selected))
+          ")
+
+          if [ -z "$SELECTED" ]; then
+            echo "::error::No apps selected."
+            exit 1
+          fi
+
+          echo "Apps to patch: $SELECTED"
+
           {
             echo "apps<<EOF"
-            echo "$LIST"
+            echo "$SELECTED"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
