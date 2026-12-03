@@ -128,7 +128,7 @@
                 "package": "com.vythera.stride",
                 "search_term": "Stride",
                 "stable": [
-                    "1.0.17-direct"
+                    "1.0.18-direct"
                 ],
                 "beta": [],
                 "strip": true,
@@ -139,7 +139,7 @@
                 "package": "com.sube.app",
                 "search_term": "SUBE",
                 "stable": [
-                    "2.7.25"
+                    "2.7.27"
                 ],
                 "beta": [],
                 "strip": true,

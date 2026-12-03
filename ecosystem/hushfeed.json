@@ -611,7 +611,8 @@
                         "options": {
                             "hide_search_rewards": false,
                             "hide_search_suggestions": false,
-                            "discover_search_bar_only": false
+                            "discover_search_bar_only": false,
+                            "hide_search_popular_live": false
                         }
                     },
                     "Hide suggested accounts": {
@@ -951,7 +952,9 @@
                             "startup_message": false,
                             "check_for_updates": false,
                             "notices_at_top": false,
-                            "notice_blur": false
+                            "notice_blur": false,
+                            "animated_text_comments": false,
+                            "animated_text_counts": false
                         }
                     },
                     "Share sheet tools": {
@@ -1015,7 +1018,8 @@
                             "show_profile_changes": false,
                             "show_profile_video_count": false,
                             "yellow_private_lists": false,
-                            "local_other_profiles": false
+                            "local_other_profiles": false,
+                            "local_other_profile_button": false
                         }
                     },
                     "Show the progress bar": {
@@ -1293,7 +1297,9 @@
                             "startup_message": false,
                             "check_for_updates": false,
                             "notices_at_top": false,
-                            "notice_blur": false
+                            "notice_blur": false,
+                            "animated_text_comments": false,
+                            "animated_text_counts": false
                         }
                     },
                     "Trust user certificates": {

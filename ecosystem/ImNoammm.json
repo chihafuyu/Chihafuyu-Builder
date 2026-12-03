@@ -5,7 +5,7 @@
                 "package": "com.block.juggle",
                 "search_term": "Block Blast",
                 "stable": [
-                    "10.8.1"
+                    "11.0.8"
                 ],
                 "beta": [],
                 "strip": true,

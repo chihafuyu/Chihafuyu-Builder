@@ -75,6 +75,9 @@
                 "options_override": {
                     "Bypass SSL pinning": {
                         "enabled": false
+                    },
+                    "Faster camera shutter": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
