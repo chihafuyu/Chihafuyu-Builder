@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import os
 import random
 import re
@@ -13,7 +14,11 @@ import zipfile
 from bs4 import BeautifulSoup
 import requests
 
-from core.apk_manifest import read_manifest_info
+from core.apk_manifest import (
+    read_manifest_info,
+    target_version_candidates,
+    versions_match,
+)
 from core.context import Context, clear_failure_reason, set_failure_reason
 from core.utils import download_file_stream, resolve_ver_code as _resolve_ver_code
 from .base import BaseScraper
@@ -107,6 +112,62 @@ def _is_arch_token(text: str, token: str) -> bool:
     return re.search(pattern, text, re.IGNORECASE) is not None
 
 
+_VERSION_NUMBER_RE = re.compile(r"(v?\d+(?:\.\d+)+)", re.IGNORECASE)
+_BUILD_QUALIFIER_RE = re.compile(
+    r"(?:^|[^a-z0-9])build[-_.\s]*(\d+)(?!\d)", re.IGNORECASE
+)
+_CANDIDATE_BUILD_RE = re.compile(
+    r"(?:^|[^a-z0-9])build[-_.\s]*(\d+)(?:[-_\s]+(\d{4,})(?![\d.]|dpi))?(?!\d)",
+    re.IGNORECASE,
+)
+_HYPHEN_REV_RE = re.compile(r"^[-_](\d+)(?![\d.])")
+
+
+@dataclass(frozen=True)
+class _VersionSpec:
+    """Parsed target version plus optional build or revision qualifiers."""
+
+    base_ver: str
+    build_num: str | None = None
+    rev_num: str | None = None
+    search_ver: str = ""
+
+
+def _parse_version_spec(target_ver: str) -> _VersionSpec:
+    """Extracts dotted base version and build/revision numbers from *target_ver*."""
+    raw = str(target_ver or "").strip()
+    if not raw:
+        return _VersionSpec(base_ver="")
+
+    ver_match = _VERSION_NUMBER_RE.search(raw)
+    base_ver = ver_match.group(1) if ver_match else raw
+
+    build_match = _BUILD_QUALIFIER_RE.search(raw)
+    build_num = build_match.group(1) if build_match else None
+
+    rev_num = None
+    if not build_num and ver_match:
+        rev_match = _HYPHEN_REV_RE.match(raw[ver_match.end():])
+        if rev_match:
+            rev_num = rev_match.group(1)
+
+    if build_num and ver_match:
+        search_ver = f"{base_ver} build {build_num}"
+    elif build_num:
+        search_ver = f"build {build_num}"
+    elif rev_num and ver_match:
+        search_ver = f"{base_ver}-{rev_num}"
+    else:
+        search_ver = base_ver.replace("_", " ").strip()
+
+    return _VersionSpec(
+        base_ver=base_ver,
+        build_num=build_num,
+        rev_num=rev_num,
+        search_ver=search_ver,
+    )
+
+
 def _has_version_token(
     value: str, version: str, *, hyphenated: bool = False
 ) -> bool:
@@ -121,7 +182,96 @@ def _has_version_token(
     return re.search(pattern, value, re.IGNORECASE) is not None
 
 
-def _extract_release_tag(href: str, text: str, base_ver: str) -> str:
+def _matches_base_version(href: str, text: str, base_ver: str) -> bool:
+    """Returns True when *href* or *text* matches *base_ver* cleanly."""
+    if not base_ver:
+        return True
+    text_forms = (base_ver,) if "_" not in base_ver else (base_ver, base_ver.replace("_", " "))
+    if any(_has_version_token(text, form) for form in text_forms):
+        return True
+
+    slug_ver = re.sub(r"[.\s_]+", "-", base_ver.strip())
+    if _has_version_token(href, slug_ver, hyphenated=True):
+        return True
+
+    base_parts = re.split(r"[.\s_]+", base_ver.strip())
+    pattern = (
+        r"\b"
+        + r"-".join(map(re.escape, base_parts))
+        + r"(?![\d.]|-\d)(?:-[a-zA-Z0-9]+)*\b"
+    )
+    return re.search(pattern, href, re.IGNORECASE) is not None
+
+
+def _candidate_build_numbers(href: str, text: str) -> set[int]:
+    """Extracts explicit ``build <N>`` integers from candidate metadata."""
+    haystack = f"{text} {_release_slug_scope(href)}"
+    return {
+        int(tok)
+        for match in _CANDIDATE_BUILD_RE.finditer(haystack)
+        for tok in match.groups()
+        if tok and tok.isdecimal()
+    }
+
+
+def _candidate_rev_numbers(href: str, text: str, base_ver: str) -> set[int]:
+    """Extracts numeric revision suffixes following *base_ver*."""
+    revs: set[int] = set()
+    if text:
+        for tok in re.findall(
+            rf"(?<![\d.]){re.escape(base_ver)}[-_](\d+)(?![\d.])",
+            text,
+            re.IGNORECASE,
+        ):
+            revs.add(int(tok))
+    slug_ver = re.sub(r"[.\s_]+", "-", base_ver.strip())
+    for tok in re.findall(
+        rf"(?<![\d.]){re.escape(slug_ver)}-(\d+)(?![\d.])",
+        _release_slug_scope(href),
+        re.IGNORECASE,
+    ):
+        revs.add(int(tok))
+    return revs
+
+
+def _matches_version_qualifiers(
+    href: str, text: str, spec: _VersionSpec | None
+) -> bool:
+    """Rejects candidates whose build or revision explicitly conflicts."""
+    if not spec:
+        return True
+    if spec.build_num and spec.build_num.isdecimal():
+        cand_builds = _candidate_build_numbers(href, text)
+        if cand_builds and int(spec.build_num) not in cand_builds:
+            return False
+    if spec.rev_num and spec.rev_num.isdecimal():
+        cand_revs = _candidate_rev_numbers(href, text, spec.base_ver)
+        if cand_revs and int(spec.rev_num) not in cand_revs:
+            return False
+    return True
+
+
+def _qualifier_penalty(
+    href: str, text: str, spec: _VersionSpec | None
+) -> int:
+    """Prefers candidates that explicitly confirm the target build/revision."""
+    if not spec:
+        return 0
+    if spec.build_num and spec.build_num.isdecimal():
+        cand_builds = _candidate_build_numbers(href, text)
+        return 0 if int(spec.build_num) in cand_builds else 1
+    if spec.rev_num and spec.rev_num.isdecimal():
+        cand_revs = _candidate_rev_numbers(href, text, spec.base_ver)
+        return 0 if int(spec.rev_num) in cand_revs else 1
+    return 0
+
+
+def _extract_release_tag(
+    href: str,
+    text: str,
+    base_ver: str,
+    spec: _VersionSpec | None = None,
+) -> str:
     """Returns the upload tag that follows the target version.
 
     APKMirror encodes alternate tracks in the slug and title, for example
@@ -137,6 +287,22 @@ def _extract_release_tag(href: str, text: str, base_ver: str) -> str:
         if pos < 0:
             continue
         suffix = value[pos + len(version):]
+        if spec and spec.build_num and spec.build_num.isdecimal():
+            b_int = re.escape(str(int(spec.build_num)))
+            suffix = re.sub(
+                rf"^[-_.\s]*build[-_.\s]*0*{b_int}(?!\d)",
+                "",
+                suffix,
+                count=1,
+            )
+        elif spec and spec.rev_num and spec.rev_num.isdecimal():
+            r_int = re.escape(str(int(spec.rev_num)))
+            suffix = re.sub(
+                rf"^[-_.]*0*{r_int}(?!\d)",
+                "",
+                suffix,
+                count=1,
+            )
         match = re.match(r"[-_\s]+([a-z0-9]+)", suffix)
         if match:
             return match.group(1)
@@ -193,9 +359,14 @@ def _release_name_penalty(href: str, text: str, search_term: str) -> int:
     return 0 if matched else 1
 
 
-def _release_priority(href: str, text: str, base_ver: str) -> int:
+def _release_priority(
+    href: str,
+    text: str,
+    base_ver: str,
+    spec: _VersionSpec | None = None,
+) -> int:
     """Ranks release uploads: plain stable first, beta as fallback."""
-    tag = _extract_release_tag(href, text, base_ver)
+    tag = _extract_release_tag(href, text, base_ver, spec=spec)
     if tag in PLAIN_RELEASE_TAGS:
         return 0
     return RELEASE_TAG_PRIORITIES.get(tag, UNKNOWN_RELEASE_TAG_PRIORITY)
@@ -377,36 +548,28 @@ class ApkmirrorScraper(BaseScraper):
         inc_kws: list[str],
         *,
         target_hints: str = "",
+        version_spec: _VersionSpec | None = None,
     ) -> str | None:
         href = link.get("href", "")
         if not href or _has_excluded_edition(href, link.text, target_hints):
             return None
 
         text = link.text.lower()
+        spec = version_spec or _VersionSpec(base_ver=base_ver)
 
-        has_ver_text = _has_version_token(text, base_ver)
-        has_ver_href = _has_version_token(
-            href, base_ver.replace(".", "-"), hyphenated=True
-        )
+        if not _matches_base_version(href, text, base_ver):
+            return None
 
-        is_smart_match = False
-        if not (has_ver_text or has_ver_href):
-            base_parts = base_ver.split(".")
-            pattern = (
-                r"\b"
-                + r"-".join(map(re.escape, base_parts))
-                + r"(?![\d.]|-\d)(?:-[a-zA-Z0-9]+)*\b"
-            )
-            if re.search(pattern, href, re.IGNORECASE):
-                is_smart_match = True
-
-        if not (has_ver_text or has_ver_href or is_smart_match):
+        if not _matches_version_qualifiers(href, link.text, spec):
             return None
 
         if any(k in text for k in exc_kws):
             return None
 
-        if _extract_release_tag(href, text, base_ver) in EXCLUDED_RELEASE_TAGS:
+        if (
+            _extract_release_tag(href, text, base_ver, spec=spec)
+            in EXCLUDED_RELEASE_TAGS
+        ):
             return None
 
         if inc_kws and not all(k in text for k in inc_kws):
@@ -429,7 +592,11 @@ class ApkmirrorScraper(BaseScraper):
         return exc_kws, inc_kws
 
     @staticmethod
-    def _get_search_queries(ctx: Context, base_ver: str) -> list[str]:
+    def _get_search_queries(
+        ctx: Context,
+        base_ver: str,
+        version_spec: _VersionSpec | None = None,
+    ) -> list[str]:
         search_term = ctx.app_data.get("search_term", ctx.pkg)
 
         short_term = (
@@ -446,17 +613,31 @@ class ApkmirrorScraper(BaseScraper):
 
         short_term = short_term.split("-")[0].strip()
 
-        return list(dict.fromkeys([
-            ctx.pkg,
-            search_term,
+        queries = [ctx.pkg, search_term]
+        if (
+            version_spec
+            and version_spec.search_ver
+            and version_spec.search_ver != base_ver
+        ):
+            queries.extend([
+                f"{search_term} {version_spec.search_ver}",
+                f"{short_term} {version_spec.search_ver}",
+            ])
+        queries.extend([
             f"{search_term} {base_ver}",
             f"{short_term} {base_ver}",
             short_term,
-        ]))
+        ])
+        return list(dict.fromkeys(queries))
 
     @staticmethod
     def _release_url_priority(
-        url: str, base_ver: str, exc_kws: list[str], *, target_hints: str = ""
+        url: str,
+        base_ver: str,
+        exc_kws: list[str],
+        *,
+        target_hints: str = "",
+        version_spec: _VersionSpec | None = None,
     ) -> int | None:
         """Ranks an auto-redirected release URL, or rejects it."""
         lowered = url.lower()
@@ -470,19 +651,23 @@ class ApkmirrorScraper(BaseScraper):
         ):
             return None
 
-        return _release_priority(url, "", base_ver)
+        spec = version_spec or _VersionSpec(base_ver=base_ver)
+        if not _matches_version_qualifiers(url, "", spec):
+            return None
+
+        return _release_priority(url, "", base_ver, spec=spec)
 
     def _iter_candidate_entries(self, ctx: Context):
         """Yields (priority, release_url) tuples without eager scanning."""
-        ver_match = re.search(r"(v?\d+(?:\.\d+)+)", ctx.target_ver, re.IGNORECASE)
-        base_ver = ver_match.group(1) if ver_match else ctx.target_ver
+        spec = _parse_version_spec(ctx.target_ver)
+        base_ver = spec.base_ver
 
-        queries = self._get_search_queries(ctx, base_ver)
+        queries = self._get_search_queries(ctx, base_ver, spec)
         exc_kws, inc_kws = self._get_filter_kws(ctx)
         target_hints = _target_hints(ctx, inc_kws)
         search_term = str((getattr(ctx, "app_data", None) or {}).get("search_term") or "")
         total = len(queries)
-        beta_fallbacks: list[tuple[tuple[int, int], str]] = []
+        beta_fallbacks: list[tuple[tuple[int, int, int], str]] = []
         seen: set[str] = set()
         yielded = 0
         saw_response = False
@@ -508,12 +693,16 @@ class ApkmirrorScraper(BaseScraper):
             ):
                 redirect_url = str(resp.url)
                 priority = self._release_url_priority(
-                    redirect_url, base_ver, exc_kws, target_hints=target_hints
+                    redirect_url,
+                    base_ver,
+                    exc_kws,
+                    target_hints=target_hints,
+                    version_spec=spec,
                 )
                 if priority is None:
                     print(
                         "[WARN] Auto-redirect pointed to an excluded "
-                        "release; ignoring.",
+                        "or mismatched release; ignoring.",
                         flush=True,
                     )
                     continue
@@ -525,33 +714,42 @@ class ApkmirrorScraper(BaseScraper):
                         yielded += 1
                         yield priority, redirect_url
                 else:
-                    beta_fallbacks.append(((priority, 0), redirect_url))
+                    q_penalty = _qualifier_penalty(redirect_url, "", spec)
+                    beta_fallbacks.append(((priority, q_penalty, 0), redirect_url))
                 continue
 
             soup = BeautifulSoup(resp.text, "html.parser")
-            candidates: list[tuple[tuple[int, int], str]] = []
+            candidates: list[tuple[tuple[int, int, int], str]] = []
             for link in soup.find_all("a", class_="fontBlack"):
                 valid_url = self._is_valid_release_link(
-                    link, base_ver, exc_kws, inc_kws, target_hints=target_hints
+                    link,
+                    base_ver,
+                    exc_kws,
+                    inc_kws,
+                    target_hints=target_hints,
+                    version_spec=spec,
                 )
                 if not valid_url:
                     continue
 
+                href = link.get("href", "")
                 priority = _release_priority(
-                    link.get("href", ""), link.text, base_ver
+                    href, link.text, base_ver, spec=spec
                 )
+                q_penalty = _qualifier_penalty(href, link.text, spec)
                 penalty = _release_name_penalty(
-                    link.get("href", ""), link.text, search_term
+                    href, link.text, search_term
                 )
-                candidates.append(((priority, penalty), valid_url))
+                candidates.append(((priority, q_penalty, penalty), valid_url))
 
             if not candidates:
                 continue
 
-            # Stable, plain uploads always win over beta uploads, with name
-            # match breaking ties within the same priority.
+            # Stable, plain uploads always win over beta uploads, with qualifier
+            # and name matches breaking ties within the same priority.
             candidates.sort(key=lambda item: item[0])
-            for (priority, _penalty), cand_url in candidates:
+            for sort_key, cand_url in candidates:
+                priority = sort_key[0]
                 if cand_url in seen:
                     continue
                 if priority == 0:
@@ -563,10 +761,11 @@ class ApkmirrorScraper(BaseScraper):
                     )
                     yield priority, cand_url
                 else:
-                    beta_fallbacks.append(((priority, _penalty), cand_url))
+                    beta_fallbacks.append((sort_key, cand_url))
 
         beta_fallbacks.sort(key=lambda item: item[0])
-        for (priority, _penalty), fallback_url in beta_fallbacks:
+        for sort_key, fallback_url in beta_fallbacks:
+            priority = sort_key[0]
             if fallback_url in seen:
                 continue
             seen.add(fallback_url)
@@ -959,6 +1158,12 @@ class ApkmirrorScraper(BaseScraper):
         if not link:
             return None
 
+        ver_spec = opts.get("ver_spec")
+        if ver_spec and not _matches_version_qualifiers(
+            link["href"], row.get_text(" ", strip=True), ver_spec
+        ):
+            return None
+
         self._log_variant_codes(ctx, row, ver_code, is_bundle)
 
         return self._process_variant_page(
@@ -985,6 +1190,7 @@ class ApkmirrorScraper(BaseScraper):
                 flush=True,
             )
 
+        ver_spec = _parse_version_spec(getattr(ctx, "target_ver", ""))
         for pass_idx in passes:
             print(
                 f"[INFO] Variant pass {pass_idx}/4 "
@@ -995,6 +1201,7 @@ class ApkmirrorScraper(BaseScraper):
                 "ver_code": ver_code,
                 "pass_idx": pass_idx,
                 "force_b": force_b,
+                "ver_spec": ver_spec,
             }
             for row in rows:
                 link = row.find("a", class_="accent_color")
@@ -1033,7 +1240,7 @@ class ApkmirrorScraper(BaseScraper):
 
     @classmethod
     def _verify_downloaded_package(cls, ctx: Context, path: str) -> bool:
-        """Confirms the downloaded container is an APK with matching ctx.pkg."""
+        """Confirms the container matches expected package and versionName."""
         if not zipfile.is_zipfile(path):
             print(
                 "[WARN] APKMirror artifact is not a valid ZIP/APK container; "
@@ -1048,47 +1255,112 @@ class ApkmirrorScraper(BaseScraper):
             )
             return False
 
+        info = read_manifest_info(path)
         target_pkg = str(getattr(ctx, "pkg", "") or "").strip()
-        if not target_pkg:
-            return True
+        if target_pkg:
+            actual_pkg = info.package
+            if not actual_pkg:
+                print(
+                    "[WARN] APKMirror artifact manifest package could not be "
+                    "verified; discarding.",
+                    flush=True,
+                )
+                cls._discard_bad_download(ctx, path)
+                set_failure_reason(
+                    ctx,
+                    "APKMirror artifact package name could not be verified",
+                    transient=False,
+                )
+                return False
 
-        actual_pkg = read_manifest_info(path).package
-        if not actual_pkg:
-            print(
-                "[WARN] APKMirror artifact manifest package could not be "
-                "verified; discarding.",
-                flush=True,
-            )
-            cls._discard_bad_download(ctx, path)
-            set_failure_reason(
-                ctx,
-                "APKMirror artifact package name could not be verified",
-                transient=False,
-            )
+            if actual_pkg != target_pkg:
+                print(
+                    f"[WARN] APKMirror returned wrong package {actual_pkg!r}, "
+                    f"expected {target_pkg!r}; discarding.",
+                    flush=True,
+                )
+                cls._discard_bad_download(ctx, path)
+                set_failure_reason(
+                    ctx,
+                    f"APKMirror package mismatch (got {actual_pkg!r}, "
+                    f"expected {target_pkg!r})",
+                    transient=False,
+                )
+                return False
+
+        targets = target_version_candidates(ctx)
+        if targets:
+            actual_ver = info.version_name
+            if not actual_ver:
+                print(
+                    "[WARN] APKMirror artifact manifest versionName could "
+                    "not be verified; discarding.",
+                    flush=True,
+                )
+                cls._discard_bad_download(ctx, path)
+                set_failure_reason(
+                    ctx,
+                    "APKMirror artifact versionName could not be verified",
+                    transient=False,
+                )
+                return False
+
+            if not versions_match(actual_ver, targets):
+                target_ver = getattr(ctx, "target_ver", targets[0])
+                print(
+                    f"[WARN] APKMirror returned wrong version {actual_ver!r}, "
+                    f"expected {target_ver!r}; discarding.",
+                    flush=True,
+                )
+                cls._discard_bad_download(ctx, path)
+                set_failure_reason(
+                    ctx,
+                    f"APKMirror version mismatch (got {actual_ver!r}, "
+                    f"expected {target_ver!r})",
+                    transient=False,
+                )
+                return False
+
+        return True
+
+    @staticmethod
+    def _is_valid_release_page(
+        ctx: Context,
+        soup: BeautifulSoup,
+        rel_url: str,
+        final_url: str,
+    ) -> bool:
+        """Verifies a release page header/URL matches target version and edition."""
+        spec = _parse_version_spec(getattr(ctx, "target_ver", ""))
+        _, inc_kws = ApkmirrorScraper._get_filter_kws(ctx)
+        target_hints = _target_hints(ctx, inc_kws)
+
+        h1_tag = soup.find("h1")
+        title_tag = soup.find("title")
+        h1_text = h1_tag.get_text(" ", strip=True) if h1_tag else ""
+        title_text = title_tag.get_text(" ", strip=True) if title_tag else ""
+        header_text = " ".join(part for part in (h1_text, title_text) if part)
+
+        for candidate_url in dict.fromkeys((rel_url, final_url)):
+            if _has_excluded_edition(candidate_url, header_text, target_hints):
+                return False
+            if not _matches_version_qualifiers(candidate_url, header_text, spec):
+                return False
+
+        if h1_text and not _matches_base_version(
+            final_url or rel_url, h1_text, spec.base_ver
+        ):
             return False
-
-        if actual_pkg != target_pkg:
-            print(
-                f"[WARN] APKMirror returned wrong package {actual_pkg!r}, "
-                f"expected {target_pkg!r}; discarding.",
-                flush=True,
-            )
-            cls._discard_bad_download(ctx, path)
-            set_failure_reason(
-                ctx,
-                f"APKMirror package mismatch (got {actual_pkg!r}, expected {target_pkg!r})",
-                transient=False,
-            )
-            return False
-
         return True
 
     def _load_release_page(
         self,
         ctx: Context,
         rel_url: str,
-        page_cache: dict[str, tuple[BeautifulSoup, list[Any]]] | None = None,
-    ) -> tuple[BeautifulSoup, list[Any]] | None:
+        page_cache: (
+            dict[str, tuple[BeautifulSoup, list[Any], str]] | None
+        ) = None,
+    ) -> tuple[BeautifulSoup, list[Any], str] | None:
         """Fetches and parses a release page once per scrape invocation."""
         if page_cache is not None and rel_url in page_cache:
             return page_cache[rel_url]
@@ -1107,6 +1379,7 @@ class ApkmirrorScraper(BaseScraper):
             )
             return None
 
+        final_url = str(getattr(resp, "url", "") or rel_url)
         soup = BeautifulSoup(resp.text, "html.parser")
         v_table = soup.find(
             "div", class_=re.compile(r"variants-table", re.IGNORECASE)
@@ -1120,7 +1393,7 @@ class ApkmirrorScraper(BaseScraper):
             f"[INFO] Parsed {len(rows)} variant row(s) from release table.",
             flush=True,
         )
-        parsed = (soup, rows)
+        parsed = (soup, rows, final_url)
         if page_cache is not None:
             page_cache[rel_url] = parsed
         return parsed
@@ -1132,14 +1405,22 @@ class ApkmirrorScraper(BaseScraper):
         ver_code: str | None,
         force_b: bool,
         passes: tuple[int, ...],
-        page_cache: dict[str, tuple[BeautifulSoup, list[Any]]],
+        page_cache: dict[str, tuple[BeautifulSoup, list[Any], str]],
     ) -> tuple[str | None, bool, str]:
         """Attempts one release candidate and reports (path, rejected, kind)."""
         parsed = self._load_release_page(ctx, rel_url, page_cache)
         if not parsed:
             return None, False, "fetch_error"
 
-        soup, rows = parsed
+        soup, rows, final_url = parsed
+        if not self._is_valid_release_page(ctx, soup, rel_url, final_url):
+            print(
+                f"[WARN] Skipping mismatched APKMirror release page: "
+                f"{_short_url(final_url or rel_url)}",
+                flush=True,
+            )
+            return None, False, "page_mismatch"
+
         if rows:
             out = self._find_variant_in_rows(
                 ctx, rows, ver_code or "", force_b, passes=passes
@@ -1159,6 +1440,17 @@ class ApkmirrorScraper(BaseScraper):
         if not dl_btn:
             return None, False, "empty"
 
+        ver_spec = _parse_version_spec(getattr(ctx, "target_ver", ""))
+        if not _matches_version_qualifiers(
+            dl_btn.get("href", ""), dl_btn.text, ver_spec
+        ):
+            print(
+                f"[WARN] Skipping mismatched APKMirror button link: "
+                f"{_short_url(rel_url)}",
+                flush=True,
+            )
+            return None, False, "page_mismatch"
+
         out = self._process_variant_page(
             ctx, rel_url, "bundle" in dl_btn.text.lower()
         )
@@ -1176,7 +1468,14 @@ class ApkmirrorScraper(BaseScraper):
         if not parsed:
             return None
 
-        soup, rows = parsed
+        soup, rows, final_url = parsed
+        if not self._is_valid_release_page(ctx, soup, rel_url, final_url):
+            set_failure_reason(
+                ctx,
+                f"APKMirror release page did not match {ctx.target_ver}",
+                transient=False,
+            )
+            return None
 
         if rows:
             out = self._find_variant_in_rows(ctx, rows, ver_code, force_b)
@@ -1232,7 +1531,7 @@ class ApkmirrorScraper(BaseScraper):
         bad_urls: set[str],
         ver_code: str | None,
         force_b: bool,
-        page_cache: dict[str, tuple[BeautifulSoup, list[Any]]],
+        page_cache: dict[str, tuple[BeautifulSoup, list[Any], str]],
         state: dict[str, Any],
     ) -> str | None:
         """Runs relaxed variant passes over deferred cached candidates."""
@@ -1263,12 +1562,13 @@ class ApkmirrorScraper(BaseScraper):
         self._log_target_info(ctx, ver_code)
 
         try:
-            page_cache: dict[str, tuple[BeautifulSoup, list[Any]]] = {}
+            page_cache: dict[str, tuple[BeautifulSoup, list[Any], str]] = {}
             deferred: list[str] = []
             bad_urls: set[str] = set()
             state: dict[str, Any] = {
                 "rejected_count": 0,
                 "saw_missing_variant": False,
+                "saw_page_mismatch": False,
                 "saw_button_failure": False,
                 "saw_empty_page": False,
             }
@@ -1306,6 +1606,8 @@ class ApkmirrorScraper(BaseScraper):
                     deferred.append(rel_url)
                 elif page_kind == "rows":
                     state["saw_missing_variant"] = True
+                elif page_kind == "page_mismatch":
+                    state["saw_page_mismatch"] = True
                 elif page_kind == "button":
                     state["saw_button_failure"] = True
                 elif page_kind == "empty":
@@ -1333,6 +1635,17 @@ class ApkmirrorScraper(BaseScraper):
                         f"matched (vc={ver_code or '?'})",
                         transient=False,
                     )
+            elif (
+                state["saw_page_mismatch"]
+                and not rejected_count
+                and not state["saw_button_failure"]
+                and not getattr(ctx, "failure_reason", "")
+            ):
+                set_failure_reason(
+                    ctx,
+                    f"APKMirror candidate pages did not match {ctx.target_ver}",
+                    transient=False,
+                )
             elif (
                 state["saw_empty_page"]
                 and not state["saw_button_failure"]

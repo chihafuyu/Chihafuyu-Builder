@@ -19,6 +19,7 @@ import re
 import shutil
 import struct
 import tempfile
+from typing import Any
 import zipfile
 
 RES_XML_TYPE = 0x0003
@@ -327,6 +328,14 @@ def read_package_name(path: str) -> str | None:
 
 _VERSION_PREFIX_RE = re.compile(r"(\d+(?:\.\d+)+)")
 _BUILD_SUFFIX_RE = re.compile(r"^(?P<base>.*\d)-(?P<build>\d{4,})$")
+_WS_UNDERSCORE_RE = re.compile(r"[\s_]+")
+_CODE_ALIAS_RE = re.compile(r"^(\d+)\s*\((v?\d+(?:\.\d+)+)\)$")
+_EMBEDDED_VERSION_RE = re.compile(
+    r"(?<![\d.])v?(\d+(?:\.\d+)+)(?![\d.])"
+)
+_HAS_BUILD_WORD_RE = re.compile(
+    r"(?:^|[^a-z0-9])build[-_.\s]*\d+", re.IGNORECASE
+)
 
 
 def _normalize_version(value: str) -> str:
@@ -340,6 +349,11 @@ def _normalize_version(value: str) -> str:
 def _clean_version(value: str) -> str:
     """Normalizes a version and drops channel labels such as ``:RELEASE``."""
     return _normalize_version(value).split(":", 1)[0].strip()
+
+
+def _fold_separators(value: str) -> str:
+    """Normalizes underscores and whitespace runs into single spaces."""
+    return _WS_UNDERSCORE_RE.sub(" ", value).strip()
 
 
 def _split_build(value: str) -> tuple[str, str]:
@@ -363,12 +377,14 @@ def versions_match(actual: str | None, targets: list[str]) -> bool:
     actual_clean = _clean_version(actual)
     if not actual_clean:
         return False
+    actual_folded = _fold_separators(actual_clean)
 
     for target in targets:
         target_clean = _clean_version(target)
         if not target_clean:
             continue
-        if target_clean == actual_clean:
+        target_folded = _fold_separators(target_clean)
+        if target_clean == actual_clean or target_folded == actual_folded:
             return True
         # A slash version (for example Teams' ``1416/1.0.0...``) must only be
         # accepted as an exact match; its tail alone identifies another build.
@@ -383,8 +399,47 @@ def versions_match(actual: str | None, targets: list[str]) -> bool:
                 return True
             continue
 
+        # Handle code-plus-version labels such as ``90200 (9.0.2)``.
+        alias = _CODE_ALIAS_RE.fullmatch(target_folded)
+        if alias and actual_clean in (
+            alias.group(1),
+            _normalize_version(alias.group(2)),
+        ):
+            return True
+
         # Descriptors such as "- Stable" or "build 25028" are not part of
         # the embedded versionName, so compare its leading numeric run.
         if _numeric_prefix(target_clean) == actual_clean:
             return True
+
+        # Handle label-prefixed strings such as ``Android V1.79.5`` or
+        # ``Cirrus Uncinus 3.0.4`` whose manifest stores only the numeric tag.
+        if (
+            not _numeric_prefix(target_clean)
+            and not _HAS_BUILD_WORD_RE.search(target_folded)
+        ):
+            embedded = _EMBEDDED_VERSION_RE.search(target_folded)
+            if embedded and embedded.group(1) == actual_clean:
+                return True
     return False
+
+
+def target_version_candidates(ctx: Any, target_ver: str = "") -> list[str]:
+    """Collects sanitized and matching raw target versions from *ctx*."""
+    resolved = str(target_ver or getattr(ctx, "target_ver", "") or "").strip()
+    if not resolved or resolved.lower() == "any":
+        return []
+
+    candidates = [resolved]
+    app_data = getattr(ctx, "app_data", None) or {}
+    if isinstance(app_data, dict):
+        for track in ("stable", "beta"):
+            for entry in app_data.get(track) or ():
+                raw = str(entry or "").strip()
+                if (
+                    raw
+                    and raw not in candidates
+                    and raw.replace(" ", "_") == resolved
+                ):
+                    candidates.append(raw)
+    return candidates

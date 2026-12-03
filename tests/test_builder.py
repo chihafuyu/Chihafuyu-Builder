@@ -2103,3 +2103,261 @@ def test_finalize_download_rejects_wrong_package(tmp_path, monkeypatch):
     assert MAIN._finalize_download(ctx, str(raw)) is None
     assert "valid ZIP/APK container" in ctx.failure_reason
     assert ctx.failure_transient is True
+
+
+def test_apkmirror_cancels_before_download_on_build_mismatch(tmp_path, monkeypatch):
+    """Conflicting build numbers are rejected before opening or downloading pages."""
+    old_slug = "smart-launcher-6-%e2%80%a7-home-screen-6-6-build-026-release"
+    search_html = (
+        f'<a class="fontBlack" href="/apk/smart-launcher-team/smart-launcher/{old_slug}/">'
+        "Smart Launcher 6 ‧ Home Screen 6.6 build 026</a>"
+    )
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+    ctx = SimpleNamespace(
+        pkg="ginlemon.flowerfree",
+        app_data={"search_term": "Smart Launcher", "stable": ["6.6 build 030"]},
+        target_ver="6.6_build_030",
+        arch="arm64-v8a",
+        out_dir=str(tmp_path),
+    )
+    fetched = []
+
+    def fake_get(_c, url):
+        fetched.append(url)
+        return SimpleNamespace(url=url, text=search_html)
+
+    monkeypatch.setattr(scraper, "_safe_get", fake_get)
+    monkeypatch.setattr(
+        scraper,
+        "_process_variant_page",
+        lambda *_a: pytest.fail("should cancel before downloading"),
+    )
+
+    assert scraper.scrape(ctx) is None
+    assert fetched and all("post_type=app_release" in u for u in fetched)
+    assert ctx.failure_reason == "APKMirror release 6.6_build_030 not found"
+    assert ctx.failure_transient is False
+
+
+def test_apkmirror_cancels_on_page_or_row_mismatch_and_ranks_exact_build(
+    tmp_path, monkeypatch
+):
+    """Mismatched page headers or variant rows cancel download; exact build is priority 0."""
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+
+    ambiguous_search = (
+        '<a class="fontBlack" href="/apk/dev/sl/sl-6-6-release/">Smart Launcher 6 6.6</a>'
+    )
+    wrong_page = (
+        "<html><head><title>Smart Launcher 6.6 build 026</title></head>"
+        "<body><h1>Smart Launcher 6.6 build 026</h1>"
+        '<div class="variants-table"><div class="table-row">'
+        '<a class="accent_color" href="/apk/dev/sl/v1/">6.6</a> arm64-v8a nodpi'
+        "</div></div></body></html>"
+    )
+    ctx_hdr = SimpleNamespace(
+        pkg="ginlemon.flowerfree",
+        app_data={"search_term": "Smart Launcher", "stable": ["6.6 build 030"]},
+        target_ver="6.6_build_030",
+        arch="arm64-v8a",
+        out_dir=str(tmp_path / "hdr"),
+    )
+    monkeypatch.setattr(
+        scraper,
+        "_safe_get",
+        lambda _c, url: SimpleNamespace(
+            url=url,
+            text=ambiguous_search if "post_type=app_release" in url else wrong_page,
+        ),
+    )
+    monkeypatch.setattr(
+        scraper,
+        "_process_variant_page",
+        lambda *_a: pytest.fail("should reject wrong header before variant download"),
+    )
+    assert scraper.scrape(ctx_hdr) is None
+    assert ctx_hdr.failure_transient is False
+
+    # Variant row URL mentioning build-026 cancels without calling _process_variant_page.
+    clean_page = (
+        "<html><body><h1>Smart Launcher 6 6.6</h1>"
+        '<div class="variants-table"><div class="table-row">'
+        '<a class="accent_color" href="/apk/dev/sl/sl-6-6-release/'
+        'sl-6-6-build-026-arm64-download/">6.6</a> arm64-v8a nodpi'
+        "</div></div></body></html>"
+    )
+    monkeypatch.setattr(
+        scraper,
+        "_safe_get",
+        lambda _c, url: SimpleNamespace(
+            url=url,
+            text=ambiguous_search if "post_type=app_release" in url else clean_page,
+        ),
+    )
+    assert scraper.scrape(ctx_hdr) is None
+
+    # Exact matching build receives priority 0 (not demoted to beta fallback).
+    exact_search = (
+        '<a class="fontBlack" href="/apk/dev/sl/sl-6-6-build-026-release/">'
+        "Smart Launcher 6 6.6 build 026</a>"
+        '<a class="fontBlack" href="/apk/dev/sl/sl-6-6-build-030-release/">'
+        "Smart Launcher 6 6.6 build 030</a>"
+    )
+    spec = TIER1._parse_version_spec("6.6_build_030")
+    assert TIER1._release_priority(
+        "/apk/dev/sl/sl-6-6-build-030-release/",
+        "Smart Launcher 6 6.6 build 030",
+        spec.base_ver,
+        spec=spec,
+    ) == 0
+    ctx_exact = SimpleNamespace(
+        pkg="ginlemon.flowerfree",
+        app_data={"search_term": "Smart Launcher", "stable": ["6.6 build 030"]},
+        target_ver="6.6_build_030",
+    )
+    queries_seen = []
+
+    def exact_get(_c, url):
+        queries_seen.append(url)
+        return SimpleNamespace(url=url, text=exact_search)
+
+    monkeypatch.setattr(scraper, "_safe_get", exact_get)
+    assert scraper._find_release(ctx_exact).endswith("sl-6-6-build-030-release/")
+    assert len(queries_seen) == 1
+
+
+def test_apkmirror_rejects_post_download_version_mismatch_and_rev_conflict(
+    tmp_path, monkeypatch
+):
+    """Post-download manifest checks catch wrong versions even when page labels omit them."""
+    search_html = (
+        '<a class="fontBlack" href="/apk/dev/app/app-2026-11-10188-release/">'
+        "App 2026.11-10188</a>"
+        '<a class="fontBlack" href="/apk/dev/app/app-2026-11-10189-release/">'
+        "App 2026.11-10189</a>"
+    )
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+    ctx_rev = SimpleNamespace(
+        pkg="dk.tv2.app",
+        app_data={"search_term": "App"},
+        target_ver="2026.11-10189:RELEASE",
+    )
+    monkeypatch.setattr(
+        scraper,
+        "_safe_get",
+        lambda _c, url: SimpleNamespace(url=url, text=search_html),
+    )
+    assert scraper._find_release(ctx_rev).endswith("app-2026-11-10189-release/")
+
+    sl_search = (
+        '<a class="fontBlack" href="/apk/dev/sl/sl-6-6-release/">Smart Launcher 6 6.6</a>'
+    )
+    sl_rows = (
+        '<div class="variants-table"><div class="table-row">'
+        '<a class="accent_color" href="/apk/dev/sl/v1/">v1</a> arm64-v8a nodpi'
+        "</div></div>"
+    )
+    ctx_bad = SimpleNamespace(
+        pkg="ginlemon.flowerfree",
+        app_data={"search_term": "Smart Launcher", "stable": ["6.6 build 030"]},
+        target_ver="6.6_build_030",
+        arch="arm64-v8a",
+        out_dir=str(tmp_path),
+    )
+    monkeypatch.setattr(
+        scraper,
+        "_safe_get",
+        lambda _c, url: SimpleNamespace(
+            url=url,
+            text=sl_search if "post_type=app_release" in url else sl_rows,
+        ),
+    )
+
+    def fake_wrong_ver(c, _var_url, _is_bundle):
+        out = tmp_path / "wrong-ver.apk"
+        out.write_bytes(_tiny_apk("6.6 build 026", "ginlemon.flowerfree"))
+        c.source_url = "https://www.apkmirror.com/wrong"
+        c.original_name = out.name
+        return str(out)
+
+    monkeypatch.setattr(scraper, "_process_variant_page", fake_wrong_ver)
+    assert scraper.scrape(ctx_bad) is None
+    assert not (tmp_path / "wrong-ver.apk").exists()
+    assert "6.6 build 026" in ctx_bad.failure_reason
+    assert ctx_bad.failure_transient is False
+
+
+def test_finalize_download_rejects_wrong_version_and_continues_fallback(
+    tmp_path, monkeypatch
+):
+    """main._finalize_download discards wrong version and download_apk falls back cleanly."""
+    bad = tmp_path / "wrong-ver.apk"
+    bad.write_bytes(_tiny_apk("6.6 build 026", "ginlemon.flowerfree"))
+    ctx = SimpleNamespace(
+        pkg="ginlemon.flowerfree",
+        app_data={"package": "ginlemon.flowerfree", "stable": ["6.6 build 030"]},
+        target_ver="6.6_build_030",
+        original_name="wrong-ver.apk",
+        source_name="APKMirror",
+        source_url="https://www.apkmirror.com/apk/x/",
+        failure_reason="",
+        failure_transient=True,
+    )
+    assert MAIN._finalize_download(ctx, str(bad)) is None
+    assert not bad.exists()
+    assert "6.6 build 026" in ctx.failure_reason
+    assert ctx.failure_transient is False
+
+    good_dir = tmp_path / "dl"
+
+    def _scraper_cls(apk_ver, filename):
+        class _FakeScraper:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def scrape(self, s_ctx):
+                """Writes a stub APK with the configured version."""
+                p = Path(s_ctx.pkg_dir) / filename
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(_tiny_apk(apk_ver, "ginlemon.flowerfree"))
+                return str(p)
+
+        return _FakeScraper
+
+    monkeypatch.setitem(
+        MAIN.AVAILABLE_SCRAPERS,
+        "apkmirror",
+        _scraper_cls("6.6 build 026", "bad.apk"),
+    )
+    monkeypatch.setitem(
+        MAIN.AVAILABLE_SCRAPERS,
+        "google_play",
+        _scraper_cls("6.6 build 030", "good.apk"),
+    )
+    for disabled in ("direct", "github", "huggingface", "archive", "apkpure"):
+        monkeypatch.setitem(
+            MAIN.AVAILABLE_SCRAPERS,
+            disabled,
+            type("_Skip", (), {
+                "__enter__": lambda self: self,
+                "__exit__": lambda self, *a: False,
+                "scrape": lambda self, _c: None,
+            }),
+        )
+
+    dl_ctx = MAIN.Context(
+        scraper=None,
+        app_data={"package": "ginlemon.flowerfree", "stable": ["6.6 build 030"]},
+        target_ver="6.6_build_030",
+        arch="arm64-v8a",
+        out_dir=str(good_dir),
+        limiter=MAIN.RateLimiter(delay=0.0),
+    )
+    args = SimpleNamespace(download_source="default")
+    final_path = MAIN.download_apk(dl_ctx, args)
+    assert final_path is not None
+    assert MAIN.read_manifest_info(final_path).version_name == "6.6 build 030"
+    assert not Path(dl_ctx.pkg_dir, "bad.apk").exists()
