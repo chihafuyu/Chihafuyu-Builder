@@ -8,7 +8,7 @@
                     "2026.40.0"
                 ],
                 "beta": [
-                    "2026.48.0"
+                    "2026.49.0"
                 ],
                 "apkm_variants": [
                     {
@@ -36,10 +36,10 @@
                 "package": "com.google.android.youtube",
                 "search_term": "YouTube",
                 "stable": [
-                    "21.30.216"
+                    "21.35.448"
                 ],
                 "beta": [
-                    "21.47.483"
+                    "21.49.123"
                 ],
                 "strip": true,
                 "force_bundle": false,
@@ -61,6 +61,9 @@
                             "hideSearchAppShortcut": false,
                             "hideSubscriptionsAppShortcut": false
                         }
+                    },
+                    "Open shared links": {
+                        "enabled": false
                     }
                 }
             },
@@ -68,16 +71,22 @@
                 "package": "com.google.android.apps.youtube.music",
                 "search_term": "YouTube Music",
                 "stable": [
-                    "9.30.53"
+                    "9.35.54"
                 ],
                 "beta": [
-                    "9.47.51"
+                    "9.47.52"
                 ],
                 "strip": true,
                 "force_bundle": false,
                 "archive_id": "ZeNiX",
                 "options_override": {
                     "Network proxy": {
+                        "enabled": false
+                    },
+                    "Open other music player links": {
+                        "enabled": false
+                    },
+                    "Smart loudness control": {
                         "enabled": false
                     }
                 }
