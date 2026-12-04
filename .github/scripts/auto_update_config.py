@@ -628,9 +628,11 @@ def _update_app_version(app_key, app_cfg, pkg_info):
     Stable mirrors the highest non-experimental upstream target and beta
     mirrors the highest experimental one. A stale local stable skips the
     whole update, beta included, so degraded upstream lists cannot
-    regress the config. Version codes mirror the upstream target 1:1:
-    architectures the upstream no longer publishes are dropped instead
-    of lingering with stale codes merged in from older releases.
+    regress the config. Apps that must follow a deliberate upstream
+    rollback (``allow_downgrade``) bypass that guard. Version codes
+    mirror the upstream target 1:1: architectures the upstream no longer
+    publishes are dropped instead of lingering with stale codes merged
+    in from older releases.
     """
     changed = False
     latest = pkg_info.get("latest_target")
@@ -645,9 +647,18 @@ def _update_app_version(app_key, app_cfg, pkg_info):
     target_list = [str(new_version)]
 
     old_stable = app_cfg.get("stable", [])
-    if old_stable and isinstance(old_stable, list) and len(old_stable) > 0:
-        old_version = str(old_stable[0])
-        if _parse_version_key(old_version) > _parse_version_key(new_version):
+    old_version = (
+        str(old_stable[0])
+        if isinstance(old_stable, list) and old_stable
+        else None
+    )
+    if old_version and _parse_version_key(old_version) > _parse_version_key(new_version):
+        if app_cfg.get("allow_downgrade"):
+            print(
+                f"    -> Following upstream downgrade for '{app_key}':"
+                f" {old_version} -> {new_version} (allow_downgrade is set)."
+            )
+        else:
             print(f"    -> Skipping downgrade for '{app_key}': {old_version} -> {new_version}.")
             return changed
 

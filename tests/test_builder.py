@@ -350,6 +350,48 @@ def test_update_app_version_preserves_flagged_codes():
     assert app["version_codes"] == {"arm64-v8a": "100"}
 
 
+def test_update_app_version_skips_downgrade_by_default():
+    """A stale local stable blocks the whole update, beta included."""
+    app = {
+        "stable": ["3.1.1"],
+        "beta": ["3.0.0"],
+        "version_codes": {"arm64-v8a": "1143"},
+    }
+    pkg = {
+        "latest_target": {
+            "version": "3.1.0",
+            "versionCodes": {"ARM64_V8A": 1053},
+        },
+        "latest_experimental": {"version": "3.2.0-beta.1"},
+    }
+    assert AUTO_CONFIG._update_app_version("3way", app, pkg) is False
+    assert app["stable"] == ["3.1.1"]
+    assert app["beta"] == ["3.0.0"]
+    assert app["version_codes"] == {"arm64-v8a": "1143"}
+
+
+def test_update_app_version_follows_downgrade_when_allowed():
+    """allow_downgrade follows a deliberate upstream rollback."""
+    app = {
+        "stable": ["3.1.1"],
+        "beta": ["3.0.0"],
+        "allow_downgrade": True,
+        "version_codes": {"arm64-v8a": "1143"},
+    }
+    pkg = {
+        "latest_target": {
+            "version": "3.1.0",
+            "versionCodes": {"ARM64_V8A": 1053},
+        },
+        "latest_experimental": {"version": "3.2.0-beta.1"},
+    }
+    assert AUTO_CONFIG._update_app_version("3way", app, pkg) is True
+    assert app["stable"] == ["3.1.0"]
+    assert app["beta"] == ["3.2.0-beta.1"]
+    assert app["version_codes"] == {"arm64-v8a": "1053"}
+    assert app["allow_downgrade"] is True
+
+
 def test_update_app_version_syncs_universal_from_list():
     """List-style upstream codes collapse to the universal key 1:1."""
     app = {"stable": ["1.0.0"], "version_codes": {"arm64-v8a": "100"}}

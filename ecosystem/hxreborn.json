@@ -23,17 +23,18 @@
                 "package": "app.threesome.dating",
                 "search_term": "3way",
                 "stable": [
-                    "3.1.1"
+                    "3.1.0"
                 ],
                 "beta": [],
+                "allow_downgrade": true,
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "1143",
-                    "armeabi-v7a": "1143",
-                    "x86_64": "1143",
-                    "x86": "1143"
+                    "arm64-v8a": "1053",
+                    "armeabi-v7a": "1053",
+                    "x86_64": "1053",
+                    "x86": "1053"
                 },
                 "force_bundle": true
             },
