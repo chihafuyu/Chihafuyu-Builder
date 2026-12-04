@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import tempfile
 
+from core.apk_manifest import target_version_candidates
 from core.context import Context
 from core.utils import copy_first_match, run_apkeep
 from .base import BaseScraper
@@ -39,14 +40,16 @@ class ApkpureScraper(BaseScraper):
 
     def scrape(self, ctx: Context) -> str | None:
         """Executes the scraping process via apkeep."""
-        print(f"[TIER 2] APKPure: v{ctx.target_ver}")
+        target_vers = target_version_candidates(ctx)
+        query_ver = target_vers[-1] if target_vers else ctx.target_ver
+        print(f"[TIER 2] APKPure: v{query_ver}")
         dl_dir = os.path.join(ctx.out_dir, ctx.pkg)
         os.makedirs(dl_dir, exist_ok=True)
 
         with tempfile.TemporaryDirectory(prefix="apkeep-") as tmp:
             cmd = [
                 "apkeep",
-                "-a", f"{ctx.pkg}@{ctx.target_ver}",
+                "-a", f"{ctx.pkg}@{query_ver}",
                 "-d", "apk-pure",
                 "-o", self._build_options(ctx),
                 tmp,

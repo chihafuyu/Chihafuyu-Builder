@@ -20,7 +20,11 @@ from contextlib import ExitStack
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
-from core.apk_manifest import read_manifest_info
+from core.apk_manifest import (
+    read_manifest_info,
+    target_version_candidates,
+    versions_match,
+)
 from core.context import Context, RateLimiter
 from core.repo_url import normalize_repo_url
 from core.utils import (
@@ -111,14 +115,15 @@ def _discard_invalid_artifact(
 
 
 def _finalize_download(ctx: Context, raw_path: str) -> str | None:
-    """Processes a scraper result while preserving its provenance metadata."""
+    """Processes a scraper result while validating package and version."""
     fallback_name = os.path.basename(raw_path)
     path = process_downloaded_file(raw_path)
     if not path:
         _clear_download_source(ctx)
         return None
     target_pkg = str(getattr(ctx, "pkg", "") or "").strip()
-    if target_pkg:
+    target_vers = target_version_candidates(ctx)
+    if target_pkg or target_vers:
         if not zipfile.is_zipfile(path):
             print(
                 "[WARN] Downloaded artifact is not a valid ZIP/APK container; "
@@ -131,19 +136,45 @@ def _finalize_download(ctx: Context, raw_path: str) -> str | None:
                 transient=True,
             )
             return None
-        actual_pkg = read_manifest_info(path).package
-        if not actual_pkg or actual_pkg != target_pkg:
+        info = read_manifest_info(path)
+        if target_pkg and (not info.package or info.package != target_pkg):
             print(
-                f"[WARN] Downloaded package {actual_pkg!r} does not match "
+                f"[WARN] Downloaded package {info.package!r} does not match "
                 f"expected {target_pkg!r}; discarding."
             )
             _discard_invalid_artifact(
                 ctx,
                 path,
-                f"downloaded package {actual_pkg or '?'} != {target_pkg}",
+                f"downloaded package {info.package or '?'} != {target_pkg}",
                 transient=False,
             )
             return None
+        if target_vers:
+            if not info.version_name:
+                print(
+                    "[WARN] Downloaded artifact versionName could not be "
+                    "verified; discarding."
+                )
+                _discard_invalid_artifact(
+                    ctx,
+                    path,
+                    "downloaded artifact versionName could not be verified",
+                    transient=False,
+                )
+                return None
+            if not versions_match(info.version_name, target_vers):
+                expected_label = getattr(ctx, "target_ver", "") or target_vers[0]
+                print(
+                    f"[WARN] Downloaded version {info.version_name!r} does not "
+                    f"match expected {expected_label!r}; discarding."
+                )
+                _discard_invalid_artifact(
+                    ctx,
+                    path,
+                    f"downloaded version {info.version_name!r} != {expected_label}",
+                    transient=False,
+                )
+                return None
     if not ctx.original_name:
         ctx.original_name = fallback_name
     return path
@@ -172,8 +203,9 @@ def download_apk(ctx: Context, args: Any) -> str | None:
         _reset_download_source(ctx, req_source)
         with AVAILABLE_SCRAPERS[req_source]() as scraper_instance:
             path = scraper_instance.scrape(ctx)
-            if path:
-                return _finalize_download(ctx, path)
+            finalized = _finalize_download(ctx, path) if path else None
+            if finalized:
+                return finalized
         detail = getattr(ctx, "failure_reason", "") or "returned nothing"
         reasons.append(f"{req_source}: {detail}")
         print(
@@ -190,8 +222,9 @@ def download_apk(ctx: Context, args: Any) -> str | None:
             _reset_download_source(ctx, src_name)
             with AVAILABLE_SCRAPERS[src_name]() as scraper_instance:
                 path = scraper_instance.scrape(ctx)
-                if path:
-                    return _finalize_download(ctx, path)
+                finalized = _finalize_download(ctx, path) if path else None
+                if finalized:
+                    return finalized
             detail = getattr(ctx, "failure_reason", "")
             if detail:
                 reasons.append(f"{src_name}: {detail}")

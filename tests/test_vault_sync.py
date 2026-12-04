@@ -199,6 +199,30 @@ def test_versions_match_handles_channel_and_build_suffixes():
     assert not VAULT.versions_match("2026.11-10188", target)
 
 
+def test_versions_match_handles_sanitized_spaces_and_prefixed_labels():
+    """Space/underscore normalization preserves strict build separation."""
+    assert VAULT.versions_match("6.6 build 030", ["6.6_build_030"])
+    assert not VAULT.versions_match(
+        "6.6 build 026", ["6.6_build_030", "6.6 build 030"]
+    )
+    assert VAULT.versions_match("2.75.0", ["2.75.0_Build_3"])
+    assert VAULT.versions_match("90200 (9.0.2)", ["90200_(9.0.2)"])
+    assert VAULT.versions_match("9.0.2", ["90200_(9.0.2)"])
+    assert VAULT.versions_match("90200", ["90200_(9.0.2)"])
+    assert not VAULT.versions_match("88600", ["90200_(9.0.2)"])
+    assert VAULT.versions_match("1.79.5", ["Android_V1.79.5"])
+    assert not VAULT.versions_match("1.79.4", ["Android_V1.79.5"])
+    assert VAULT.versions_match("1.2.3-gms", ["1.2.3"])
+    assert VAULT.versions_match("1.2.3-play", ["Android_V1.2.3"])
+    assert VAULT.versions_match("1.2.3 (12345)", ["1.2.3"])
+    assert not VAULT.versions_match("6.6 build 026", ["6.6_build_030"])
+    assert VAULT.versions_match("1.2.3", ["Android 6.0 - 1.2.3"])
+    assert not VAULT.versions_match("6.0", ["Android 6.0 - 1.2.3"])
+    assert APK_MANIFEST.target_version_candidates(
+        type("_Ctx", (), {"target_ver": "7.9.5 G", "app_data": {"stable": ["7.9.5_G"]}})()
+    ) == ["7.9.5 G", "7.9.5_G"]
+
+
 def test_apk_manifest_reader_extracts_plain_apk_version(tmp_path):
     """A plain APK manifest is parsed without third-party APK libraries."""
     apk_path = tmp_path / "sample.apk"

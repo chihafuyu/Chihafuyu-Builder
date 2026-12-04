@@ -1,0 +1,10 @@
+# Application Configuration
+# Change to `true` to patch, `false` to skip.
+
+[apps]
+"adguard-vpn" = true
+"mimo" = true
+"motion-ninja" = true
+"powerdirector" = true
+"regain" = true
+"soul-browser" = true
