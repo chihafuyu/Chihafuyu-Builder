@@ -467,6 +467,7 @@ def target_version_candidates(ctx: Any, target_ver: str = "") -> list[str]:
         return []
 
     candidates = [resolved]
+    resolved_folded = _fold_separators(resolved)
     app_data = getattr(ctx, "app_data", None) or {}
     if isinstance(app_data, dict):
         for track in ("stable", "beta"):
@@ -475,7 +476,7 @@ def target_version_candidates(ctx: Any, target_ver: str = "") -> list[str]:
                 if (
                     raw
                     and raw not in candidates
-                    and raw.replace(" ", "_") == resolved
+                    and _fold_separators(raw) == resolved_folded
                 ):
                     candidates.append(raw)
     return candidates
