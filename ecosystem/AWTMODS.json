@@ -1,0 +1,77 @@
+{
+    "AWTMODS": {
+        "apps": {
+            "adguard-vpn": {
+                "package": "com.adguard.android",
+                "search_term": "AdGuard",
+                "stable": [
+                    "4.16.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "mimo": {
+                "package": "com.getmimo",
+                "search_term": "Mimo",
+                "stable": [
+                    "9.39"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "motion-ninja": {
+                "package": "com.accarunit.motionvideoeditor",
+                "search_term": "Motion Ninja",
+                "stable": [
+                    "4.1.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "powerdirector": {
+                "package": "com.cyberlink.powerdirector.DRA140225_01",
+                "search_term": "PowerDirector",
+                "stable": [
+                    "16.8.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "regain": {
+                "package": "ai.regainapp",
+                "search_term": "Regain",
+                "stable": [
+                    "76.3.2156"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "MicroG-RE support": {
+                        "enabled": false
+                    }
+                }
+            },
+            "soul-browser": {
+                "package": "com.mycompany.app.soulbrowser",
+                "search_term": "Soul Browser",
+                "stable": [
+                    "1.4.86"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            }
+        }
+    }
+}
