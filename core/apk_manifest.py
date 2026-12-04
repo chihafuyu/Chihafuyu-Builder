@@ -329,9 +329,9 @@ def read_package_name(path: str) -> str | None:
 _VERSION_PREFIX_RE = re.compile(r"(\d+(?:\.\d+)+)")
 _BUILD_SUFFIX_RE = re.compile(r"^(?P<base>.*\d)-(?P<build>\d{4,})$")
 _WS_UNDERSCORE_RE = re.compile(r"[\s_]+")
-_CODE_ALIAS_RE = re.compile(r"^(\d+)\s*\((v?\d+(?:\.\d+)+)\)$")
+_CODE_ALIAS_RE = re.compile(r"^(\d+)\s*\((v?\d+(?:\.\d+)+)\)$", re.IGNORECASE)
 _EMBEDDED_VERSION_RE = re.compile(
-    r"(?<![\d.])v?(\d+(?:\.\d+)+)(?![\d.])"
+    r"(?<![\d.])v?(\d+(?:\.\d+)+)(?![\d.])", re.IGNORECASE
 )
 _HAS_BUILD_WORD_RE = re.compile(
     r"(?:^|[^a-z0-9])build[-_.\s]*\d+", re.IGNORECASE

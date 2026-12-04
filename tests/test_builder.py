@@ -2361,3 +2361,59 @@ def test_finalize_download_rejects_wrong_version_and_continues_fallback(
     assert final_path is not None
     assert MAIN.read_manifest_info(final_path).version_name == "6.6 build 030"
     assert not Path(dl_ctx.pkg_dir, "bad.apk").exists()
+
+
+def test_apkmirror_handles_v_prefixes_strict_builds_and_missing_row_href(
+    monkeypatch,
+):
+    """v-prefixed versions match unprefixed APKMirror pages; build numbers stay exact."""
+    scraper = object.__new__(TIER1.ApkmirrorScraper)
+    rise_html = (
+        '<a class="fontBlack" href="/apk/rise/rise-sleep/rise-sleep-1-79-5-release/">'
+        "RISE 1.79.5</a>"
+    )
+    rise_ctx = SimpleNamespace(
+        pkg="com.risescience.risesleeptracker",
+        app_data={"search_term": "RISE"},
+        target_ver="Android_V1.79.5",
+    )
+    monkeypatch.setattr(
+        scraper, "_safe_get", lambda _c, url: SimpleNamespace(url=url, text=rise_html)
+    )
+    assert scraper._find_release(rise_ctx).endswith("rise-sleep-1-79-5-release/")
+
+    fddb_html = (
+        '<a class="fontBlack" href="/apk/fddb/fddb/fddb-7-9-0-build-1-release/">'
+        "FDDB 7.9.0 Build 1</a>"
+    )
+    fddb_ctx = SimpleNamespace(
+        pkg="com.fddb",
+        app_data={"search_term": "FDDB"},
+        target_ver="v7.9.0-Build-1-gms-release",
+    )
+    monkeypatch.setattr(
+        scraper, "_safe_get", lambda _c, url: SimpleNamespace(url=url, text=fddb_html)
+    )
+    assert scraper._find_release(fddb_ctx).endswith("fddb-7-9-0-build-1-release/")
+
+    # Trailing 4-digit year after build-030 must not match target build 2026.
+    spec_2026 = TIER1._parse_version_spec("1.0_build_2026")
+    assert not TIER1._matches_version_qualifiers(
+        "/apk/dev/app/app-1-0-build-030-2026-release/",
+        "App 1.0 build 030 2026",
+        spec_2026,
+    )
+
+    # Row with <a class="accent_color"> missing href must return None without KeyError.
+    no_href_row = BeautifulSoup(
+        '<div class="table-row"><a class="accent_color">6.6</a> arm64-v8a</div>',
+        "html.parser",
+    ).div
+    assert (
+        scraper._extract_row(
+            SimpleNamespace(app_data={}, arch="arm64-v8a"),
+            no_href_row,
+            {"pass_idx": 1, "force_b": False, "ver_code": ""},
+        )
+        is None
+    )

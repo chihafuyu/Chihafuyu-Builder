@@ -163,7 +163,7 @@ def _finalize_download(ctx: Context, raw_path: str) -> str | None:
                 )
                 return None
             if not versions_match(info.version_name, target_vers):
-                expected_label = getattr(ctx, "target_ver", target_vers[0])
+                expected_label = getattr(ctx, "target_ver", "") or target_vers[0]
                 print(
                     f"[WARN] Downloaded version {info.version_name!r} does not "
                     f"match expected {expected_label!r}; discarding."

@@ -112,13 +112,9 @@ def _is_arch_token(text: str, token: str) -> bool:
     return re.search(pattern, text, re.IGNORECASE) is not None
 
 
-_VERSION_NUMBER_RE = re.compile(r"(v?\d+(?:\.\d+)+)", re.IGNORECASE)
+_VERSION_NUMBER_RE = re.compile(r"v?(\d+(?:\.\d+)+)", re.IGNORECASE)
 _BUILD_QUALIFIER_RE = re.compile(
     r"(?:^|[^a-z0-9])build[-_.\s]*(\d+)(?!\d)", re.IGNORECASE
-)
-_CANDIDATE_BUILD_RE = re.compile(
-    r"(?:^|[^a-z0-9])build[-_.\s]*(\d+)(?:[-_\s]+(\d{4,})(?![\d.]|dpi))?(?!\d)",
-    re.IGNORECASE,
 )
 _HYPHEN_REV_RE = re.compile(r"^[-_](\d+)(?![\d.])")
 
@@ -207,10 +203,9 @@ def _candidate_build_numbers(href: str, text: str) -> set[int]:
     """Extracts explicit ``build <N>`` integers from candidate metadata."""
     haystack = f"{text} {_release_slug_scope(href)}"
     return {
-        int(tok)
-        for match in _CANDIDATE_BUILD_RE.finditer(haystack)
-        for tok in match.groups()
-        if tok and tok.isdecimal()
+        int(match.group(1))
+        for match in _BUILD_QUALIFIER_RE.finditer(haystack)
+        if match.group(1).isdecimal()
     }
 
 
@@ -1155,12 +1150,13 @@ class ApkmirrorScraper(BaseScraper):
         link = row.find("a", class_="accent_color")
         if not link:
             link = row.find("a", href=re.compile(r"-release/"))
-        if not link:
+        href = link.get("href", "") if link else ""
+        if not href:
             return None
 
         ver_spec = opts.get("ver_spec")
         if ver_spec and not _matches_version_qualifiers(
-            link["href"], row.get_text(" ", strip=True), ver_spec
+            href, row.get_text(" ", strip=True), ver_spec
         ):
             return None
 
@@ -1168,7 +1164,7 @@ class ApkmirrorScraper(BaseScraper):
 
         return self._process_variant_page(
             ctx,
-            urljoin("https://www.apkmirror.com", link["href"]),
+            urljoin("https://www.apkmirror.com", href),
             is_bundle,
         )
 
@@ -1306,7 +1302,7 @@ class ApkmirrorScraper(BaseScraper):
                 return False
 
             if not versions_match(actual_ver, targets):
-                target_ver = getattr(ctx, "target_ver", targets[0])
+                target_ver = getattr(ctx, "target_ver", "") or targets[0]
                 print(
                     f"[WARN] APKMirror returned wrong version {actual_ver!r}, "
                     f"expected {target_ver!r}; discarding.",
