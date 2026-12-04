@@ -1343,8 +1343,8 @@ class ApkmirrorScraper(BaseScraper):
             if not _matches_version_qualifiers(candidate_url, header_text, spec):
                 return False
 
-        if h1_text and not _matches_base_version(
-            final_url or rel_url, h1_text, spec.base_ver
+        if header_text and not _matches_base_version(
+            final_url or rel_url, header_text, spec.base_ver
         ):
             return False
         return True

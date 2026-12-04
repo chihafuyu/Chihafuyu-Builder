@@ -336,6 +336,13 @@ _EMBEDDED_VERSION_RE = re.compile(
 _HAS_BUILD_WORD_RE = re.compile(
     r"(?:^|[^a-z0-9])build[-_.\s]*\d+", re.IGNORECASE
 )
+_TRAILING_DIST_SUFFIX_RE = re.compile(
+    r"(?:"
+    r"-(?:googleplay|play|gms|nogms|release|arm64-v8a|armeabi-v7a|x86_64|x86|allabis|uni|pro)"
+    r"|\s*\(\d+\)"
+    r")+$",
+    re.IGNORECASE,
+)
 
 
 def _normalize_version(value: str) -> str:
@@ -370,6 +377,17 @@ def _numeric_prefix(value: str) -> str:
     return match.group(1) if match else ""
 
 
+def _strip_dist_suffixes(value: str) -> str:
+    """Strips known store/ABI suffixes and parenthesized codes from manifest versions."""
+    return _TRAILING_DIST_SUFFIX_RE.sub("", value).strip()
+
+
+def _last_embedded_version(value: str) -> str:
+    """Returns the last dotted version token inside a label-prefixed string."""
+    matches = _EMBEDDED_VERSION_RE.findall(value)
+    return matches[-1] if matches else ""
+
+
 def versions_match(actual: str | None, targets: list[str]) -> bool:
     """Returns True when a manifest version matches any target representation."""
     if not actual:
@@ -378,6 +396,7 @@ def versions_match(actual: str | None, targets: list[str]) -> bool:
     if not actual_clean:
         return False
     actual_folded = _fold_separators(actual_clean)
+    actual_dist_base = _strip_dist_suffixes(actual_folded)
 
     for target in targets:
         target_clean = _clean_version(target)
@@ -412,14 +431,31 @@ def versions_match(actual: str | None, targets: list[str]) -> bool:
         if _numeric_prefix(target_clean) == actual_clean:
             return True
 
+        # Allow manifests carrying store/ABI/code suffixes (e.g. ``1.2.3-gms``,
+        # ``1.2.3 (12345)``) when the target itself is a plain version.
+        if (
+            actual_dist_base
+            and actual_dist_base != actual_folded
+            and "/" not in actual_clean
+            and not _HAS_BUILD_WORD_RE.search(actual_folded)
+            and (
+                actual_dist_base == target_folded
+                or (
+                    not _numeric_prefix(target_clean)
+                    and not _HAS_BUILD_WORD_RE.search(target_folded)
+                    and _last_embedded_version(target_folded) == actual_dist_base
+                )
+            )
+        ):
+            return True
+
         # Handle label-prefixed strings such as ``Android V1.79.5`` or
         # ``Cirrus Uncinus 3.0.4`` whose manifest stores only the numeric tag.
         if (
             not _numeric_prefix(target_clean)
             and not _HAS_BUILD_WORD_RE.search(target_folded)
         ):
-            embedded = _EMBEDDED_VERSION_RE.search(target_folded)
-            if embedded and embedded.group(1) == actual_clean:
+            if _last_embedded_version(target_folded) == actual_clean:
                 return True
     return False
 

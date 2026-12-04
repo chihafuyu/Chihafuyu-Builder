@@ -2417,3 +2417,19 @@ def test_apkmirror_handles_v_prefixes_strict_builds_and_missing_row_href(
         )
         is None
     )
+
+    # Revision-suffixed page putting version only in <title> must stay valid.
+    title_only_soup = BeautifulSoup(
+        "<html><head><title>TV 2 2026.11-10189</title></head>"
+        "<body><h1>TV 2 News</h1></body></html>",
+        "html.parser",
+    )
+    rev_ctx = SimpleNamespace(
+        pkg="dk.tv2.app",
+        app_data={"search_term": "TV 2"},
+        target_ver="2026.11-10189:RELEASE",
+    )
+    rev_url = "https://www.apkmirror.com/apk/tv2/tv2-2026-11-10189-release/"
+    assert TIER1.ApkmirrorScraper._is_valid_release_page(
+        rev_ctx, title_only_soup, rev_url, rev_url
+    )
