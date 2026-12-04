@@ -1376,6 +1376,14 @@
                             "save_new_saved_stickers": false,
                             "skip_post_download_share_sheet": false
                         }
+                    },
+                    "Keep playing in the background": {
+                        "enabled": true,
+                        "options": {
+                            "background_play": false,
+                            "background_play_menu": false,
+                            "background_replay": false
+                        }
                     }
                 },
                 "version_codes": {
