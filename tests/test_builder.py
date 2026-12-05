@@ -1781,7 +1781,7 @@ def test_pr_reviewer_429_on_final_attempt_does_not_sleep(monkeypatch):
     action = reviewer._handle_429(
         "gemini-test", resp, reviewer.MAX_RETRIES
     )
-    assert action == "retry"
+    assert action == "advance"
     assert not sleeps
 
 

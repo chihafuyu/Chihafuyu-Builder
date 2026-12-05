@@ -219,8 +219,9 @@ def _handle_503(model: str, attempt: int) -> str:
 def _handle_429(model: str, resp: requests.Response, attempt: int) -> str:
     """Handles a 429 response.
 
-    Returns "retry" for short rate limits (sleep already applied) or
-    "advance" for long quota-exhaustion hints.
+    Returns "retry" for short rate limits with attempts remaining
+    (sleep already applied) or "advance" for long quota-exhaustion
+    hints and when the retry budget is exhausted.
     """
     delay = _parse_retry_delay(resp)
     if delay is not None and delay > RETRY_DELAY_SKIP_SECONDS:
@@ -238,7 +239,7 @@ def _handle_429(model: str, resp: requests.Response, attempt: int) -> str:
             "trying next model.",
             flush=True,
         )
-        return "retry"
+        return "advance"
     wait = delay if delay is not None else 15
     print(
         f"  [{model}] Rate limited; retrying in {wait}s.",
