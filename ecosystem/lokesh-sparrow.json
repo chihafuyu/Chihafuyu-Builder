@@ -82,7 +82,14 @@
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {},
+                "options_override": {
+                    "Install next to the original (Gboard)": {
+                        "enabled": true,
+                        "options": {
+                            "gboardShowIcon": false
+                        }
+                    }
+                },
                 "force_bundle": true
             },
             "google-photos": {
@@ -203,7 +210,7 @@
                 "package": "com.truecaller",
                 "search_term": "Truecaller",
                 "stable": [
-                    "26.45.5"
+                    "26.46.7"
                 ],
                 "beta": [],
                 "strip": true,

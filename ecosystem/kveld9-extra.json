@@ -128,12 +128,16 @@
                 "package": "com.vythera.stride",
                 "search_term": "Stride",
                 "stable": [
-                    "1.0.18-direct"
+                    "1.0.19-direct"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {}
+                "options_override": {
+                    "Remove Firebase Tracking (Setup)": {
+                        "enabled": false
+                    }
+                }
             },
             "sube": {
                 "package": "com.sube.app",

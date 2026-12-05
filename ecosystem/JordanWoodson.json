@@ -5,7 +5,7 @@
                 "package": "com.kick.mobile",
                 "search_term": "Kick",
                 "stable": [
-                    "40.35.7"
+                    "40.35.8"
                 ],
                 "beta": [],
                 "force_bundle": true,
@@ -83,7 +83,7 @@
                 "package": "tv.twitch.android.app",
                 "search_term": "Twitch",
                 "stable": [
-                    "32.2.0"
+                    "32.3.0"
                 ],
                 "beta": [],
                 "force_bundle": true,

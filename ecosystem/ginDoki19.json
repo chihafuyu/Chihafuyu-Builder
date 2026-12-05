@@ -113,7 +113,7 @@
                     "Pin favourite categories to the top": {
                         "enabled": false
                     },
-                    "Remove ads, proxy & restrictions": {
+                    "Remove ads & restrictions": {
                         "enabled": true,
                         "options": {
                             "bypassEnvironmentChecks": false,
@@ -141,7 +141,7 @@
                     "Pin favourite categories to the top": {
                         "enabled": false
                     },
-                    "Remove ads, telemetry & restrictions": {
+                    "Remove ads & restrictions": {
                         "enabled": true,
                         "options": {
                             "bypassEnvironmentChecks": false,
@@ -222,7 +222,7 @@
                     "Pin favourite categories to the top": {
                         "enabled": false
                     },
-                    "Remove ads, telemetry & restrictions": {
+                    "Remove ads & restrictions": {
                         "enabled": true,
                         "options": {
                             "bypassEnvironmentChecks": false,
@@ -241,7 +241,7 @@
                 "package": "com.playz.tv",
                 "search_term": "PlayZ TV",
                 "stable": [
-                    "2.3.1"
+                    "2.5"
                 ],
                 "beta": [],
                 "strip": true,
@@ -252,10 +252,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "8",
-                    "armeabi-v7a": "8",
-                    "x86_64": "8",
-                    "x86": "8"
+                    "arm64-v8a": "9",
+                    "armeabi-v7a": "9",
+                    "x86_64": "9",
+                    "x86": "9"
                 }
             },
             "quick-rename": {
@@ -283,19 +283,13 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Keep playback controls hidden": {
-                        "enabled": false
-                    },
-                    "Pin favourite categories": {
-                        "enabled": false
-                    },
-                    "Remove ads and telemetry": {
+                    "Remove ads & restrictions": {
                         "enabled": true,
                         "options": {
                             "bypassEnvironmentChecks": false,
+                            "stripNativeAndTelemetryBloat": false,
                             "disableWebActivity": false,
-                            "marqueeOn": false,
-                            "stripNativeAndTelemetryBloat": false
+                            "marqueeOn": false
                         }
                     }
                 },
