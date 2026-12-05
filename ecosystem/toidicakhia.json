@@ -78,6 +78,9 @@
                     },
                     "Faster camera shutter": {
                         "enabled": false
+                    },
+                    "Unsend any message": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
