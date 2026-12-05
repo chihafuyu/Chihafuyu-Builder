@@ -18,7 +18,6 @@ import time
 import zipfile
 from contextlib import ExitStack
 from typing import Any
-from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from core.apk_manifest import (
     read_manifest_info,
@@ -35,6 +34,7 @@ from core.utils import (
     is_patch_allowed,
     process_downloaded_file,
     run_java_tool,
+    sanitize_source_url,
     update_options_json,
 )
 from scrapers import AVAILABLE_SCRAPERS
@@ -197,15 +197,33 @@ def download_apk(ctx: Context, args: Any) -> str | None:
 
     os.makedirs(ctx.pkg_dir, exist_ok=True)
 
+    def _attempt(src_name: str) -> str | None:
+        """Runs one scraper tier, isolating construction/scrape crashes."""
+        _reset_download_source(ctx, src_name)
+        try:
+            with AVAILABLE_SCRAPERS[src_name]() as scraper_instance:
+                path = scraper_instance.scrape(ctx)
+                return _finalize_download(ctx, path) if path else None
+        except Exception as err:  # pylint: disable=broad-exception-caught
+            # A crashing tier (including its constructor, e.g. a broken
+            # FlareSolverr session) must not abort the remaining
+            # fallback sources for this app.
+            if hasattr(ctx, "failure_reason"):
+                ctx.failure_reason = f"{type(err).__name__}: {err}"
+            if hasattr(ctx, "failure_transient"):
+                ctx.failure_transient = True
+            print(
+                f"[WARN] Scraper tier '{src_name}' crashed "
+                f"({type(err).__name__}): {err}; trying next source."
+            )
+            return None
+
     reasons: list[str] = []
     req_source = args.download_source.lower()
     if req_source in AVAILABLE_SCRAPERS:
-        _reset_download_source(ctx, req_source)
-        with AVAILABLE_SCRAPERS[req_source]() as scraper_instance:
-            path = scraper_instance.scrape(ctx)
-            finalized = _finalize_download(ctx, path) if path else None
-            if finalized:
-                return finalized
+        finalized = _attempt(req_source)
+        if finalized:
+            return finalized
         detail = getattr(ctx, "failure_reason", "") or "returned nothing"
         reasons.append(f"{req_source}: {detail}")
         print(
@@ -219,12 +237,9 @@ def download_apk(ctx: Context, args: Any) -> str | None:
 
     for src_name in fallback_order:
         if src_name in AVAILABLE_SCRAPERS and src_name != req_source:
-            _reset_download_source(ctx, src_name)
-            with AVAILABLE_SCRAPERS[src_name]() as scraper_instance:
-                path = scraper_instance.scrape(ctx)
-                finalized = _finalize_download(ctx, path) if path else None
-                if finalized:
-                    return finalized
+            finalized = _attempt(src_name)
+            if finalized:
+                return finalized
             detail = getattr(ctx, "failure_reason", "")
             if detail:
                 reasons.append(f"{src_name}: {detail}")
@@ -567,6 +582,32 @@ def _resolve_force_compat(
     return True
 
 
+def _keystore_config_error(args: Any) -> str | None:
+    """Returns an error message when keystore settings are only partial.
+
+    Signing with the Morphe CLI needs the keystore path, entry alias, and
+    password together. Supplying only some of them must fail loudly
+    instead of silently falling back to the public default keystore,
+    which would change the APK signature without any warning.
+    """
+    supplied = {
+        "--keystore": getattr(args, "keystore", "") or "",
+        "--ks-alias": getattr(args, "ks_alias", "") or "",
+        "--ks-pass": getattr(args, "ks_pass", "") or "",
+    }
+    if not any(supplied.values()):
+        return None
+    missing = [name for name, value in supplied.items() if not value]
+    if not missing:
+        return None
+    return (
+        "incomplete keystore configuration "
+        f"(missing: {', '.join(missing)}); provide --keystore, "
+        "--ks-alias and --ks-pass together, or omit all three to use "
+        "the Morphe default keystore."
+    )
+
+
 def build_patch_command(
     args: Any,
     app_data: dict,
@@ -580,6 +621,9 @@ def build_patch_command(
     Every path argument is normalized to an absolute path so relative paths
     remain valid regardless of the working directory used by the patcher.
     """
+    keystore_error = _keystore_config_error(args)
+    if keystore_error:
+        raise ValueError(keystore_error)
     heap_opt = _get_java_heap_size()
     apk_path, options_path, out_path = (os.path.abspath(p) for p in paths)
 
@@ -655,12 +699,21 @@ def execute_patch_cli(
                     nonlocal zero_patches
                     if proc.stdout is None:
                         return
-                    for line in proc.stdout:
-                        print(line, end="")
-                        if log_handle is not None:
-                            log_handle.write(line)
-                        if ZERO_PATCH_RE.search(line):
-                            zero_patches = True
+                    try:
+                        for line in proc.stdout:
+                            try:
+                                print(line, end="")
+                                if log_handle is not None:
+                                    log_handle.write(line)
+                            except (OSError, ValueError):
+                                # Log handle may be closed when the
+                                # join below times out; stop streaming
+                                # instead of dying inside the thread.
+                                return
+                            if ZERO_PATCH_RE.search(line):
+                                zero_patches = True
+                    except (OSError, ValueError):
+                        return
 
                 reader = threading.Thread(target=_stream_output, daemon=True)
                 reader.start()
@@ -909,20 +962,7 @@ def _sanitize_source_url(url: str) -> str:
     link, while APKMirror download pages carry a one-time ``key`` token.
     A small allowlist preserves the former without ever logging the latter.
     """
-    try:
-        parsed = urlparse(url)
-    except ValueError:
-        return url.split("?", 1)[0].split("#", 1)[0]
-
-    if not parsed.query:
-        return parsed._replace(fragment="").geturl()
-
-    kept = [
-        (key, value)
-        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
-        if key.lower() in SOURCE_URL_SAFE_QUERY_KEYS
-    ]
-    return urlunparse(parsed._replace(query=urlencode(kept), fragment=""))
+    return sanitize_source_url(url, SOURCE_URL_SAFE_QUERY_KEYS)
 
 
 def _format_download_source(entry: dict) -> str:
@@ -1049,6 +1089,9 @@ def _resolve_app_list(apps_arg: str, eco_apps: dict) -> list[str]:
 
 def run_patcher(args: Any) -> None:
     """Main execution function handling the patching loop with graceful timeout."""
+    keystore_error = _keystore_config_error(args)
+    if keystore_error:
+        sys.exit(f"[FATAL] {keystore_error}")
     workspace = f"./{_safe_filename(args.ecosystem)}"
     in_dir = f"{workspace}/Input"
     out_dir = f"{workspace}/Output"

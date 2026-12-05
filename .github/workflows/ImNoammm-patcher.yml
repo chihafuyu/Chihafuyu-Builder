@@ -155,6 +155,7 @@ jobs:
       CHAT_ID: ${{ secrets.CHAT_ID }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       HF_DATASET_ID: ${{ secrets.HF_DATASET_ID }}
+      HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}
     with:
       ecosystem: "ImNoammm"
       apps: ${{ needs.prepare-apps.outputs.selected }}

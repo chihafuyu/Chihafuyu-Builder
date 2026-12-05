@@ -59,6 +59,15 @@ def test_version_key_orders_experimental_and_stable_releases():
     assert key("v2.12.1") > key("v2.12.0")
 
 
+def test_shared_version_sort_module_matches_fetcher():
+    """core.version_sort is the single implementation behind the fetcher."""
+    shared = importlib.import_module("core.version_sort")
+    assert shared.version_key("v2.13.0-experimental.10") > shared.version_key(
+        "2.13.0-experimental.9"
+    )
+    assert FETCH._version_key("v1.2.3") == shared.version_key("1.2.3")
+
+
 def test_parse_repo_url_accepts_gitea_urls():
     """Host, owner, and repository are split from a full HTTPS URL."""
     assert FETCH._parse_repo_url(
@@ -358,6 +367,36 @@ def test_download_asset_rejects_http_downgrade_and_bad_payloads(monkeypatch, tmp
             },
             str(output),
         )
+    assert not output.exists()
+
+
+def test_download_asset_enforces_size_limit(monkeypatch, tmp_path):
+    """Oversized streams and declared sizes are rejected without output."""
+    monkeypatch.setattr(FETCH.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(FETCH, "MAX_DOWNLOAD_BYTES", 16)
+    output = tmp_path / "patches.mpp"
+
+    session = _FakeSession([_FakeResponse(b"PK\x03\x04" + b"x" * 32)])
+    with pytest.raises(RuntimeError, match="exceeds size limit"):
+        FETCH._download_asset(
+            session,
+            {"browser_download_url": "https://example/patches.mpp"},
+            str(output),
+        )
+    assert not output.exists()
+    assert not list(tmp_path.iterdir())
+
+    session = _FakeSession([_FakeResponse(b"PK\x03\x04")])
+    with pytest.raises(RuntimeError, match="exceeds download limit"):
+        FETCH._download_asset(
+            session,
+            {
+                "browser_download_url": "https://example/patches.mpp",
+                "size": 17,
+            },
+            str(output),
+        )
+    assert session.calls == 0
     assert not output.exists()
 
 

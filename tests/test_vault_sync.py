@@ -403,6 +403,83 @@ def test_run_blank_apps_follows_enabled_toml(tmp_path):
     assert [result["app"] for result in summary["results"]] == ["enabled"]
 
 
+def test_run_verified_scraper_contains_construction_crash(tmp_path):
+    """A scraper whose constructor raises becomes a failed outcome."""
+    plan = VAULT.ArtifactPlan(
+        repo="owner/vault",
+        package="com.example.app",
+        version_raw="1.0.0",
+        version_name="1.0.0",
+        filename_stem="com.example.app_1.0.0",
+        app_key="app",
+        ecosystem="eco",
+        app_data={"package": "com.example.app"},
+    )
+
+    class _BrokenScraper:
+        """Scraper whose construction always blows up."""
+
+        def __init__(self):
+            raise RuntimeError("constructor boom")
+
+    outcome = VAULT._run_verified_scraper(
+        _BrokenScraper,
+        plan,
+        str(tmp_path),
+        VAULT.RateLimiter(0.0),
+        "arm64-v8a",
+        source="apkmirror",
+        label="APKMirror",
+        scanner_verified=True,
+    )
+    assert outcome.path is None
+    assert outcome.transient is True
+    assert "RuntimeError" in outcome.reason
+
+
+def test_run_continues_after_unexpected_plan_failure(tmp_path, monkeypatch):
+    """One exploding plan is recorded failed; later plans still process."""
+    _write_ecosystem(
+        tmp_path,
+        "eco",
+        {"aaa": True, "bbb": True},
+        {
+            "aaa": _app("com.example.aaa", ["1.0.0"]),
+            "bbb": _app("com.example.bbb", ["1.0.0"]),
+        },
+    )
+
+    def fake_process_plan(plan, **_kwargs):
+        if plan.app_key == "aaa":
+            raise RuntimeError("simulated plan explosion")
+        return (
+            VAULT._result_for_plan(
+                plan, status="failed", reason="simulated download failure"
+            ),
+            None,
+        )
+
+    monkeypatch.setattr(VAULT, "_process_plan", fake_process_plan)
+    out_dir = tmp_path / "out"
+    args = VAULT.parse_arguments([
+        "--ecosystems", "eco",
+        "--apps", "all",
+        "--no-upload",
+        "--delay-seconds", "0",
+        "--repo-root", str(tmp_path),
+        "--output-dir", str(out_dir),
+    ])
+    assert VAULT.run(args) == 1
+    summary = json.loads(
+        (out_dir / "vault-sync-summary.json").read_text(encoding="utf-8")
+    )
+    by_app = {result["app"]: result for result in summary["results"]}
+    assert by_app["aaa"]["status"] == "failed"
+    assert "unexpected RuntimeError" in by_app["aaa"]["reason"]
+    assert by_app["bbb"]["status"] == "failed"
+    assert by_app["bbb"]["reason"] == "simulated download failure"
+
+
 def test_build_plans_app_filters_and_repo_override(tmp_path):
     """App filters can be plain keys or ecosystem-qualified names."""
     _write_ecosystem(

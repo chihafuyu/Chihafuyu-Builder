@@ -253,6 +253,11 @@ jobs:
 {call_patcher_block}"""
 
 
+# Public alias so auto_update_config can reuse the single template
+# implementation instead of maintaining a second copy of the YAML.
+build_text_yaml = _build_text_yaml
+
+
 def _resolve_ecosystem_name(content: str, yaml_path: str) -> str:
     """Resolve the ecosystem from the workflow, falling back to its filename."""
     call_patcher_match = re.search(r"^  call-patcher:", content, re.MULTILINE)

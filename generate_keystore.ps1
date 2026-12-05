@@ -18,7 +18,12 @@
 [CmdletBinding()]
 param()
 
-Clear-Host
+try {
+    Clear-Host
+}
+catch {
+    # No interactive console (redirected output); nothing to clear.
+}
 
 Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "       CUSTOM KEYSTORE GENERATOR         " -ForegroundColor Yellow
@@ -39,10 +44,44 @@ if ($aliasName -notmatch '^[A-Za-z0-9._-]+$') {
     exit 1
 }
 
-$password = Read-Host "2. Enter the Keystore password (minimum 6 characters)"
-if ($password.Length -lt 6) {
-    Write-Error "The password must be at least 6 characters long."
-    exit 1
+function ConvertFrom-SecureStringPlain {
+    param(
+        [Parameter(Mandatory = $true)][SecureString]$SecureString
+    )
+    $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecureString)
+    try {
+        return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+    }
+    finally {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+    }
+}
+
+# Prompt without echoing, and confirm, so a typo cannot silently create
+# a keystore whose password the user does not actually know.
+$password = $null
+while ($true) {
+    $secureCandidate = Read-Host "2. Enter the Keystore password (minimum 6 characters)" -AsSecureString
+    $candidate = ConvertFrom-SecureStringPlain -SecureString $secureCandidate
+    $secureCandidate = $null
+    if ($candidate.Length -lt 6) {
+        Write-Host "   Error: The password must be at least 6 characters long." -ForegroundColor Red
+        $candidate = $null
+        continue
+    }
+    $secureConfirm = Read-Host "   Confirm the Keystore password" -AsSecureString
+    $candidateConfirm = ConvertFrom-SecureStringPlain -SecureString $secureConfirm
+    $secureConfirm = $null
+    if ($candidate -cne $candidateConfirm) {
+        Write-Host "   Error: Passwords do not match. Please try again." -ForegroundColor Red
+        $candidate = $null
+        $candidateConfirm = $null
+        continue
+    }
+    $candidateConfirm = $null
+    $password = $candidate
+    $candidate = $null
+    break
 }
 
 # Reject characters that break keytool's DNAME parsing (commas, quotes, etc.)
@@ -93,71 +132,110 @@ $dname = "CN=$cn, OU=$ou, O=$o, L=$l, S=$s, C=$c"
 $keystoreFile = "custom_keystore.keystore"
 $base64File = "custom_keystore_base64.txt"
 
-# Ask before destroying an existing keystore so a previously issued key is not lost
+# Refuse to overwrite, matching generate_keystore.sh: destroying an
+# existing keystore before the new one is verified could lose the only
+# copy of a signing key that installed apps depend on.
 $existingFiles = @($keystoreFile, $base64File) | Where-Object { Test-Path $_ }
 if ($existingFiles.Count -gt 0) {
-    $confirm = Read-Host "The following file(s) exist and will be deleted: $($existingFiles -join ', '). Continue? (y/N)"
-    if ($confirm -notmatch '^[Yy]([Ee][Ss])?$') {
-        Write-Warning "Aborted. No files were changed."
-        exit 1
-    }
-    foreach ($target in $existingFiles) {
-        Remove-Item $target -Force
-    }
+    Write-Error "Output file(s) already exist: $($existingFiles -join ', '). Refusing to overwrite to prevent accidental key loss. Move or delete them manually first."
+    exit 1
 }
 
 Write-Host "`n[INFO] Generating the new Keystore file..." -ForegroundColor Yellow
 
-# Execute keytool using an array for cleaner argument passing
+# Secure transaction via a temp directory, as in the shell version: the
+# password goes through a file instead of the process command line, and
+# nothing is published until generation, verification, and the Base64
+# round-trip have all succeeded.
+$workDir = Join-Path ([System.IO.Path]::GetTempPath()) ("chihafuyu-keystore-" + [System.Guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $workDir | Out-Null
+$tmpKeystore = Join-Path $workDir "temp.keystore"
+$tmpBase64 = Join-Path $workDir "temp.txt"
+$passFile = Join-Path $workDir "pass.txt"
+
 try {
+    [System.IO.File]::WriteAllText($passFile, $password)
+    $password = $null
+
     $keytoolArgs = @(
-        "-genkey", "-v",
-        "-keystore", $keystoreFile,
+        "-genkeypair",
+        "-keystore", $tmpKeystore,
+        "-storetype", "PKCS12",
         "-alias", $aliasName,
         "-keyalg", "RSA",
         "-keysize", "4096",
         "-validity", "36500",
-        "-storepass", $password,
-        "-keypass", $password,
+        "-storepass:file", $passFile,
+        "-keypass:file", $passFile,
         "-dname", $dname
     )
 
     & keytool $keytoolArgs | Out-Null
-
     if ($LASTEXITCODE -ne 0) {
         Write-Error "keytool exited with code $LASTEXITCODE. The Keystore was not generated."
         exit 1
     }
-}
-catch {
-    Write-Error "An error occurred while executing keytool: $_"
-    exit 1
-}
 
-if (Test-Path $keystoreFile) {
-    Write-Host "[INFO] Converting the Keystore to a Base64 string..." -ForegroundColor Yellow
+    & keytool -list -keystore $tmpKeystore -storepass:file $passFile -alias $aliasName 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Generated Keystore failed integrity verification."
+        exit 1
+    }
 
+    $fileBytes = [System.IO.File]::ReadAllBytes($tmpKeystore)
+    $base64String = [System.Convert]::ToBase64String($fileBytes)
+    [System.IO.File]::WriteAllText($tmpBase64, $base64String)
+
+    $roundTripPath = Join-Path $workDir "roundtrip.keystore"
+    [System.IO.File]::WriteAllBytes(
+        $roundTripPath,
+        [System.Convert]::FromBase64String($base64String)
+    )
+    $origHash = (Get-FileHash -Algorithm SHA256 -Path $tmpKeystore).Hash
+    $roundTripHash = (Get-FileHash -Algorithm SHA256 -Path $roundTripPath).Hash
+    if ($origHash -ne $roundTripHash) {
+        Write-Error "Base64 round-trip verification failed. File corruption detected."
+        exit 1
+    }
+
+    $publishedKeystore = $false
     try {
-        $fileBytes = [System.IO.File]::ReadAllBytes((Resolve-Path $keystoreFile).Path)
-        $base64String = [System.Convert]::ToBase64String($fileBytes)
-
-        $base64FilePath = Join-Path (Get-Location) $base64File
-        [System.IO.File]::WriteAllText($base64FilePath, $base64String)
-
-        Write-Host "`n=========================================" -ForegroundColor Cyan
-        Write-Host " SUCCESS! COPY THE BASE64 TEXT BELOW:" -ForegroundColor Green
-        Write-Host "=========================================" -ForegroundColor Cyan
-        Write-Host $base64String -ForegroundColor White
-        Write-Host "`n[INFO] Please store '$keystoreFile' in a safe location." -ForegroundColor Yellow
-        Write-Host "[INFO] The Base64 string has also been saved to '$base64File'." -ForegroundColor Green
+        Move-Item -LiteralPath $tmpKeystore -Destination $keystoreFile
+        $publishedKeystore = $true
+        Move-Item -LiteralPath $tmpBase64 -Destination $base64File
     }
     catch {
-        Write-Error "Failed to read, convert, or save the Keystore file: $_"
+        if ($publishedKeystore) {
+            Remove-Item $keystoreFile -Force -ErrorAction SilentlyContinue
+        }
+        Write-Error "Failed to publish generated files: $_"
+        exit 1
     }
+
+    Write-Host "`n=========================================" -ForegroundColor Cyan
+    Write-Host " SUCCESS! COPY THE BASE64 TEXT BELOW:" -ForegroundColor Green
+    Write-Host "=========================================" -ForegroundColor Cyan
+    Write-Host $base64String -ForegroundColor White
+    Write-Host "`n[INFO] Please store '$keystoreFile' in a safe location." -ForegroundColor Yellow
+    Write-Host "[INFO] The Base64 string has also been saved to '$base64File'." -ForegroundColor Green
 }
-else {
-    Write-Error "Failed to generate the Keystore. Ensure that Java (JDK) is correctly configured."
+catch {
+    Write-Error "Failed to generate, verify, or publish the Keystore: $_"
+    exit 1
+}
+finally {
+    $password = $null
+    if (Test-Path $workDir) {
+        Remove-Item $workDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 Write-Host "`nPress Enter to exit..." -ForegroundColor Gray
-$null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+try {
+    if (-not [Console]::IsInputRedirected) {
+        $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+    }
+}
+catch {
+    Write-Host ""
+}

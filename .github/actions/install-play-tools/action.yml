@@ -83,10 +83,10 @@ runs:
         python -m venv "$GPLAY_DL_DIR/.venv"
         VENV_PY="$GPLAY_DL_DIR/.venv/bin/python"
         "$VENV_PY" -m pip install --disable-pip-version-check --quiet \
-          "gpapi>=0.4.4" \
+          "gpapi>=0.4.4,<1" \
           "protobuf>=3.19.0,<4.0.0" \
-          "cloudscraper>=1.2.71" \
-          "requests>=2.32.0"
+          "cloudscraper>=1.2.71,<2" \
+          "requests>=2.32.0,<3"
 
         {
           echo "GPLAY_DOWNLOADER_DIR=$GPLAY_DL_DIR"

@@ -16,9 +16,13 @@ TEMP_PATCH="" ECO_CHOICE="" TARGET_REPO="" TARGET_JSON_PATH=""
 TARGET_FALLBACKS=()
 ECO_DIR="" TRACK_CHOICE="" APK_CHOICE="" TEMP_LOG_FILE=""
 WAKELOCK_HELD=0
-KEYSTORE_PATH="" KEYSTORE_ALIAS="Morphe"
-KEYSTORE_STORE_PASS="" KEYSTORE_ENTRY_PASS="Morphe" KEYSTORE_SIGNER="Morphe"
-
+# Preserve caller-exported values: defaults (alias/signer "Morphe") are
+# applied in load_keystore_config when neither env nor keystore.txt set them.
+KEYSTORE_PATH="${KEYSTORE_PATH:-}"
+KEYSTORE_ALIAS="${KEYSTORE_ALIAS:-}"
+KEYSTORE_SIGNER="${KEYSTORE_SIGNER:-}"
+KEYSTORE_STORE_PASS=""
+KEYSTORE_ENTRY_PASS=""
 cleanup() {
     local code=$?
     trap - EXIT INT TERM
@@ -382,7 +386,8 @@ _read_cfg() {
     if [[ ! -f "$file" ]]; then
         return 0
     fi
-    grep -m1 "^${key}=" "$file" 2>/dev/null | cut -d= -f2-
+    # Missing keys are valid (all fields optional); never fail the caller.
+    grep -m1 "^${key}=" "$file" 2>/dev/null | cut -d= -f2- || true
 }
 
 _autodetect_keystore() {

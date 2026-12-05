@@ -599,6 +599,16 @@ jobs:
         run: |
           set -euo pipefail
 
+          if [[ "$USE_KEYSTORE" == "true" && \
+                ( -z "${KEYSTORE_ALIAS:-}" || \
+                  -z "${KEYSTORE_PASSWORD:-}" ) ]]; then
+            echo "::error::KEYSTORE_BASE64 is set but KEYSTORE_ALIAS" \
+              "and/or KEYSTORE_PASSWORD is missing. Refusing to sign" \
+              "with the Morphe default keystore instead; set all" \
+              "custom keystore secrets or unset KEYSTORE_BASE64."
+            exit 1
+          fi
+
           KEYSTORE_OPTS=()
           if [[ "$USE_KEYSTORE" == "true" ]]; then
             KEYSTORE_OPTS=(

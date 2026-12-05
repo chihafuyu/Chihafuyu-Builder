@@ -6,6 +6,7 @@ Run by GitHub Actions to create a Pull Request.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -23,6 +24,28 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution fallba
     )
     from core.hf_config import default_hf_archive_id
     from core.utils import is_patch_allowed
+
+def _load_build_text_yaml():
+    """Loads convert_to_text's workflow-template builder by file path.
+
+    The checkbox-to-text template lives in exactly one place
+    (``convert_to_text.build_text_yaml``); the in-run migration here
+    reuses it instead of carrying a second copy of the YAML.
+    """
+    helper_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "convert_to_text.py"
+    )
+    spec = importlib.util.spec_from_file_location(
+        "builder_convert_to_text", helper_path
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Unable to load text-workflow helper from {helper_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.build_text_yaml
+
+
+_build_text_yaml = _load_build_text_yaml()
 
 _REQUEST_SESSION = requests.Session()
 _REQUEST_SESSION.headers.update(
@@ -574,10 +597,12 @@ def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
             continue
         entry = options[patch_name]
         if not isinstance(entry, dict):
-            if compatible_patches[patch_name] is True:
-                print(f"    -> Removing malformed patch entry '{patch_name}' from '{app_key}'.")
-                del options[patch_name]
-                changed = True
+            # Malformed entries (legacy shapes) are dropped outright;
+            # keeping them only to crash on .get() in the merge loop
+            # below would abort the whole ecosystem update.
+            print(f"    -> Removing malformed patch entry '{patch_name}' from '{app_key}'.")
+            del options[patch_name]
+            changed = True
             continue
         upstream_opts = patch_options.get(patch_name) or {}
         if _prune_local_options(entry, upstream_opts, patch_name, app_key):
@@ -1061,206 +1086,9 @@ def _migrate_to_text_input(ecosystem_name, yaml_path):
         else "[Stable, Pre-release, Custom Local]"
     )
 
-    # The f-string formatting requires double braces (e.g., {{eco}}) for
-    # literal curly braces that must survive into the generated YAML.
-    new_yaml = f"""---
-name: {workflow_name}
-
-"on":
-  workflow_dispatch:
-    inputs:
-      apps_to_patch:
-        description: >-
-          Type "all" to follow config/apps-{ecosystem_name}.toml,
-          or type the name of a specific app (eg: 1weather,3way)
-        required: true
-        type: string
-        default: 'all'
-      architecture:
-        description: 'Target Architecture'
-        required: true
-        type: choice
-        default: 'arm64-v8a'
-        options: [arm64-v8a, armeabi-v7a, x86_64, x86, universal]
-      version_selection:
-        description: 'App Version Selection'
-        required: true
-        type: choice
-        default: 'Latest Recommended'
-        options: [Latest Recommended, Beta, Custom]
-      custom_version:
-        description: 'Custom App Version'
-        required: false
-        type: string
-        default: ''
-      custom_version_code:
-        description: 'Custom Version Code (blank for auto)'
-        required: false
-        type: string
-        default: ''
-      download_source:
-        description: 'Download Source'
-        required: true
-        type: choice
-        default: 'default'
-        options:
-          - default
-          - google_play
-          - huggingface
-          - archive
-          - apkmirror
-          - apkpure
-      continue_on_error:
-        description: 'Debug: Continue on patch error'
-        required: true
-        type: boolean
-        default: false
-      cli_track:
-        description: 'Morphe CLI Track'
-        required: true
-        type: choice
-        default: 'Stable'
-        options: [Stable, Pre-release]
-      patches_track:
-        description: 'Ecosystem Patches Track'
-        required: true
-        type: choice
-        default: 'Stable'
-        options: {patches_track_options}
-      upload_github_release:
-        description: 'Upload to GitHub Release'
-        required: true
-        type: boolean
-        default: true
-      upload_huggingface:
-        description: 'Upload to HuggingFace Dataset'
-        required: true
-        type: boolean
-        default: false
-      send_to_telegram:
-        description: 'Send to Telegram'
-        required: true
-        type: boolean
-        default: false
-
-permissions: {{}}
-
-jobs:
-  prepare-apps:
-    runs-on: ubuntu-latest
-    outputs:
-      selected: ${{{{ steps.build-list.outputs.apps }}}}
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7.1.0
-        with:
-          python-version: '3.14'
-
-      - name: Validate and Normalize App List
-        id: build-list
-        env:
-          APPS_RAW: ${{{{ inputs.apps_to_patch }}}}
-          ECO_NAME: "{ecosystem_name}"
-        run: |
-          set -euo pipefail
-
-          ECO="$ECO_NAME"
-          CONFIG="ecosystem/${{ECO}}.json"
-          TOML_CONFIG="config/apps-${{ECO}}.toml"
-
-          if [ ! -f "$CONFIG" ]; then
-            echo "::error::Config not found: $CONFIG"
-            exit 1
-          fi
-
-          SELECTED=$(
-            CONFIG_PATH="$CONFIG" \
-            TOML_PATH="$TOML_CONFIG" \
-            ECO_NAME="$ECO" \
-            APPS_RAW="$APPS_RAW" \
-            python3 -c "
-          import os, json, sys
-
-          try:
-              import tomllib
-          except ImportError:
-              print(
-                  '::error::Python 3.11+ required for tomllib',
-                  file=sys.stderr
-              )
-              sys.exit(1)
-
-          eco = os.environ['ECO_NAME']
-          config_path = os.environ['CONFIG_PATH']
-          toml_path = os.environ['TOML_PATH']
-          raw_input = os.environ.get('APPS_RAW', '').strip()
-
-          with open(config_path) as f:
-              valid_apps = json.load(f)[eco]['apps']
-
-          selected = []
-
-          if raw_input.lower() == 'all':
-              print(
-                  f'[INFO] Mode: Reading from {{toml_path}}',
-                  file=sys.stderr
-              )
-              if not os.path.exists(toml_path):
-                  print(
-                      f'::error::TOML file not found: {{toml_path}}',
-                      file=sys.stderr
-                  )
-                  sys.exit(1)
-
-              with open(toml_path, 'rb') as f:
-                  toml_data = tomllib.load(f)
-
-              apps_dict = toml_data.get('apps', {{}})
-              selected = [k for k, v in apps_dict.items() if v is True]
-
-              if not selected:
-                  print(
-                      f'::error::No apps enabled in {{toml_path}}',
-                      file=sys.stderr
-                  )
-                  sys.exit(1)
-
-          else:
-              print('[INFO] Mode: Manual Input', file=sys.stderr)
-              selected = [a.strip() for a in raw_input.split(',') if a.strip()]
-
-          invalid = [app for app in selected if app not in valid_apps]
-          if invalid:
-              print(
-                  f'::error::The following apps were not found in '
-                  f'{{config_path}}: {{invalid}}',
-                  file=sys.stderr
-              )
-              print('Valid apps:', file=sys.stderr)
-              for v in sorted(valid_apps):
-                  print(f'  - {{v}}', file=sys.stderr)
-              sys.exit(1)
-
-          print(','.join(selected))
-          ")
-
-          if [ -z "$SELECTED" ]; then
-            echo "::error::No apps selected."
-            exit 1
-          fi
-
-          echo "Apps to patch: $SELECTED"
-
-          {{
-            echo "apps<<EOF"
-            echo "$SELECTED"
-            echo "EOF"
-          }} >> "$GITHUB_OUTPUT"
-
-{call_patcher_block}"""
+    new_yaml = _build_text_yaml(
+        ecosystem_name, call_patcher_block, workflow_name, patches_track_options
+    )
 
     # Atomic write to ensure we don't leave a half-written YAML file if the runner aborts
     tmp_path = f"{yaml_path}.tmp"
@@ -1754,22 +1582,30 @@ def main():
     for config_path, stable_data, info in fetched_ecosystems:
         ignore_pkgs = info.get("ignore_packages", [])
         ignore_pts = info.get("ignore_patches", [])
-        changed, removed_apps, added_apps = update_config(
-            config_path, stable_data, ignore_pkgs, ignore_pts
-        )
+        try:
+            changed, removed_apps, added_apps = update_config(
+                config_path, stable_data, ignore_pkgs, ignore_pts
+            )
 
-        eco_name = os.path.splitext(os.path.basename(config_path))[0]
-        app_count = _count_apps_in_config(config_path, eco_name)
+            eco_name = os.path.splitext(os.path.basename(config_path))[0]
+            app_count = _count_apps_in_config(config_path, eco_name)
 
-        if _sync_workflow_and_toml(
-            eco_name,
-            config_path,
-            app_count,
-            added_apps=added_apps,
-            removed_apps=removed_apps,
-            changed=changed,
-        ):
-            any_change = True
+            if _sync_workflow_and_toml(
+                eco_name,
+                config_path,
+                app_count,
+                added_apps=added_apps,
+                removed_apps=removed_apps,
+                changed=changed,
+            ):
+                any_change = True
+        except Exception as err:  # pylint: disable=broad-exception-caught
+            # One broken ecosystem must not abort updates for the rest;
+            # the failing config is left untouched (writes are atomic).
+            print(
+                f"  -> Failed to update {config_path}: "
+                f"{type(err).__name__}: {err}. Continuing."
+            )
 
     if not any_change:
         print("No updates found across all ecosystems.")

@@ -2,3 +2,25 @@ __pycache__/
 *.pyc
 vault-downloads/
 .ecosystem_artifacts/
+
+# Generated secrets: keystore helpers write these into the CWD, and
+# Telegram clients create session files; never commit them.
+custom_keystore.keystore
+custom_keystore_base64.txt
+custom.keystore
+keystore.txt
+*.session
+*.session-journal
+
+# Locally downloaded tooling and per-ecosystem builder workspaces
+# (main.py run from the repo root, termux-patch.sh artifacts).
+morphe.jar
+patches.mpp
+.cli_download/
+.artifact_download/
+.patches_download/
+*/Input/
+*/Output/
+*/Staging/
+*/changelog.md
+

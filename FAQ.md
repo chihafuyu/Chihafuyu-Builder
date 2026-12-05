@@ -49,7 +49,7 @@ By default, Morphe CLI signs patched APKs with an **auto-generated shared keysto
 
 ### On GitHub Actions
 
-Set these repository secrets (optional — if `KEYSTORE_BASE64` is omitted or empty, the pipeline falls back to Morphe's default keystore with a warning):
+Set these repository secrets (optional — if `KEYSTORE_BASE64` is omitted or empty entirely, the pipeline falls back to Morphe's default keystore with a warning; but if `KEYSTORE_BASE64` is set, `KEYSTORE_ALIAS` and `KEYSTORE_PASSWORD` must be set too, or the run fails fast instead of silently signing with the default key):
 
 | Secret | Purpose |
 | :--- | :--- |
@@ -109,21 +109,23 @@ Yes — the patcher is fully modular. Add new apps by editing the appropriate ec
 
 The 7-tier smart downloader will attempt to fetch the APK from any of these sources in order: **Direct URL, GitHub Releases, HuggingFace, APKMirror, Archive.org, APKPure, and Google Play Store**.
 
-Once added, the app appears in the interactive menu and can be dispatched through GitHub Actions.
+Once added to a standard text-input ecosystem it can be dispatched immediately; checkbox ecosystems gain a selectable entry via the next auto-update PR. The two matrix workflows (`piko`, `SysAdminDoc`) build their app list from a hardcoded matrix instead, so new apps there must also be added to the workflow matrix by hand.
 
 To archive the original artifact for the Tier 0 fallback, also set the app to `true` in `config/apps-<ecosystem>.toml` and run the [source vault workflow](README.md#6-fill-the-source-vault-optional).
 
 ---
 
-## 5. The workflow failed with `[ERROR] FAILED: DMCA Trap`. What does this mean?
+## 5. What happened to the old `DMCA Trap` detection?
 
-APK mirroring sites occasionally replace a requested APK with a dummy/stub file in response to copyright (DMCA) takedown requests. The scraper detects these traps and **aborts the patch** rather than letting you install a corrupted APK.
+Earlier versions had a dedicated Uptodown DMCA-trap check. That tier and its detection were removed in a refactor; there is no Uptodown scraper in the current builder, and you should no longer see `[ERROR] FAILED: DMCA Trap`.
 
-**Solutions:**
+What protects you now: every download is verified as a valid APK container and checked against the expected package name and `versionName` before it can be patched. A stub or wrong file returned by any source is discarded and the next source is tried.
+
+**Solutions if a source keeps returning unusable files:**
 
 - Retry with a slightly **older or newer** version of the app.
 - Wait a few days for the upstream source to publish a working APK.
-- Try a different `download_source` in the workflow dispatch (e.g., `huggingface` or `github`).
+- Try a different `download_source` in the workflow dispatch (e.g., `huggingface`, `apkmirror`, or `google_play`).
 
 ---
 
@@ -291,7 +293,7 @@ Yes. Select `patches_track: Test Artifact`. It reads the newest successful `buil
 - Piko uploads a ZIP named `patches-bundle`; the workflow extracts the `.mpp` member.
 - Morphe uploads an `.mpp`-named artifact.
 - If the newest runs have no unexpired artifact, the workflow checks older successful runs.
-- The payload is checked against GitHub's artifact SHA-256 digest before patching.
+- The payload is checked against GitHub's artifact SHA-256 digest when the artifact exposes one (older artifacts without a digest are accepted with a warning).
 
 GitHub requires authentication for artifact downloads, and the built-in `GITHUB_TOKEN` only has access to this repository. Add `PATCH_SOURCE_TOKEN` as a repository secret: a fine-grained PAT with **Actions: Read** access to the upstream public repository. Without it, the track fails with a clear message.
 
@@ -308,7 +310,7 @@ See [README §8](README.md#8-use-upstream-test-builds-optional) for setup detail
 - **Non-GitHub patch sources:** Ecosystems such as `hoodles`, `kveld9`, and `kveld9-extra` pass a full `https://host/owner/repo` URL (`https://codeberg.org/...`) instead of `owner/repo`. The engine fetches `.mpp` releases via the Gitea/Forgejo Releases API (`/api/v1/repos/{owner}/{repo}/releases`) rather than `gh`.
 - **`Experimental` / `Pre-release` fallback:** Selecting `Experimental` (an alias of `Pre-release`) picks the highest pre-release that includes a `.mpp` asset. If an upstream repo has not published any pre-release yet (e.g. `kveld9-extra`), the pipeline logs a `::warning::` and automatically falls back to the latest `Stable` release (keeping `IS_PRERELEASE=false` when the CLI and app version are also stable).
 - **Automatic `--force`:** Non-`Stable` `patches_track` values (`Experimental`, `Pre-release`, `Custom Local`, `Test Artifact`) probe `list-patches` on `Latest Recommended` and pass `--force` only when the bundle does not already declare support for the target version (`Beta`/`Custom` app selections always pass `--force`).
-- **`Custom Local`:** Uses a repository-committed bundle from `Custom-Patches/<ecosystem>-custom.mpp` without querying upstream releases.
+- **`Custom Local`:** Uses a repository-committed bundle from `Custom-Patches/<ecosystem>-custom.mpp` without querying upstream releases. Only `hoodles`, `hxreborn`, `kveld9`, `kveld9-extra`, `morphe`, and `piko` ship such a file today; other ecosystems fail fast with "Custom patch not found" until you commit your own bundle under that name.
 
 ---
 

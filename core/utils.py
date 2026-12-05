@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 import zipfile
 from typing import Any
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qsl, unquote, urlencode, urlparse, urlunparse
 
 import requests
 
@@ -167,6 +167,32 @@ def _validate_download_url(url: str) -> None:
         raise ValueError(f"Unsupported download URL: {url!r}")
 
 
+def sanitize_source_url(url: str, safe_keys: frozenset[str]) -> str:
+    """Drops signed/credential query parameters before a URL is logged.
+
+    Only query keys in *safe_keys* survive (case-insensitive); fragments
+    are always dropped. Callers pass their own allowlist because the
+    patcher provenance log needs identifier parameters (``id``) while
+    the vault manifest intentionally keeps an even stricter set.
+    """
+    if not url:
+        return ""
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return url.split("?", 1)[0].split("#", 1)[0]
+
+    if not parsed.query:
+        return parsed._replace(fragment="").geturl()
+
+    kept = [
+        (key, value)
+        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+        if key.lower() in safe_keys
+    ]
+    return urlunparse(parsed._replace(query=urlencode(kept), fragment=""))
+
+
 def _check_virustotal(file_hash: str) -> bool | None:
     """Checks hash against VirusTotal.
 
@@ -299,13 +325,9 @@ def verify_file_hash(file_path: str) -> bool:
     return True
 
 
-def _is_acceptable_response(resp: Any, check_dmca: bool) -> bool:
-    """Validates status, DMCA trap headers, and advertised size before streaming."""
+def _is_acceptable_response(resp: Any) -> bool:
+    """Validates status and advertised size before streaming."""
     if resp.status_code != 200:
-        return False
-    disp = resp.headers.get('Content-Disposition', '').lower()
-    if check_dmca and 'uptodown-app-store' in disp:
-        print("[ERROR] DMCA Trap detected (Store APK).")
         return False
     size = resp.headers.get("Content-Length")
     if size and size.isdecimal() and int(size) > MAX_DOWNLOAD_BYTES:
@@ -404,7 +426,6 @@ def download_file_stream(
     url: str,
     out_path: str,
     referer: str = "",
-    check_dmca: bool = False,
     *,
     ctx: Any = None,
 ) -> bool:
@@ -422,7 +443,7 @@ def download_file_stream(
         ) as resp:
             # Reject redirects that downgrade the transport (e.g. HTTPS -> HTTP).
             _validate_download_url(str(resp.url))
-            if not _is_acceptable_response(resp, check_dmca):
+            if not _is_acceptable_response(resp):
                 return False
 
             os.makedirs(out_dir, exist_ok=True)
