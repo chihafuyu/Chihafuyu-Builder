@@ -526,7 +526,7 @@ def test_execute_attempts_publish_failure_marks_failed_without_retry(
     publisher = SimpleNamespace(
         publish=failing_publish,
         pruned_versions=lambda repo, filename: set(),
-        keep_files=True,
+        keep_files=False,
         flush_manifests=lambda: None,
     )
     monkeypatch.setattr(VAULT, "_process_plan", fake_process_plan)
@@ -550,6 +550,8 @@ def test_execute_attempts_publish_failure_marks_failed_without_retry(
     ]
     assert [r["status"] for r in results] == ["failed", "failed"]
     assert all("publish boom" in r["reason"] for r in results)
+    assert not staged_a.exists()
+    assert not staged_b.exists()
 
 
 def test_execute_attempts_no_duplicate_skipped_on_cap_and_flush_failure(

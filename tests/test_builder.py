@@ -693,6 +693,94 @@ def test_sync_workflow_and_toml_repairs_missing_apps(tmp_path, monkeypatch):
     assert '"removed-app"' not in content
 
 
+def test_sync_workflow_and_toml_reconciles_checkbox_drift(
+    tmp_path, monkeypatch
+):
+    """A lagging checkbox workflow is repaired from the config delta."""
+    eco_name = "eco"
+    config_path = tmp_path / f"{eco_name}.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                eco_name: {
+                    "apps": {
+                        "alpha": {"stable": ["1.0.0"]},
+                        "beta": {"stable": ["2.0.0"]},
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    yaml_path = tmp_path / f"{eco_name}-patcher.yml"
+    yaml_path.write_text(
+        "---\n"
+        "name: Test Patcher\n"
+        "\n"
+        '"on":\n'
+        "  workflow_dispatch:\n"
+        "    inputs:\n"
+        "      app_alpha:\n"
+        "        description: 'Patch alpha'\n"
+        "        required: true\n"
+        "        type: boolean\n"
+        "        default: true\n"
+        "      app_gamma:\n"
+        "        description: 'Patch gamma'\n"
+        "        required: true\n"
+        "        type: boolean\n"
+        "        default: true\n"
+        "      architecture:\n"
+        "        description: 'Target Architecture'\n"
+        "        required: true\n"
+        "        type: choice\n"
+        "        default: 'arm64-v8a'\n"
+        "        options: [arm64-v8a]\n"
+        "\n"
+        "permissions: {}\n"
+        "\n"
+        "jobs:\n"
+        "  prepare-apps:\n"
+        "    runs-on: ubuntu-latest\n"
+        "    env:\n"
+        "      APP_ALPHA: ${{ inputs.app_alpha }}\n"
+        "      APP_GAMMA: ${{ inputs.app_gamma }}\n"
+        "    steps:\n"
+        "      - id: build-list\n"
+        "        run: |\n"
+        '          LIST=""\n'
+        '          if [[ "$APP_ALPHA" == "true" ]]; then\n'
+        '            LIST="$LIST,alpha"\n'
+        "          fi\n"
+        '          if [[ "$APP_GAMMA" == "true" ]]; then\n'
+        '            LIST="$LIST,gamma"\n'
+        "          fi\n"
+        '          LIST="${LIST#,}"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(AUTO_CONFIG, "_get_repo_root", lambda: str(tmp_path))
+    monkeypatch.setattr(
+        AUTO_CONFIG, "_find_workflow_path", lambda _name: str(yaml_path)
+    )
+
+    changed = AUTO_CONFIG._sync_workflow_and_toml(
+        eco_name,
+        str(config_path),
+        2,
+        added_apps={},
+        removed_apps=[],
+        changed=False,
+    )
+
+    assert changed is True
+    content = yaml_path.read_text(encoding="utf-8")
+    assert "app_beta:" in content
+    assert 'LIST="$LIST,beta"' in content
+    assert "app_gamma:" not in content
+    assert "gamma" not in content
+    assert "app_alpha:" in content
+
+
 def test_sync_workflow_and_toml_creates_toml_for_text_input(
     tmp_path, monkeypatch
 ):
@@ -1796,6 +1884,9 @@ def test_pr_reviewer_sanitizes_attributed_pr_diff_tags():
     assert sanitized.count("[REDACTED_TAG]") == 4
     # Replacement (not removal) means nested spoofs cannot reassemble.
     assert "<pr_diff" not in reviewer._sanitize_diff("<pr_<pr_diff>diff>")
+    # An unterminated tag mention must not swallow following lines.
+    multiline = "see <pr_diff\nand > here"
+    assert reviewer._sanitize_diff(multiline) == multiline
 
 
 def test_pr_reviewer_429_on_final_attempt_does_not_sleep(monkeypatch):

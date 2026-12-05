@@ -25,13 +25,21 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution fallba
     from core.hf_config import default_hf_archive_id
     from core.utils import is_patch_allowed
 
-def _load_build_text_yaml():
-    """Loads convert_to_text's workflow-template builder by file path.
+_BUILD_TEXT_YAML_CACHE = {}
+
+
+def _get_build_text_yaml():
+    """Returns convert_to_text's template builder, loading it lazily.
 
     The checkbox-to-text template lives in exactly one place
     (``convert_to_text.build_text_yaml``); the in-run migration here
-    reuses it instead of carrying a second copy of the YAML.
+    reuses it instead of carrying a second copy of the YAML. Loading
+    is deferred until a migration actually happens so importing this
+    module never depends on the helper file being present.
     """
+    cached = _BUILD_TEXT_YAML_CACHE.get("builder")
+    if cached is not None:
+        return cached
     helper_path = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "convert_to_text.py"
     )
@@ -41,11 +49,10 @@ def _load_build_text_yaml():
     if spec is None or spec.loader is None:
         raise ImportError(f"Unable to load text-workflow helper from {helper_path}")
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
-    return module.build_text_yaml
-
-
-_build_text_yaml = _load_build_text_yaml()
+    _BUILD_TEXT_YAML_CACHE["builder"] = module.build_text_yaml
+    return _BUILD_TEXT_YAML_CACHE["builder"]
 
 _REQUEST_SESSION = requests.Session()
 _REQUEST_SESSION.headers.update(
@@ -1086,7 +1093,7 @@ def _migrate_to_text_input(ecosystem_name, yaml_path):
         else "[Stable, Pre-release, Custom Local]"
     )
 
-    new_yaml = _build_text_yaml(
+    new_yaml = _get_build_text_yaml()(
         ecosystem_name, call_patcher_block, workflow_name, patches_track_options
     )
 
@@ -1496,6 +1503,50 @@ def _process_ecosystem(config_path, ecosystem_info):
     return None
 
 
+def _reconcile_checkbox_workflow(eco_name, config_path, yaml_path):
+    """Aligns a standard checkbox workflow with the config apps delta.
+
+    Self-healing for runs where the ecosystem JSON was already written
+    but workflow synchronization died afterwards: additions are derived
+    from the config itself, not only from this run's incremental delta,
+    so the next run repairs the workflow instead of leaving a partial
+    state behind. Text-input and matrix workflows select apps from
+    TOML / a hardcoded matrix respectively and are left alone.
+    """
+    if not yaml_path or not os.path.exists(yaml_path):
+        return False
+    apps, err = _extract_apps_or_none(config_path, eco_name)
+    if err or not isinstance(apps, dict) or not apps:
+        return False
+    try:
+        with open(yaml_path, "r", encoding="utf-8") as file_obj:
+            content = file_obj.read()
+    except OSError as err:
+        print(f"  -> Failed to read {yaml_path} for reconciliation: {err}")
+        return False
+    if "apps_to_patch:" in content or "prepare-matrix" in content:
+        return False
+
+    existing_inputs = {
+        match.group(1)
+        for match in re.finditer(
+            r"^ {6}app_([a-zA-Z0-9_]+):\s*$", content, re.MULTILINE
+        )
+    }
+    changed = False
+    for app_key in sorted(apps):
+        input_suffix = app_key.lower().replace("-", "_").replace(".", "_")
+        if input_suffix not in existing_inputs and _add_app_to_yaml(
+            eco_name, app_key
+        ):
+            changed = True
+    list_keys = set(re.findall(r'LIST="\$LIST,([^"]+)"', content))
+    for app_key in sorted(list_keys - set(apps)):
+        if _remove_app_from_yaml(eco_name, app_key):
+            changed = True
+    return changed
+
+
 def _sync_workflow_and_toml(
     eco_name,
     config_path,
@@ -1559,6 +1610,11 @@ def _sync_workflow_and_toml(
             _remove_app_from_yaml(eco_name, app_key)
         for app_key in added_apps:
             _add_app_to_yaml(eco_name, app_key)
+    elif _reconcile_checkbox_workflow(eco_name, config_path, yaml_path):
+        # No incremental changes this run, but the workflow may lag the
+        # config (e.g. a prior run died mid-sync); repair it from the
+        # config delta.
+        any_change = True
 
     return any_change
 

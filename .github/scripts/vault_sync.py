@@ -1471,6 +1471,8 @@ def _execute_attempts(
                         f"HuggingFace upload failed "
                         f"({type(err).__name__}): {err}"
                     )
+                if not publisher.keep_files:
+                    _remove_quietly(record.path)
             return
         finally:
             pending[repo] = []
@@ -1488,6 +1490,8 @@ def _execute_attempts(
             else:
                 results[record.result_index]["status"] = "failed"
                 results[record.result_index]["reason"] = "HuggingFace upload failed"
+                if not publisher.keep_files:
+                    _remove_quietly(record.path)
 
     current_index = -1
     runtime_capped = False

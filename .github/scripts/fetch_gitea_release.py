@@ -36,6 +36,14 @@ DOWNLOAD_BACKOFF_SECONDS = 2.0
 # anything near this bound is a compromised or wrong asset; stop the
 # stream instead of filling the runner disk.
 MAX_DOWNLOAD_BYTES = 1024 * 1024 * 1024
+
+
+class _DownloadTooLargeError(RuntimeError):
+    """Raised when an asset exceeds MAX_DOWNLOAD_BYTES.
+
+    Permanent failure: the retry loop must not re-download an
+    oversized asset (potentially several GiB across attempts).
+    """
 VERSION_HEAD_RE = _version_sort.VERSION_HEAD_RE
 VERSION_SPLIT_RE = _version_sort.VERSION_SPLIT_RE
 ASSET_SEMVER_RE = re.compile(
@@ -275,7 +283,7 @@ def _download_asset_once(
                     if chunk:
                         total += len(chunk)
                         if total > MAX_DOWNLOAD_BYTES:
-                            raise RuntimeError(
+                            raise _DownloadTooLargeError(
                                 "Downloaded patch bundle exceeds size limit"
                             )
                         handle.write(chunk)
@@ -316,7 +324,7 @@ def _download_asset(
     except (TypeError, ValueError):
         expected_size = 0
     if expected_size > MAX_DOWNLOAD_BYTES:
-        raise RuntimeError(
+        raise _DownloadTooLargeError(
             f"Release asset size {expected_size} exceeds download limit"
         )
 
@@ -329,6 +337,8 @@ def _download_asset(
         try:
             _download_asset_once(session, url, expected_size, output)
             return
+        except _DownloadTooLargeError:
+            raise
         except (requests.RequestException, RuntimeError) as err:
             last_err = err
             if attempt >= DOWNLOAD_ATTEMPTS:

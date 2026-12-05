@@ -270,7 +270,7 @@ Pruning behavior:
 - A failed upload, a failed delete, or an unreadable remote manifest never removes the old working artifact. The manifest is merged, not replaced with an empty one.
 - `prune_old_versions=false` disables remote deletion entirely.
 
-Local files are also cleaned up: verified artifacts are removed after a successful upload unless `keep_files=true`. With `no_upload=true`, verified files are removed unless `keep_files=true`; files that fail verification are removed before they can be uploaded.
+Local files are also cleaned up: verified artifacts are removed after each upload attempt (successful or failed) unless `keep_files=true`. With `no_upload=true`, verified files are removed unless `keep_files=true`; files that fail verification are removed before they can be uploaded.
 
 Pruning happens when a replacement is uploaded. If the target filename is already present, the run reports `already_present` and leaves the vault unchanged; use `force=true` to re-upload and prune, or wait until the target version changes.
 

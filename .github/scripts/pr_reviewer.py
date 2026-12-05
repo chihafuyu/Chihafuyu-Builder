@@ -49,7 +49,7 @@ UNAVAILABLE_RETRY_SECONDS = 30
 # Retrying these wastes workflow minutes because the request will
 # never succeed without a code or configuration change.
 NON_RETRYABLE_STATUS = frozenset({400, 401, 403, 405, 422})
-TAG_PATTERN = re.compile(r"<\s*/?\s*pr_diff\b[^>]*>", re.IGNORECASE)
+TAG_PATTERN = re.compile(r"<\s*/?\s*pr_diff\b[^>\r\n]*>", re.IGNORECASE)
 
 
 def _sanitize_diff(diff_text: str) -> str:
