@@ -37,6 +37,7 @@ def main() -> None:
 
     api = HfApi(token=hf_token)
 
+    failures = 0
     for apk in apk_files:
         print(f"[INFO] Uploading {apk.name} to {ecosystem}/ folder...")
         try:
@@ -49,7 +50,12 @@ def main() -> None:
             )
             print(f"[SUCCESS] Uploaded {apk.name}")
         except Exception as err:
+            failures += 1
             print(f"[ERROR] Failed to upload {apk.name}: {err}")
+
+    if failures:
+        print(f"[FATAL] {failures}/{len(apk_files)} upload(s) failed.")
+        sys.exit(1)
 
     print("[INFO] HuggingFace upload sequence complete!")
 

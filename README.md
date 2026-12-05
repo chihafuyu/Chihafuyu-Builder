@@ -20,7 +20,7 @@
 - 🗄️ **Source Vault Sync** — Optional manual workflow that archives original APK/APKS/XAPK/APKM files to a separate HuggingFace dataset using the exact Tier 0 filenames, then prunes superseded versions after a successful replacement upload.
 - ⚙️ **Dynamic Options Injection** — Generates and modifies `options.json` on the fly to apply custom patch preferences and locale stripping.
 - 📁 **Local Patch Support** — Use custom patch bundles directly from your repository.
-- 🧪 **Upstream Test Builds** — Fetch the newest Morphe or Piko CI `.mpp` artifact directly from GitHub Actions, with SHA-256 verification.
+- 🧪 **Upstream Test Builds** — Fetch the newest Morphe or Piko CI `.mpp` artifact directly from GitHub Actions, with SHA-256 verification when the artifact exposes a digest.
 - 🚀 **Seamless Distribution** — Signs finished APKs and uploads them to GitHub Releases and private Telegram channels via session strings.
 
 ## 🚀 How to Use This Template
@@ -78,10 +78,10 @@ Configure the following secrets at **Settings → Secrets and variables → Acti
 | :--- | :--- |
 | `GH_PAT` | Personal Access Token used by `auto-update-configs.yml` and `convert-to-text-based.yml` to open PRs |
 | `GEMINI_API_KEY` | Google Gemini API key for the automated PR code reviewer |
-| `KEYSTORE_BASE64` | Contents of `custom_keystore_base64.txt` from Step 2 (optional; falls back to Morphe's default keystore if omitted) |
-| `KEYSTORE_ALIAS` | Keystore alias chosen during generation |
-| `KEYSTORE_PASSWORD` | Keystore password chosen during generation |
-| `KEYSTORE_SIGNER_NAME` | Signer name passed to the CLI |
+| `KEYSTORE_BASE64` | Contents of `custom_keystore_base64.txt` from Step 2 (optional; falls back to Morphe's default keystore only when omitted entirely. If set, `KEYSTORE_ALIAS` and `KEYSTORE_PASSWORD` must also be set — partial configuration fails fast instead of silently signing with the default key) |
+| `KEYSTORE_ALIAS` | Keystore alias chosen during generation (required together with `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD`) |
+| `KEYSTORE_PASSWORD` | Keystore password chosen during generation (required together with `KEYSTORE_BASE64` and `KEYSTORE_ALIAS`) |
+| `KEYSTORE_SIGNER_NAME` | Signer name passed to the CLI (optional; only used alongside a custom keystore) |
 | `PLAY_EMAIL` | Google Play account email for APK fetching |
 | `PLAY_AAS_TOKEN` | Google Play AAS token for authentication |
 | `DEVICE_PROPERTIES_B64` | Base64-encoded device properties for Play Store emulation |
@@ -91,7 +91,7 @@ Configure the following secrets at **Settings → Secrets and variables → Acti
 | `HF_DATASET_ID` | HuggingFace dataset that receives **patched** APKs |
 | `HF_TOKEN` | HuggingFace token for patched-output uploads; also the fallback token for the source vault |
 | `HF_SOURCE_TOKEN` | Optional dedicated HuggingFace token for the source vault (falls back to `HF_TOKEN`) |
-| `HF_SOURCE_DATASET_ID` | Optional source-vault dataset override; when blank, each app uses `{hf_user}/{archive_id}` |
+| `HF_SOURCE_DATASET_ID` | Optional source-vault dataset override; when blank, each app uses `{hf_user}/{archive_id}`. Patcher workflows forward this secret to the core engine, and the vault workflow reads it directly |
 | `PATCH_SOURCE_TOKEN` | Fine-grained PAT with **Actions: Read** on the upstream patch repository; required for the `Test Artifact` patches track |
 | `API_ID` | Telegram API ID from my.telegram.org |
 | `API_HASH` | Telegram API hash from my.telegram.org |
@@ -112,6 +112,10 @@ Edit the JSON files under `ecosystem/` (e.g., `arandomhooman.json`, `byehi98.jso
 **Non-GitHub patch releases:** `repo_url` accepts either `owner/repo` (GitHub) or a full `https://host/owner/repo` URL. GitHub keeps using its Releases API; other HTTPS hosts are treated as Gitea/Forgejo and read `/api/v1/repos/{owner}/{repo}/releases`. `patches_track: Experimental` (an alias of `Pre-release`) selects releases marked pre-release and falls back to `Stable` with a warning when none exist, while `Stable` selects non-prerelease releases. Non-`Stable` `patches_track` runs enable `--force` automatically when the bundle does not already list the target version. `hoodles`, `kveld9`, and `kveld9-extra` use this to download their `.mpp` bundles directly from Codeberg.
 
 **Legitimate upstream downgrades:** the auto-update config workflow never lowers an app's `stable` version, so a degraded or lagging upstream list cannot regress a config — that is what keeps `piko`'s `twitter-newx` pinned at its manually tracked release while upstream's `patches-list.json` still reports an older one. When upstream deliberately rolls a release back (hxreborn dropped the crashing `3way` 3.1.1 in favour of 3.1.0), set `"allow_downgrade": true` on that app entry and the workflow follows it, syncing `version_codes` to the rolled-back build.
+
+**Matrix workflows need manual app entries:** `piko` and `SysAdminDoc` do not use the standard checkbox/text app selection — they build a hardcoded matrix in their workflow files. New apps for those two ecosystems must be added to the matrix by hand; the auto-update workflow's YAML sync only handles standard checkbox and text-input workflows.
+
+**Custom Local availability:** the `Custom Local` patches track reads `Custom-Patches/<ecosystem>-custom.mpp` from this repository. Only `hoodles`, `hxreborn`, `kveld9`, `kveld9-extra`, `morphe`, and `piko` ship such a file today; for every other ecosystem the track fails fast with "Custom patch not found" until you commit your own bundle under that name.
 
 ### 6. Fill the Source Vault (Optional)
 
@@ -151,7 +155,7 @@ Useful inputs:
 | `force` | Re-downloads even when the same filename already exists in the vault. |
 | `prune_old_versions` | Enabled by default. After a new artifact uploads successfully, removes older artifacts of the same package in the same dataset. Disable it to keep multiple versions. |
 | `no_upload` | Downloads and verifies locally without uploading. |
-| `keep_files` | Keeps staged files after upload, or after `no_upload`. |
+| `keep_files` | Keeps staged files after upload, or after `no_upload`. Files whose upload fails are also left in place for inspection |
 | `strict` | Fails a real run when any selected app cannot be vaulted. |
 
 #### Safety guarantees
@@ -160,7 +164,7 @@ Useful inputs:
 - **Original containers are preserved.** Files stay APK, XAPK, APKM, or APKS; they are not unwrapped, patched, signed, or relabeled.
 - **Tier 0 naming is exact.** Files use `vault_filename()` (`package_version.ext`), so the patcher can find them later.
 - **Existing files are skipped.** Without `force`, the workflow checks the vault inventory before applying `limit`, which lets repeated bounded runs keep advancing.
-- **Pruning is post-upload and metadata-driven.** Uploads are batched; a failed upload leaves both the staged file and every old remote version untouched. Only after a replacement upload succeeds are other files whose `vault_manifest.json` entry has the same `package` removed. Filename prefixes are never trusted for ownership, so `com.foo` cannot accidentally delete `com.foo_bar`. Files without manifest metadata, versions targeted by the same run, and unrelated packages are left alone.
+- **Pruning is post-upload and metadata-driven.** Uploads are batched; a failed upload leaves every old remote version untouched (locally staged files are cleaned up unless `keep_files` is set). Only after a replacement upload succeeds are other files whose `vault_manifest.json` entry has the same `package` removed. Filename prefixes are never trusted for ownership, so `com.foo` cannot accidentally delete `com.foo_bar`. Files without manifest metadata, versions targeted by the same run, and unrelated packages are left alone.
 - **A failed or unreadable manifest disables pruning.** The workflow will not guess which files belong to an app, and it merges new entries instead of replacing the existing manifest.
 - **No guessing.** An enabled app with `"stable": ["any"]` or no concrete version is reported as failed. Add a pin through `custom_version` or set a concrete version in the ecosystem JSON.
 
@@ -243,7 +247,7 @@ Some patch repositories publish CI-only `.mpp` bundles as GitHub Actions artifac
 - Only runs whose head repository is `repo_url` itself are eligible, so fork pull-request artifacts are ignored.
 - If the newest runs have no unexpired artifact, it checks older successful runs.
 - It accepts a ZIP artifact containing an `.mpp` member (Piko's `patches-bundle`) or a raw `.mpp` artifact (Morphe).
-- The artifact is checked against GitHub's SHA-256 digest before use.
+- The artifact is checked against GitHub's SHA-256 digest before use when the artifact exposes one; older artifacts without a digest are accepted with a warning.
 
 Piko exposes this as **Patches Track → Test Artifact**.
 
@@ -259,7 +263,7 @@ This project builds on work from the following developers:
 
 - [**Morphe**](https://github.com/MorpheApp) — Patching CLI and base ecosystem. Licensed under GPLv3.
 - [**crimera**](https://github.com/crimera) — APKMirror bypass technique (header spoofing and Referer injection). Licensed under GPLv3.
-- [**j-hc**](https://github.com/j-hc) — Uptodown and Archive downloader logic. Licensed under GPLv3.
+- [**j-hc**](https://github.com/j-hc) — Archive.org downloader logic. Licensed under GPLv3.
 - [**rushiranpise**](https://github.com/rushiranpise) — WAF/Turnstile detection, Bing fallback, and scraping logic (APKMirror regex and Uptodown validation) from `helper-for-morphe`. Licensed under GPLv3.
 - [**apkeep**](https://github.com/EFForg/apkeep) — Google Play and APKPure download mechanism. Licensed under MIT.
 - [**gplay-apk-downloader**](https://github.com/alltechdev/gplay-apk-downloader) — Google Play `versionCode` fallback downloader mechanism. Licensed under GPLv3.

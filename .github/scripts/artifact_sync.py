@@ -1328,6 +1328,17 @@ def run_sync(args: argparse.Namespace) -> int:
     pruned: list[str] = []
     had_failures = False
 
+    def _write_summary_file() -> None:
+        """Writes the JSON summary when one was requested."""
+        if not args.summary_json:
+            return
+        summary = _build_summary(hf_dataset, args, source_rows, outcomes, pruned)
+        summary_path = Path(args.summary_json)
+        summary_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(summary_path, "w", encoding="utf-8") as handle:
+            json.dump(summary, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+
     with contextlib.ExitStack() as stack:
         if args.keep_files:
             work_dir = out_dir
@@ -1347,6 +1358,7 @@ def run_sync(args: argparse.Namespace) -> int:
             work_dir=work_dir,
         )
         if upload_enabled and not publisher.prepare():
+            _write_summary_file()
             return 1
 
         session = stack.enter_context(requests.Session())
@@ -1530,13 +1542,7 @@ def run_sync(args: argparse.Namespace) -> int:
         finally:
             publisher.flush_manifest()
 
-    if args.summary_json:
-        summary = _build_summary(hf_dataset, args, source_rows, outcomes, pruned)
-        summary_path = Path(args.summary_json)
-        summary_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(summary_path, "w", encoding="utf-8") as handle:
-            json.dump(summary, handle, indent=2, ensure_ascii=False)
-            handle.write("\n")
+    _write_summary_file()
 
     if args.strict and had_failures:
         return 1

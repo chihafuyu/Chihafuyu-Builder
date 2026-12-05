@@ -17,11 +17,13 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 try:
+    from core import version_sort as _version_sort
     from core.repo_url import parse_repo_url
 except ModuleNotFoundError:  # pragma: no cover - direct script execution fallback
     sys.path.insert(
         0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     )
+    from core import version_sort as _version_sort
     from core.repo_url import parse_repo_url
 
 API_PAGE_LIMIT = 50
@@ -30,8 +32,20 @@ API_TIMEOUT = 30
 DOWNLOAD_TIMEOUT = 120
 DOWNLOAD_ATTEMPTS = 3
 DOWNLOAD_BACKOFF_SECONDS = 2.0
-VERSION_HEAD_RE = re.compile(r"^(\d+(?:\.\d+)*)(.*)$")
-VERSION_SPLIT_RE = re.compile(r"[._+-]+")
+# Mirror core.utils.MAX_DOWNLOAD_BYTES: a patch bundle is a few MB, so
+# anything near this bound is a compromised or wrong asset; stop the
+# stream instead of filling the runner disk.
+MAX_DOWNLOAD_BYTES = 1024 * 1024 * 1024
+
+
+class _DownloadTooLargeError(RuntimeError):
+    """Raised when an asset exceeds MAX_DOWNLOAD_BYTES.
+
+    Permanent failure: the retry loop must not re-download an
+    oversized asset (potentially several GiB across attempts).
+    """
+VERSION_HEAD_RE = _version_sort.VERSION_HEAD_RE
+VERSION_SPLIT_RE = _version_sort.VERSION_SPLIT_RE
 ASSET_SEMVER_RE = re.compile(
     r"(?:^|.*[-_.])[vV]?(\d+\.\d+(?:\.\d+)*(?:[-_.+]"
     r"(?:dev|alpha|pre|preview|beta|experimental|exp|rc|snapshot|hotfix|fix)"
@@ -39,16 +53,7 @@ ASSET_SEMVER_RE = re.compile(
     re.IGNORECASE,
 )
 ASSET_INT_RE = re.compile(r"(?:^|.*[-_.])[vV]?(\d+)\Z")
-PRE_STAGE_RANKS = {
-    "dev": 0,
-    "alpha": 1,
-    "pre": 2,
-    "preview": 2,
-    "beta": 3,
-    "experimental": 3,
-    "exp": 3,
-    "rc": 4,
-}
+PRE_STAGE_RANKS = _version_sort.PRE_STAGE_RANKS
 
 
 def _log(message: str) -> None:
@@ -69,37 +74,8 @@ def _error(message: str) -> None:
 
 
 def _version_key(value: str) -> tuple[Any, ...]:
-    """Return a SemVer-aware sortable key for tags such as v2.13.0-experimental.6."""
-    cleaned = value.strip().lstrip("vV").split("+", 1)[0]
-    match = VERSION_HEAD_RE.match(cleaned)
-    if match:
-        base_str, suffix = match.group(1), match.group(2)
-        base_nums = tuple(int(part) for part in base_str.split("."))
-    else:
-        base_nums = ()
-        suffix = cleaned
-
-    suffix_clean = suffix.lstrip("._-")
-    if not suffix_clean:
-        return (base_nums, 1, ())
-
-    tokens: list[tuple[int, int, str]] = []
-    has_prerelease_stage = False
-    for part in VERSION_SPLIT_RE.split(suffix_clean):
-        if not part:
-            continue
-        if part.isdigit():
-            tokens.append((0, int(part), ""))
-            continue
-        lower = part.lower()
-        if lower in PRE_STAGE_RANKS:
-            has_prerelease_stage = True
-            tokens.append((1, PRE_STAGE_RANKS[lower], lower))
-        else:
-            tokens.append((1, 5, lower))
-
-    is_stable = 0 if has_prerelease_stage else 1
-    return (base_nums, is_stable, tuple(tokens))
+    """Return a SemVer-aware sortable key (see core.version_sort)."""
+    return _version_sort.version_key(value)
 
 
 def _parse_repo_url(value: str) -> tuple[str, str, str]:
@@ -305,8 +281,12 @@ def _download_asset_once(
             with os.fdopen(fd, "wb") as handle:
                 for chunk in response.iter_content(chunk_size=1024 * 1024):
                     if chunk:
-                        handle.write(chunk)
                         total += len(chunk)
+                        if total > MAX_DOWNLOAD_BYTES:
+                            raise _DownloadTooLargeError(
+                                "Downloaded patch bundle exceeds size limit"
+                            )
+                        handle.write(chunk)
             if total == 0:
                 raise RuntimeError("Downloaded patch bundle is empty")
             if expected_size and total != expected_size:
@@ -343,6 +323,10 @@ def _download_asset(
         expected_size = int(expected_size) if expected_size is not None else 0
     except (TypeError, ValueError):
         expected_size = 0
+    if expected_size > MAX_DOWNLOAD_BYTES:
+        raise _DownloadTooLargeError(
+            f"Release asset size {expected_size} exceeds download limit"
+        )
 
     output = os.path.abspath(output)
     output_dir = os.path.dirname(output) or "."
@@ -353,6 +337,8 @@ def _download_asset(
         try:
             _download_asset_once(session, url, expected_size, output)
             return
+        except _DownloadTooLargeError:
+            raise
         except (requests.RequestException, RuntimeError) as err:
             last_err = err
             if attempt >= DOWNLOAD_ATTEMPTS:

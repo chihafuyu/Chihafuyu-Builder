@@ -383,9 +383,22 @@ class _FlareSolverrSession:
                 json={"cmd": "sessions.create"},
                 timeout=15,
             )
-            return res.json().get("session", "")
-        except (requests.exceptions.RequestException, ValueError):
+            data = res.json()
+        except (
+            requests.exceptions.RequestException,
+            ValueError,
+            TypeError,
+            AttributeError,
+        ):
             return ""
+        if not isinstance(data, dict):
+            print(
+                f"[WARN] FlareSolverr session create returned unexpected "
+                f"payload type: {type(data).__name__}.",
+                flush=True,
+            )
+            return ""
+        return str(data.get("session") or "")
 
     def get(self, *args: Any, **kwargs: Any) -> requests.Response:
         """Executes GET requests using the appropriate transport layer."""
@@ -419,26 +432,50 @@ class _FlareSolverrSession:
                 timeout=timeout + 15,
             )
             data = res.json()
+            if not isinstance(data, dict):
+                print(
+                    f"[WARN] FlareSolverr returned unexpected payload "
+                    f"type: {type(data).__name__}.",
+                    flush=True,
+                )
+                return _make_dummy_response(status_code=500, text="", url=url)
 
             if data.get("status") == "ok":
                 solution = data.get("solution", {})
+                if not isinstance(solution, dict):
+                    solution = {}
                 html = solution.get("response", "")
                 solved_url = solution.get("url", url)
 
-                for cookie in solution.get("cookies", []):
-                    self.session.cookies.set(
-                        cookie["name"],
-                        cookie["value"],
-                        domain=cookie.get("domain") or None,
-                    )
+                cookies = solution.get("cookies") or []
+                if isinstance(cookies, list):
+                    for cookie in cookies:
+                        if not isinstance(cookie, dict):
+                            continue
+                        name = cookie.get("name")
+                        if not name:
+                            continue
+                        cookie_domain = cookie.get("domain")
+                        if isinstance(cookie_domain, str) and cookie_domain:
+                            self.session.cookies.set(
+                                name,
+                                cookie.get("value", ""),
+                                domain=cookie_domain,
+                            )
+                        else:
+                            # Passing domain=None crashes cookiejar.
+                            self.session.cookies.set(
+                                name, cookie.get("value", "")
+                            )
 
-                if "userAgent" in solution:
+                user_agent = solution.get("userAgent")
+                if user_agent:
                     self.session.headers.update(
-                        {"User-Agent": solution["userAgent"]}
+                        {"User-Agent": str(user_agent)}
                     )
 
                 return _make_dummy_response(
-                    status_code=200, text=html, url=solved_url
+                    status_code=200, text=str(html), url=str(solved_url)
                 )
 
             err_msg = data.get("message", "Unknown FlareSolverr error")
@@ -448,25 +485,37 @@ class _FlareSolverrSession:
             )
             return _make_dummy_response(status_code=403, text="", url=url)
 
-        except (requests.exceptions.RequestException, ValueError) as err:
+        except (
+            requests.exceptions.RequestException,
+            ValueError,
+            TypeError,
+            AttributeError,
+        ) as err:
             print(f"[WARN] FlareSolverr connection failed: {err}", flush=True)
             return _make_dummy_response(status_code=500, text="", url=url)
 
     def close(self) -> None:
         """Destroys proxy session and closes the native requests session."""
-        if self.proxy_session_id:
-            try:
-                requests.post(
-                    self.proxy_url,
-                    json={
-                        "cmd": "sessions.destroy",
-                        "session": self.proxy_session_id,
-                    },
-                    timeout=10,
-                )
-            except (requests.exceptions.RequestException, ValueError):
-                pass
-        self.session.close()
+        try:
+            if self.proxy_session_id:
+                try:
+                    requests.post(
+                        self.proxy_url,
+                        json={
+                            "cmd": "sessions.destroy",
+                            "session": self.proxy_session_id,
+                        },
+                        timeout=10,
+                    )
+                except (
+                    requests.exceptions.RequestException,
+                    ValueError,
+                    TypeError,
+                    AttributeError,
+                ):
+                    pass
+        finally:
+            self.session.close()
 
 
 class ApkmirrorScraper(BaseScraper):
@@ -1456,69 +1505,6 @@ class ApkmirrorScraper(BaseScraper):
             clear_failure_reason(ctx)
             return out, False, "button"
         return None, True, "button"
-
-    def _download_variant(
-        self, ctx: Context, rel_url: str, ver_code: str, force_b: bool
-    ) -> str | None:
-        parsed = self._load_release_page(ctx, rel_url)
-        if not parsed:
-            return None
-
-        soup, rows, final_url = parsed
-        if not self._is_valid_release_page(ctx, soup, rel_url, final_url):
-            set_failure_reason(
-                ctx,
-                f"APKMirror release page did not match {ctx.target_ver}",
-                transient=False,
-            )
-            return None
-
-        if rows:
-            out = self._find_variant_in_rows(ctx, rows, ver_code, force_b)
-            if out and self._verify_downloaded_package(ctx, out):
-                clear_failure_reason(ctx)
-                return out
-            if out:
-                return None
-
-            print(
-                "[WARN] No matching variants found in release table.",
-                flush=True,
-            )
-            if not getattr(ctx, "failure_reason", ""):
-                set_failure_reason(
-                    ctx,
-                    f"APKMirror release found, but no {ctx.arch} variant "
-                    f"matched (vc={ver_code or '?'})",
-                    transient=False,
-                )
-            return None
-
-        dl_btn = soup.find(
-            lambda tag: tag.name == "a"
-            and "downloadButton" in tag.get("class", [])
-            and "variantsButton" not in tag.get("class", [])
-        )
-
-        if dl_btn:
-            out = self._process_variant_page(
-                ctx, rel_url, "bundle" in dl_btn.text.lower()
-            )
-            if out and self._verify_downloaded_package(ctx, out):
-                clear_failure_reason(ctx)
-                return out
-            return None
-
-        print(
-            "[WARN] Release table and fallback download button both missing.",
-            flush=True,
-        )
-        set_failure_reason(
-            ctx,
-            "APKMirror release table and fallback download button missing",
-            transient=True,
-        )
-        return None
 
     def _retry_deferred_candidates(
         self,

@@ -27,8 +27,8 @@ jobs:
       - name: Install Dependencies
         run: |
           set -euo pipefail
-          python -m pip install --upgrade pip
-          python -m pip install huggingface_hub
+          python -m pip install --disable-pip-version-check \
+            "huggingface_hub>=2.4.0,<3"
 
       - name: Execute Wipe Script
         env:

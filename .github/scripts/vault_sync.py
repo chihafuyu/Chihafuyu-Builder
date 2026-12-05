@@ -30,7 +30,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import requests
 
@@ -43,7 +42,7 @@ try:
         HF_REPO_RE,
         resolve_source_dataset_id,
     )
-    from core.utils import _safe_filename, get_scraper, verify_file_hash
+    from core.utils import _safe_filename, get_scraper, sanitize_source_url, verify_file_hash
 except ModuleNotFoundError:  # pragma: no cover - direct script execution fallback
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
@@ -54,7 +53,7 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution fallba
         HF_REPO_RE,
         resolve_source_dataset_id,
     )
-    from core.utils import _safe_filename, get_scraper, verify_file_hash
+    from core.utils import _safe_filename, get_scraper, sanitize_source_url, verify_file_hash
 
 try:
     from huggingface_hub import (
@@ -524,22 +523,7 @@ def _build_plans(
 
 def _sanitize_source_url(url: str) -> str:
     """Drops signed query parameters from provenance URLs before logging."""
-    if not url:
-        return ""
-    try:
-        parsed = urlparse(url)
-    except ValueError:
-        return url.split("?", 1)[0].split("#", 1)[0]
-
-    if not parsed.query:
-        return parsed._replace(fragment="").geturl()
-
-    kept = [
-        (key, value)
-        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
-        if key.lower() in SOURCE_URL_SAFE_QUERY_KEYS
-    ]
-    return urlunparse(parsed._replace(query=urlencode(kept), fragment=""))
+    return sanitize_source_url(url, SOURCE_URL_SAFE_QUERY_KEYS)
 
 
 def _remove_quietly(path: str | None) -> None:
@@ -671,6 +655,21 @@ def _run_verified_scraper(
             source=source,
             label=label,
             scanner_verified=scanner_verified,
+        )
+    except Exception as err:  # pylint: disable=broad-exception-caught
+        # A scraper construction or scrape crash must degrade to an
+        # ordinary failed attempt so the other source (and the rest of
+        # the run) can still proceed instead of aborting the batch.
+        print(
+            f"[WARN] {plan.label}: {label} scraper failed "
+            f"({type(err).__name__}): {err}"
+        )
+        return FetchOutcome(
+            reason=(
+                f"{label} scraper failed "
+                f"({type(err).__name__}): {err}"
+            ),
+            transient=True,
         )
     finally:
         session.close()
@@ -1427,6 +1426,181 @@ def _resolve_runtime(args: argparse.Namespace) -> tuple[str, bool, bool]:
     return token, upload_enabled, apkmirror_available
 
 
+def _execute_attempts(
+    attempts: list[ArtifactPlan],
+    args: argparse.Namespace,
+    out_dir: Path,
+    limiter: RateLimiter,
+    publisher: VaultPublisher,
+    apkmirror_available: bool,
+    results: list[dict[str, Any]],
+    started: float,
+) -> bool:
+    """Processes plans sequentially, flushing upload batches as they fill.
+
+    Returns True when the run stopped early (runtime cap or an
+    unexpected interruption). Pending batches and manifests are
+    flushed from a finally block so downloaded work is not lost
+    when the loop aborts.
+    """
+    pending: dict[str, list[PendingUpload]] = {}
+    pending_bytes: dict[str, int] = {}
+    interrupted = False
+
+    def flush_repo(repo: str) -> None:
+        """Uploads the current batch for one repository.
+
+        Publish failures are recorded on the affected results and the
+        batch is always cleared (finally), so the outer finally-flush
+        never re-attempts the same batch and statuses never go stale.
+        """
+        records = pending.get(repo, [])
+        if not records:
+            return
+        try:
+            uploaded = publisher.publish(repo, records)
+        except Exception as err:
+            print(
+                f"[ERROR] {repo}: batch publish failed "
+                f"({type(err).__name__}): {err}"
+            )
+            for record in records:
+                if 0 <= record.result_index < len(results):
+                    results[record.result_index]["status"] = "failed"
+                    results[record.result_index]["reason"] = (
+                        f"HuggingFace upload failed "
+                        f"({type(err).__name__}): {err}"
+                    )
+                if not publisher.keep_files:
+                    _remove_quietly(record.path)
+            return
+        finally:
+            pending[repo] = []
+            pending_bytes[repo] = 0
+        for record in records:
+            if record.filename in uploaded:
+                results[record.result_index]["status"] = "uploaded"
+                removed = publisher.pruned_versions(repo, record.filename)
+                if removed:
+                    results[record.result_index][
+                        "removed_old_versions"
+                    ] = sorted(removed)
+                if not publisher.keep_files:
+                    _remove_quietly(record.path)
+            else:
+                results[record.result_index]["status"] = "failed"
+                results[record.result_index]["reason"] = "HuggingFace upload failed"
+                if not publisher.keep_files:
+                    _remove_quietly(record.path)
+
+    current_index = -1
+    runtime_capped = False
+    try:
+        for index, plan in enumerate(attempts):
+            current_index = index
+            elapsed = time.monotonic() - started
+            if 0 < args.max_runtime_seconds <= elapsed:
+                interrupted = True
+                runtime_capped = True
+                for remaining in attempts[index:]:
+                    results.append(
+                        _result_for_plan(
+                            remaining,
+                            status="skipped",
+                            reason="max runtime reached",
+                        )
+                    )
+                break
+
+            result_index = len(results)
+            try:
+                result, queued = _process_plan(
+                    plan=plan,
+                    args=args,
+                    out_dir=out_dir,
+                    limiter=limiter,
+                    publisher=publisher,
+                    apkmirror_available=apkmirror_available,
+                    result_index=result_index,
+                )
+            except Exception as err:
+                # One bad plan must not abort the whole sync: record it
+                # as failed and keep going with the remaining plans.
+                print(
+                    f"[ERROR] {plan.label}: unexpected failure "
+                    f"({type(err).__name__}): {err}"
+                )
+                result = _result_for_plan(
+                    plan,
+                    status="failed",
+                    reason=(
+                        f"unexpected {type(err).__name__}: {err}"
+                    ),
+                )
+                queued = None
+            results.append(result)
+
+            if queued is not None:
+                repo = queued.repo
+                pending.setdefault(repo, []).append(queued)
+                pending_bytes[repo] = pending_bytes.get(repo, 0) + result.get(
+                    "size", 0
+                )
+                if (
+                    len(pending[repo]) >= UPLOAD_BATCH_FILES
+                    or pending_bytes[repo] >= UPLOAD_BATCH_BYTES
+                ):
+                    flush_repo(repo)
+
+            if args.delay_seconds > 0 and index < len(attempts) - 1:
+                time.sleep(args.delay_seconds)
+
+        for repo in list(pending):
+            flush_repo(repo)
+    except Exception as err:
+        # Last-resort guard: whatever escaped per-plan handling (for
+        # example a publisher failure during a batch flush) should
+        # still produce a summary instead of a bare traceback.
+        print(
+            f"[ERROR] Vault sync interrupted unexpectedly "
+            f"({type(err).__name__}): {err}"
+        )
+        interrupted = True
+        # Skip the tail already recorded by the max-runtime branch;
+        # appending it here again would duplicate skipped results.
+        if not runtime_capped and 0 <= current_index < len(attempts):
+            for remaining in attempts[current_index + 1:]:
+                results.append(
+                    _result_for_plan(
+                        remaining,
+                        status="skipped",
+                        reason="vault sync interrupted",
+                    )
+                )
+    finally:
+        # Flush whatever is still pending and persist the manifests
+        # even when the loop above aborted; otherwise downloaded
+        # batches are lost and the remote manifest goes stale.
+        for repo in list(pending):
+            try:
+                flush_repo(repo)
+            except Exception as err:
+                print(
+                    f"[WARN] {repo}: final batch flush failed "
+                    f"({type(err).__name__}): {err}"
+                )
+        try:
+            publisher.flush_manifests()
+        except Exception as err:
+            print(
+                f"[WARN] Final manifest flush failed "
+                f"({type(err).__name__}): {err}"
+            )
+
+
+    return interrupted
+
+
 def run(args: argparse.Namespace) -> int:
     """Executes the vault sync and returns a process exit code."""
     started = time.monotonic()
@@ -1586,78 +1760,17 @@ def run(args: argparse.Namespace) -> int:
     if args.limit > 0:
         attempts = attempts[: args.limit]
 
-    pending: dict[str, list[PendingUpload]] = {}
-    pending_bytes: dict[str, int] = {}
     limiter = RateLimiter(delay=0.0)
-    interrupted = False
-
-    def flush_repo(repo: str) -> None:
-        """Uploads the current batch for one repository."""
-        records = pending.get(repo, [])
-        if not records:
-            return
-        uploaded = publisher.publish(repo, records)
-        for record in records:
-            if record.filename in uploaded:
-                results[record.result_index]["status"] = "uploaded"
-                removed = publisher.pruned_versions(repo, record.filename)
-                if removed:
-                    results[record.result_index][
-                        "removed_old_versions"
-                    ] = sorted(removed)
-                if not publisher.keep_files:
-                    _remove_quietly(record.path)
-            else:
-                results[record.result_index]["status"] = "failed"
-                results[record.result_index]["reason"] = "HuggingFace upload failed"
-        pending[repo] = []
-        pending_bytes[repo] = 0
-
-    for index, plan in enumerate(attempts):
-        elapsed = time.monotonic() - started
-        if 0 < args.max_runtime_seconds <= elapsed:
-            interrupted = True
-            for remaining in attempts[index:]:
-                results.append(
-                    _result_for_plan(
-                        remaining,
-                        status="skipped",
-                        reason="max runtime reached",
-                    )
-                )
-            break
-
-        result_index = len(results)
-        result, queued = _process_plan(
-            plan=plan,
-            args=args,
-            out_dir=out_dir,
-            limiter=limiter,
-            publisher=publisher,
-            apkmirror_available=apkmirror_available,
-            result_index=result_index,
-        )
-        results.append(result)
-
-        if queued is not None:
-            repo = queued.repo
-            pending.setdefault(repo, []).append(queued)
-            pending_bytes[repo] = pending_bytes.get(repo, 0) + result.get(
-                "size", 0
-            )
-            if (
-                len(pending[repo]) >= UPLOAD_BATCH_FILES
-                or pending_bytes[repo] >= UPLOAD_BATCH_BYTES
-            ):
-                flush_repo(repo)
-
-        if args.delay_seconds > 0 and index < len(attempts) - 1:
-            time.sleep(args.delay_seconds)
-
-    for repo in list(pending):
-        flush_repo(repo)
-    publisher.flush_manifests()
-
+    interrupted = _execute_attempts(
+        attempts,
+        args,
+        out_dir,
+        limiter,
+        publisher,
+        apkmirror_available,
+        results,
+        started,
+    )
     counts = Counter(result.get("status", "failed") for result in results)
     summary["results"] = results
     summary["counts"] = {

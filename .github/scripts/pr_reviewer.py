@@ -49,7 +49,7 @@ UNAVAILABLE_RETRY_SECONDS = 30
 # Retrying these wastes workflow minutes because the request will
 # never succeed without a code or configuration change.
 NON_RETRYABLE_STATUS = frozenset({400, 401, 403, 405, 422})
-TAG_PATTERN = re.compile(r"<\s*/?\s*pr_diff\s*>", re.IGNORECASE)
+TAG_PATTERN = re.compile(r"<\s*/?\s*pr_diff\b[^>\r\n]*>", re.IGNORECASE)
 
 
 def _sanitize_diff(diff_text: str) -> str:
@@ -216,17 +216,27 @@ def _handle_503(model: str, attempt: int) -> str:
     return "advance"
 
 
-def _handle_429(model: str, resp: requests.Response) -> str:
+def _handle_429(model: str, resp: requests.Response, attempt: int) -> str:
     """Handles a 429 response.
 
-    Returns "retry" for short rate limits (sleep already applied) or
-    "advance" for long quota-exhaustion hints.
+    Returns "retry" for short rate limits with attempts remaining
+    (sleep already applied) or "advance" for long quota-exhaustion
+    hints and when the retry budget is exhausted.
     """
     delay = _parse_retry_delay(resp)
     if delay is not None and delay > RETRY_DELAY_SKIP_SECONDS:
         print(
             f"  [{model}] Quota exhausted "
             f"(retry in ~{delay}s); skipping to next model.",
+            flush=True,
+        )
+        return "advance"
+    if attempt >= MAX_RETRIES:
+        # No attempts remain for this model; sleeping first would only
+        # burn workflow time before the caller moves on anyway.
+        print(
+            f"  [{model}] Rate limited on final attempt; "
+            "trying next model.",
             flush=True,
         )
         return "advance"
@@ -255,7 +265,7 @@ def _classify_status(
     if resp.status_code == 503:
         return _handle_503(model, attempt)
     if resp.status_code == 429:
-        return _handle_429(model, resp)
+        return _handle_429(model, resp, attempt)
     return "ok"
 
 

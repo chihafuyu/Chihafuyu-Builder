@@ -53,6 +53,22 @@ def _build_text_yaml(
     patches_track_options: str = "[Stable, Pre-release, Custom Local]",
 ) -> str:
     """Generates the text-based YAML structure."""
+    # Legacy workflows may predate the HF_SOURCE_DATASET_ID pass-through;
+    # the call-patcher block is preserved verbatim, so backfill the
+    # secret mapping here instead of migrating the omission forward.
+    if "HF_SOURCE_DATASET_ID:" not in call_patcher_block:
+        call_patcher_block = re.sub(
+            r"^([ ]+)HF_DATASET_ID:.*$",
+            lambda m: (
+                m.group(0)
+                + "\n"
+                + m.group(1)
+                + "HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}"
+            ),
+            call_patcher_block,
+            count=1,
+            flags=re.MULTILINE,
+        )
     return f"""---
 name: {workflow_name}
 
@@ -251,6 +267,11 @@ jobs:
           }} >> "$GITHUB_OUTPUT"
 
 {call_patcher_block}"""
+
+
+# Public alias so auto_update_config can reuse the single template
+# implementation instead of maintaining a second copy of the YAML.
+build_text_yaml = _build_text_yaml
 
 
 def _resolve_ecosystem_name(content: str, yaml_path: str) -> str:
