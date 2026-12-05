@@ -1579,6 +1579,7 @@ def main():
             fetched_ecosystems.append((config_path, stable_data, info))
 
     any_change = False
+    failed_ecosystems: list[str] = []
     for config_path, stable_data, info in fetched_ecosystems:
         ignore_pkgs = info.get("ignore_packages", [])
         ignore_pts = info.get("ignore_patches", [])
@@ -1602,10 +1603,21 @@ def main():
         except Exception as err:  # pylint: disable=broad-exception-caught
             # One broken ecosystem must not abort updates for the rest;
             # the failing config is left untouched (writes are atomic).
+            # The failure is still surfaced: the run exits nonzero at
+            # the end so CI does not silently mask a persistent break.
+            failed_ecosystems.append(config_path)
             print(
-                f"  -> Failed to update {config_path}: "
-                f"{type(err).__name__}: {err}. Continuing."
+                f"::error::Failed to update {config_path}: "
+                f"{type(err).__name__}: {err}. Continuing with the "
+                "remaining ecosystems."
             )
+
+    if failed_ecosystems:
+        print(
+            f"::error::{len(failed_ecosystems)} ecosystem(s) failed "
+            f"to update: {', '.join(failed_ecosystems)}"
+        )
+        sys.exit(1)
 
     if not any_change:
         print("No updates found across all ecosystems.")

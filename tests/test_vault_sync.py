@@ -14,6 +14,7 @@ import struct
 import sys
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -478,6 +479,136 @@ def test_run_continues_after_unexpected_plan_failure(tmp_path, monkeypatch):
     assert "unexpected RuntimeError" in by_app["aaa"]["reason"]
     assert by_app["bbb"]["status"] == "failed"
     assert by_app["bbb"]["reason"] == "simulated download failure"
+
+
+def _pending_plan(app_key, package, tmp_path):
+    """Builds a minimal ArtifactPlan plus its staged file for loop tests."""
+    staged = tmp_path / f"{package}_1.0.0.apk"
+    staged.write_bytes(b"PK\x03\x04fake")
+    return VAULT.ArtifactPlan(
+        repo="owner/vault",
+        package=package,
+        version_raw="1.0.0",
+        version_name="1.0.0",
+        filename_stem=f"{package}_1.0.0",
+        app_key=app_key,
+        ecosystem="eco",
+        app_data={"package": package},
+    ), staged
+
+
+def test_execute_attempts_publish_failure_marks_failed_without_retry(
+    tmp_path, monkeypatch
+):
+    """A raising publish marks its batch failed once; finally must not retry it."""
+    plan_a, staged_a = _pending_plan("aaa", "com.example.aaa", tmp_path)
+    plan_b, staged_b = _pending_plan("bbb", "com.example.bbb", tmp_path)
+    staged = {"aaa": staged_a, "bbb": staged_b}
+    publish_calls = []
+
+    def fake_process_plan(plan, **kwargs):
+        result = VAULT._result_for_plan(
+            plan, status="downloaded", filename=f"{plan.package}_1.0.0.apk"
+        )
+        pending = VAULT.PendingUpload(
+            path=str(staged[plan.app_key]),
+            filename=f"{plan.package}_1.0.0.apk",
+            repo=plan.repo,
+            metadata={},
+            result_index=kwargs["result_index"],
+        )
+        return result, pending
+
+    def failing_publish(repo, records):
+        publish_calls.append([record.filename for record in records])
+        raise RuntimeError("publish boom")
+
+    publisher = SimpleNamespace(
+        publish=failing_publish,
+        pruned_versions=lambda repo, filename: set(),
+        keep_files=True,
+        flush_manifests=lambda: None,
+    )
+    monkeypatch.setattr(VAULT, "_process_plan", fake_process_plan)
+    results = []
+    args = SimpleNamespace(max_runtime_seconds=0, delay_seconds=0)
+    interrupted = VAULT._execute_attempts(
+        [plan_a, plan_b],
+        args,
+        tmp_path,
+        VAULT.RateLimiter(0.0),
+        publisher,
+        False,
+        results,
+        0.0,
+    )
+    assert interrupted is False
+    # Exactly one publish attempt for the batch: the finally-flush is
+    # a no-op because the failed batch was already cleared and marked.
+    assert publish_calls == [
+        ["com.example.aaa_1.0.0.apk", "com.example.bbb_1.0.0.apk"]
+    ]
+    assert [r["status"] for r in results] == ["failed", "failed"]
+    assert all("publish boom" in r["reason"] for r in results)
+
+
+def test_execute_attempts_no_duplicate_skipped_on_cap_and_flush_failure(
+    tmp_path, monkeypatch
+):
+    """Max-runtime tail stays single even when the final flush raises."""
+    plans = [
+        _pending_plan(key, f"com.example.{key}", tmp_path)[0]
+        for key in ("aaa", "bbb", "ccc")
+    ]
+    stages = {
+        plan.app_key: tmp_path / f"{plan.package}_1.0.0.apk"
+        for plan in plans
+    }
+
+    def fake_process_plan(plan, **kwargs):
+        result = VAULT._result_for_plan(
+            plan, status="downloaded", filename=f"{plan.package}_1.0.0.apk"
+        )
+        pending = VAULT.PendingUpload(
+            path=str(stages[plan.app_key]),
+            filename=f"{plan.package}_1.0.0.apk",
+            repo=plan.repo,
+            metadata={},
+            result_index=kwargs["result_index"],
+        )
+        return result, pending
+
+    def exploding_pruned(repo, filename):
+        raise RuntimeError("prune lookup boom")
+
+    publisher = SimpleNamespace(
+        publish=lambda repo, records: {r.filename for r in records},
+        pruned_versions=exploding_pruned,
+        keep_files=True,
+        flush_manifests=lambda: None,
+    )
+    monkeypatch.setattr(VAULT, "_process_plan", fake_process_plan)
+    ticks = iter([1001.0, 1100.0])
+    monkeypatch.setattr(VAULT.time, "monotonic", lambda: next(ticks))
+    results = []
+    args = SimpleNamespace(max_runtime_seconds=60, delay_seconds=0)
+    interrupted = VAULT._execute_attempts(
+        plans,
+        args,
+        tmp_path,
+        VAULT.RateLimiter(0.0),
+        publisher,
+        False,
+        results,
+        1000.0,
+    )
+    assert interrupted is True
+    assert [r["app"] for r in results] == ["aaa", "bbb", "ccc"]
+    skipped = [r for r in results if r["status"] == "skipped"]
+    assert [r["reason"] for r in skipped] == [
+        "max runtime reached",
+        "max runtime reached",
+    ]
 
 
 def test_build_plans_app_filters_and_repo_override(tmp_path):

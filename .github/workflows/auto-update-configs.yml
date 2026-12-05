@@ -34,6 +34,9 @@ jobs:
         run: python .github/scripts/auto_update_config.py
 
       - name: Create Pull Request
+        # Updates from healthy ecosystems should still become a PR
+        # even when the script exits nonzero for a failed one.
+        if: ${{ !cancelled() }}
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GH_PAT }}

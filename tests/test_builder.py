@@ -292,22 +292,34 @@ def test_main_aborts_without_ecosystems(monkeypatch):
 
 
 def test_main_continues_when_one_ecosystem_update_crashes(monkeypatch):
-    """A crashing ecosystem update is logged and skipped, not fatal."""
-    def _boom(*_args):
-        raise RuntimeError("boom")
+    """Later ecosystems still process, but the run exits nonzero at the end."""
+    calls = []
+
+    def fake_update(config_path, *_args):
+        calls.append(config_path)
+        if "broken" in config_path:
+            raise RuntimeError("boom")
+        return False, [], {}
 
     monkeypatch.setattr(
         AUTO_CONFIG,
         "load_ecosystems",
-        lambda: {"/tmp/broken.json": {"url": "https://example/x.json"}},
+        lambda: {
+            "/tmp/broken.json": {"url": "https://example/x.json"},
+            "/tmp/healthy.json": {"url": "https://example/y.json"},
+        },
     )
     monkeypatch.setattr(
         AUTO_CONFIG, "_process_ecosystem", lambda *_a: {"patches": []}
     )
-    monkeypatch.setattr(AUTO_CONFIG, "update_config", _boom)
+    monkeypatch.setattr(AUTO_CONFIG, "update_config", fake_update)
+    monkeypatch.setattr(
+        AUTO_CONFIG, "_sync_workflow_and_toml", lambda *_a, **_k: False
+    )
     with pytest.raises(SystemExit) as exc_info:
         AUTO_CONFIG.main()
-    assert exc_info.value.code == 0
+    assert exc_info.value.code == 1
+    assert calls == ["/tmp/broken.json", "/tmp/healthy.json"]
 
 
 def test_termux_keystore_defaults_do_not_clobber_env():
@@ -722,6 +734,20 @@ def test_sync_workflow_and_toml_creates_toml_for_text_input(
     content = toml_path.read_text(encoding="utf-8")
     assert '"alpha" = true' in content
     assert '"beta" = false' in content
+
+
+def test_build_text_yaml_backfills_hf_source_dataset_id():
+    """Legacy call blocks gain the source-vault secret pass-through once."""
+    block = (
+        "  call-patcher:\n"
+        "    secrets:\n"
+        "      HF_DATASET_ID: ${{ secrets.HF_DATASET_ID }}\n"
+    )
+    out = CONVERT_TO_TEXT._build_text_yaml("eco", block, "Eco Patcher")
+    assert out.count("HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}") == 1
+    already = block + "      HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}\n"
+    out2 = CONVERT_TO_TEXT._build_text_yaml("eco", already, "Eco Patcher")
+    assert out2.count("HF_SOURCE_DATASET_ID:") == 1
 
 
 def test_convert_workflow_repairs_toml_for_text_input(tmp_path, monkeypatch):
@@ -1768,6 +1794,8 @@ def test_pr_reviewer_sanitizes_attributed_pr_diff_tags():
     sanitized = reviewer._sanitize_diff(diff)
     assert "<pr_diff" not in sanitized
     assert sanitized.count("[REDACTED_TAG]") == 4
+    # Replacement (not removal) means nested spoofs cannot reassemble.
+    assert "<pr_diff" not in reviewer._sanitize_diff("<pr_<pr_diff>diff>")
 
 
 def test_pr_reviewer_429_on_final_attempt_does_not_sleep(monkeypatch):

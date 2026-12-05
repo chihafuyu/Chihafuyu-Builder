@@ -1448,11 +1448,33 @@ def _execute_attempts(
     interrupted = False
 
     def flush_repo(repo: str) -> None:
-        """Uploads the current batch for one repository."""
+        """Uploads the current batch for one repository.
+
+        Publish failures are recorded on the affected results and the
+        batch is always cleared (finally), so the outer finally-flush
+        never re-attempts the same batch and statuses never go stale.
+        """
         records = pending.get(repo, [])
         if not records:
             return
-        uploaded = publisher.publish(repo, records)
+        try:
+            uploaded = publisher.publish(repo, records)
+        except Exception as err:
+            print(
+                f"[ERROR] {repo}: batch publish failed "
+                f"({type(err).__name__}): {err}"
+            )
+            for record in records:
+                if 0 <= record.result_index < len(results):
+                    results[record.result_index]["status"] = "failed"
+                    results[record.result_index]["reason"] = (
+                        f"HuggingFace upload failed "
+                        f"({type(err).__name__}): {err}"
+                    )
+            return
+        finally:
+            pending[repo] = []
+            pending_bytes[repo] = 0
         for record in records:
             if record.filename in uploaded:
                 results[record.result_index]["status"] = "uploaded"
@@ -1466,16 +1488,16 @@ def _execute_attempts(
             else:
                 results[record.result_index]["status"] = "failed"
                 results[record.result_index]["reason"] = "HuggingFace upload failed"
-        pending[repo] = []
-        pending_bytes[repo] = 0
 
     current_index = -1
+    runtime_capped = False
     try:
         for index, plan in enumerate(attempts):
             current_index = index
             elapsed = time.monotonic() - started
             if 0 < args.max_runtime_seconds <= elapsed:
                 interrupted = True
+                runtime_capped = True
                 for remaining in attempts[index:]:
                     results.append(
                         _result_for_plan(
@@ -1540,7 +1562,9 @@ def _execute_attempts(
             f"({type(err).__name__}): {err}"
         )
         interrupted = True
-        if 0 <= current_index < len(attempts):
+        # Skip the tail already recorded by the max-runtime branch;
+        # appending it here again would duplicate skipped results.
+        if not runtime_capped and 0 <= current_index < len(attempts):
             for remaining in attempts[current_index + 1:]:
                 results.append(
                     _result_for_plan(
