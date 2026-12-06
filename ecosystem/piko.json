@@ -58,7 +58,23 @@
                 "allowed_patch_names": [
                     "Disable Play Store updates"
                 ],
-                "options_override": {},
+                "options_override": {
+                    "NewX: Browse tweet object": {
+                        "enabled": false
+                    },
+                    "NewX: Clone": {
+                        "enabled": false
+                    },
+                    "NewX: Hide post dividers": {
+                        "enabled": false
+                    },
+                    "NewX: Restore Twitter branding": {
+                        "enabled": false
+                    },
+                    "NewX: Server error logging": {
+                        "enabled": false
+                    }
+                },
                 "force_bundle": true
             }
         }

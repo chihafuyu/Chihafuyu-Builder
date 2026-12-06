@@ -23,7 +23,7 @@
                 "package": "com.chess",
                 "search_term": "Chess.com",
                 "stable": [
-                    "4.10.27-googleplay"
+                    "4.10.33-googleplay"
                 ],
                 "beta": [],
                 "strip": true,
@@ -84,7 +84,7 @@
                 "package": "com.teslacoilsw.launcher",
                 "search_term": "Nova Launcher",
                 "stable": [
-                    "90200 (9.0.2)"
+                    "90500 (9.0.5)"
                 ],
                 "beta": [],
                 "strip": true,
@@ -95,10 +95,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "90200",
-                    "armeabi-v7a": "90200",
-                    "x86_64": "90200",
-                    "x86": "90200"
+                    "arm64-v8a": "90500",
+                    "armeabi-v7a": "90500",
+                    "x86_64": "90500",
+                    "x86": "90500"
                 }
             },
             "nyt-games": {

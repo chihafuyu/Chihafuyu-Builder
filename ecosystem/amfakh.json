@@ -44,17 +44,17 @@
                 "package": "com.atlassian.android.confluence.core",
                 "search_term": "Confluence",
                 "stable": [
-                    "5.26.1.1"
+                    "5.27.0.26"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "5260101",
-                    "armeabi-v7a": "5260101",
-                    "x86_64": "5260101",
-                    "x86": "5260101"
+                    "arm64-v8a": "5270026",
+                    "armeabi-v7a": "5270026",
+                    "x86_64": "5270026",
+                    "x86": "5270026"
                 },
                 "force_bundle": true
             },
@@ -97,7 +97,7 @@
                 "package": "com.dundunstudio.autoplay",
                 "search_term": "DoDo Music",
                 "stable": [
-                    "2.0.20"
+                    "2.0.24"
                 ],
                 "beta": [],
                 "strip": true,
@@ -108,10 +108,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "259",
-                    "armeabi-v7a": "259",
-                    "x86_64": "259",
-                    "x86": "259"
+                    "arm64-v8a": "263",
+                    "armeabi-v7a": "263",
+                    "x86_64": "263",
+                    "x86": "263"
                 },
                 "force_bundle": true
             },
@@ -136,17 +136,17 @@
                 "package": "com.jeremysteckling.facerrel",
                 "search_term": "Facer",
                 "stable": [
-                    "7.0.82_11172254_wear_receiver.watch"
+                    "7.0.83_11172774_wear_receiver.watch"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "11172254",
-                    "armeabi-v7a": "11172254",
-                    "x86_64": "11172254",
-                    "x86": "11172254"
+                    "arm64-v8a": "11172774",
+                    "armeabi-v7a": "11172774",
+                    "x86_64": "11172774",
+                    "x86": "11172774"
                 },
                 "force_bundle": true
             },
@@ -154,17 +154,17 @@
                 "package": "com.dinoster.flipside",
                 "search_term": "FlipSide",
                 "stable": [
-                    "2.0"
+                    "2.1.1"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "85",
-                    "armeabi-v7a": "85",
-                    "x86_64": "85",
-                    "x86": "85"
+                    "arm64-v8a": "88",
+                    "armeabi-v7a": "88",
+                    "x86_64": "88",
+                    "x86": "88"
                 },
                 "force_bundle": true
             },
@@ -247,35 +247,52 @@
                 "package": "com.idntimes.idntimes",
                 "search_term": "IDN",
                 "stable": [
-                    "6.70.0"
+                    "6.70.1"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "2318",
-                    "armeabi-v7a": "2318",
-                    "x86_64": "2318",
-                    "x86": "2318"
+                    "arm64-v8a": "2323",
+                    "armeabi-v7a": "2323",
+                    "x86_64": "2323",
+                    "x86": "2323"
                 },
                 "force_bundle": true
+            },
+            "ion-tv": {
+                "package": "com.ion.tv",
+                "search_term": "Ion TV",
+                "stable": [
+                    "1.1.11"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "22",
+                    "armeabi-v7a": "22",
+                    "x86_64": "22",
+                    "x86": "22"
+                }
             },
             "jira": {
                 "package": "com.atlassian.android.jira.core",
                 "search_term": "Jira",
                 "stable": [
-                    "2026.23.5"
+                    "2026.23.6"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "202616102",
-                    "armeabi-v7a": "202616102",
-                    "x86_64": "202616102",
-                    "x86": "202616102"
+                    "arm64-v8a": "202616107",
+                    "armeabi-v7a": "202616107",
+                    "x86_64": "202616107",
+                    "x86": "202616107"
                 },
                 "force_bundle": true
             },
@@ -305,7 +322,7 @@
                 "package": "com.linkedin.android",
                 "search_term": "LinkedIn",
                 "stable": [
-                    "4.1.1280"
+                    "4.1.1281"
                 ],
                 "beta": [],
                 "strip": true,
@@ -329,10 +346,10 @@
                 },
                 "force_bundle": true,
                 "version_codes": {
-                    "arm64-v8a": "218800",
-                    "armeabi-v7a": "218800",
-                    "x86_64": "218800",
-                    "x86": "218800"
+                    "arm64-v8a": "218900",
+                    "armeabi-v7a": "218900",
+                    "x86_64": "218900",
+                    "x86": "218900"
                 }
             },
             "mazii-japanese-dictionary": {
@@ -361,7 +378,7 @@
                 "package": "com.bitsmedia.android.muslimpro",
                 "search_term": "Muslim Pro",
                 "stable": [
-                    "17.11"
+                    "17.12"
                 ],
                 "beta": [],
                 "strip": true,
@@ -372,10 +389,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "1711000201",
-                    "armeabi-v7a": "1711000201",
-                    "x86_64": "1711000201",
-                    "x86": "1711000201"
+                    "arm64-v8a": "1712000501",
+                    "armeabi-v7a": "1712000501",
+                    "x86_64": "1712000501",
+                    "x86": "1712000501"
                 },
                 "force_bundle": true
             },
@@ -441,7 +458,7 @@
                 "package": "mobi.eup.easygerman",
                 "search_term": "Todaii: Learn German A1-C1",
                 "stable": [
-                    "2.8.3"
+                    "2.8.4"
                 ],
                 "beta": [],
                 "strip": true,
@@ -452,10 +469,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "214",
-                    "armeabi-v7a": "214",
-                    "x86_64": "214",
-                    "x86": "214"
+                    "arm64-v8a": "215",
+                    "armeabi-v7a": "215",
+                    "x86_64": "215",
+                    "x86": "215"
                 },
                 "force_bundle": true
             },

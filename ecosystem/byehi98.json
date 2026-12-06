@@ -117,7 +117,7 @@
                 "package": "com.notdoppler.crashofcars",
                 "search_term": "Crash of Cars",
                 "stable": [
-                    "1.9.36"
+                    "1.9.37"
                 ],
                 "beta": [],
                 "strip": true,
@@ -278,13 +278,17 @@
                 "package": "com.overthetopgames.fancypants",
                 "search_term": "Fancy Pants Adventures",
                 "stable": [
-                    "1.0.50"
+                    "1.0.52"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
-                "force_bundle": true
+                "force_bundle": true,
+                "version_codes": {
+                    "arm64-v8a": "70",
+                    "armeabi-v7a": "70"
+                }
             },
             "fr-legends": {
                 "package": "com.fengiiley.frlegends",
@@ -401,7 +405,7 @@
                 "package": "com.sidheinteractive.sif.DR",
                 "search_term": "Into the Dead",
                 "stable": [
-                    "2.9.5"
+                    "2.9.6"
                 ],
                 "beta": [],
                 "strip": true,
@@ -461,7 +465,7 @@
                 "package": "com.grandgames.magicsort",
                 "search_term": "Magic Sort",
                 "stable": [
-                    "0.0.3536"
+                    "0.0.3580"
                 ],
                 "beta": [],
                 "strip": true,
@@ -568,7 +572,7 @@
                 "package": "com.miniclip.plagueinc",
                 "search_term": "Plague Inc.",
                 "stable": [
-                    "1.27.5"
+                    "1.28.2"
                 ],
                 "beta": [],
                 "strip": true,
@@ -624,6 +628,18 @@
                 "options_override": {},
                 "force_bundle": true
             },
+            "shadow-fight-2": {
+                "package": "com.nekki.shadowfight",
+                "search_term": "Shadow Fight 2",
+                "stable": [
+                    "2.46.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
             "shooty-skies": {
                 "package": "com.mightygamesgroup.shootyskies",
                 "search_term": "Shooty Skies",
@@ -651,12 +667,13 @@
                 "package": "com.mediocre.smashhit",
                 "search_term": "Smash Hit",
                 "stable": [
-                    "1.5.14"
+                    "1.5.15"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {}
+                "options_override": {},
+                "force_bundle": true
             },
             "sonic-dash-run": {
                 "package": "com.sega.sonicdash",
@@ -674,7 +691,7 @@
                 "package": "com.outfit7.movingeye.swampattack",
                 "search_term": "Swamp Attack",
                 "stable": [
-                    "4.9.0.0"
+                    "4.9.1.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -703,7 +720,11 @@
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {}
+                "options_override": {
+                    "Swift Backup Unencrypted Backups": {
+                        "enabled": false
+                    }
+                }
             },
             "swordigo": {
                 "package": "com.touchfoo.swordigo",
@@ -732,7 +753,7 @@
                 "package": "com.playdigious.tmnt",
                 "search_term": "TMNT: Shredder's Revenge",
                 "stable": [
-                    "1.2.20"
+                    "1.2.22"
                 ],
                 "beta": [],
                 "strip": true,
@@ -779,19 +800,23 @@
                 "package": "com.nekki.vector",
                 "search_term": "Vector",
                 "stable": [
-                    "2.10.2"
+                    "3.1.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {},
+                "options_override": {
+                    "Extract native libs (emulator)": {
+                        "enabled": false
+                    }
+                },
                 "force_bundle": true
             },
             "vita-mahjong": {
                 "package": "com.vitastudio.mahjong",
                 "search_term": "Vita Mahjong",
                 "stable": [
-                    "3.48.0"
+                    "3.50.1"
                 ],
                 "beta": [],
                 "strip": true,
