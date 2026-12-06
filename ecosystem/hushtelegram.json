@@ -5,7 +5,7 @@
                 "package": "org.telegram.plus",
                 "search_term": "Plus Messenger",
                 "stable": [
-                    "13.2.2.1"
+                    "13.4.3.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -22,14 +22,14 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "22710"
+                    "arm64-v8a": "22790"
                 }
             },
             "telegram": {
                 "package": "org.telegram.messenger",
                 "search_term": "Telegram",
                 "stable": [
-                    "13.3.1"
+                    "13.4.4"
                 ],
                 "beta": [],
                 "strip": true,
@@ -49,18 +49,18 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "73461"
+                    "arm64-v8a": "74071"
                 }
             },
             "telegram-web": {
                 "package": "org.telegram.messenger.web",
                 "search_term": "Telegram Web",
                 "stable": [
-                    "13.3.1"
+                    "13.4.4"
                 ],
                 "beta": [],
                 "version_codes": {
-                    "arm64-v8a": "73469"
+                    "arm64-v8a": "74079"
                 },
                 "strip": true,
                 "archive_id": "ZeNiX",

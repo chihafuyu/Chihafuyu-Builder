@@ -849,17 +849,17 @@
                 "package": "jp.co.celsys.clipstudiopaint.googleplay",
                 "search_term": "Clip Studio Paint",
                 "stable": [
-                    "5.1.4"
+                    "5.2.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "260903140",
-                    "armeabi-v7a": "260903140",
-                    "x86_64": "260903140",
-                    "x86": "260903140"
+                    "arm64-v8a": "261125160",
+                    "armeabi-v7a": "261125160",
+                    "x86_64": "261125160",
+                    "x86": "261125160"
                 },
                 "force_bundle": true
             },
@@ -1381,6 +1381,24 @@
                     "armeabi-v7a": "11",
                     "x86_64": "11",
                     "x86": "11"
+                },
+                "force_bundle": true
+            },
+            "glassify": {
+                "package": "com.mahmoudzadah.glassifywidgets",
+                "search_term": "Glassify",
+                "stable": [
+                    "1.7.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "344",
+                    "armeabi-v7a": "344",
+                    "x86_64": "344",
+                    "x86": "344"
                 },
                 "force_bundle": true
             },
@@ -2483,12 +2501,6 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
-                "version_codes": {
-                    "arm64-v8a": "4197427",
-                    "armeabi-v7a": "4197427",
-                    "x86_64": "4197427",
-                    "x86": "4197427"
-                },
                 "force_bundle": true
             },
             "ok": {
@@ -4011,13 +4023,10 @@
                     "Remove locked Plus items": {
                         "enabled": false
                     },
-                    "Hide navigation buttons": {
-                        "enabled": true,
-                        "options": {
-                            "hideCalls": false
-                        }
-                    },
                     "Hide Polish message": {
+                        "enabled": false
+                    },
+                    "Floating navigation bar": {
                         "enabled": false
                     }
                 },
