@@ -5,11 +5,11 @@
                 "package": "com.facebook.katana",
                 "search_term": "Facebook",
                 "stable": [
-                    "588.0.0.42.55"
+                    "589.0.0.103.55"
                 ],
                 "version_codes": {
-                    "arm64-v8a": "707615136",
-                    "armeabi-v7a": "707615135"
+                    "arm64-v8a": "707827137",
+                    "armeabi-v7a": "707827136"
                 },
                 "force_bundle": true,
                 "strip": true,
@@ -1633,7 +1633,8 @@
                             "hide_live_ping": false,
                             "hide_live_latency": false,
                             "hide_live_download_speed": false,
-                            "live_window_share": false
+                            "live_window_share": false,
+                            "live_preview_no_highlight": false
                         }
                     },
                     "Lift text length limits": {
@@ -2233,6 +2234,21 @@
                             "background_play": false,
                             "background_play_menu": false,
                             "background_replay": false
+                        }
+                    },
+                    "Double-tap controls": {
+                        "enabled": true,
+                        "options": {
+                            "double_tap_split_zones": false
+                        }
+                    },
+                    "Remember clear display": {
+                        "enabled": true,
+                        "options": {
+                            "automatic_clear_display": false,
+                            "tap_shows_cleared_controls": false,
+                            "clear_display_fade_out": false,
+                            "clear_display": false
                         }
                     }
                 },

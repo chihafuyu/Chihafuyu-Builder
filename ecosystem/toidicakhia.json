@@ -81,6 +81,27 @@
                     },
                     "Unsend any message": {
                         "enabled": false
+                    },
+                    "Custom font": {
+                        "enabled": false
+                    },
+                    "Default quick reaction": {
+                        "enabled": false
+                    },
+                    "Force-silent shutter": {
+                        "enabled": false
+                    },
+                    "Gold colour": {
+                        "enabled": false
+                    },
+                    "Keep deleted Lockets": {
+                        "enabled": false
+                    },
+                    "Keep unsent messages": {
+                        "enabled": false
+                    },
+                    "Widget refresh interval": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
