@@ -105,7 +105,7 @@
                 "package": "com.ss.android.ttmd.video",
                 "search_term": "PineDrama - Short Dramas",
                 "stable": [
-                    "48.0.3"
+                    "48.0.4"
                 ],
                 "beta": [],
                 "strip": true,
@@ -566,7 +566,8 @@
                     "Settings": {
                         "enabled": true,
                         "options": {
-                            "hide_settings_row": false
+                            "hide_settings_row": false,
+                            "settings_as_list": false
                         }
                     },
                     "Show LIVE search": {
@@ -658,7 +659,8 @@
                             "force_dub": false,
                             "force_original_dub": false,
                             "hide_no_preferred_subtitle": false,
-                            "hide_no_preferred_dub": false
+                            "hide_no_preferred_dub": false,
+                            "original_sound_track": false
                         }
                     },
                     "Translate comments": {
@@ -698,10 +700,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2024800030",
-                    "armeabi-v7a": "2024800030",
-                    "x86": "2024800030",
-                    "x86_64": "2024800030"
+                    "arm64-v8a": "2024800040",
+                    "armeabi-v7a": "2024800040",
+                    "x86": "2024800040",
+                    "x86_64": "2024800040"
                 },
                 "force_bundle": true
             },
@@ -709,11 +711,11 @@
                 "package": "com.pinterest",
                 "search_term": "Pinterest",
                 "stable": [
-                    "14.45.0"
+                    "14.46.0"
                 ],
                 "beta": [],
                 "version_codes": {
-                    "arm64-v8a": "14458020"
+                    "arm64-v8a": "14468010"
                 },
                 "strip": true,
                 "force_bundle": false,
@@ -734,7 +736,7 @@
                 "package": "org.telegram.plus",
                 "search_term": "Plus Messenger",
                 "stable": [
-                    "13.2.2.1"
+                    "13.4.3.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -751,14 +753,14 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "22710"
+                    "arm64-v8a": "22790"
                 }
             },
             "telegram": {
                 "package": "org.telegram.messenger",
                 "search_term": "Telegram",
                 "stable": [
-                    "13.3.1"
+                    "13.4.4"
                 ],
                 "beta": [],
                 "strip": true,
@@ -778,18 +780,18 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "73461"
+                    "arm64-v8a": "74071"
                 }
             },
             "telegram-web": {
                 "package": "org.telegram.messenger.web",
                 "search_term": "Telegram Web",
                 "stable": [
-                    "13.3.1"
+                    "13.4.4"
                 ],
                 "beta": [],
                 "version_codes": {
-                    "arm64-v8a": "73469"
+                    "arm64-v8a": "74079"
                 },
                 "strip": true,
                 "archive_id": "ZeNiX",
@@ -843,7 +845,7 @@
                 "package": "com.zhiliaoapp.musically",
                 "search_term": "TikTok",
                 "stable": [
-                    "48.0.4"
+                    "48.1.3"
                 ],
                 "beta": [],
                 "strip": true,
@@ -1122,7 +1124,8 @@
                             "confirm_like": false,
                             "confirm_comment_like": false,
                             "confirm_story_like": false,
-                            "confirm_quick_repost": false
+                            "confirm_quick_repost": false,
+                            "count_likes_follows": false
                         }
                     },
                     "Copy bio and IDs": {
@@ -1325,7 +1328,8 @@
                             "ghost_hide_online_status": false,
                             "ghost_hide_live_views": false,
                             "ghost_local_likes": false,
-                            "ghost_live_double_tap": false
+                            "ghost_live_double_tap": false,
+                            "ghost_private_links": false
                         }
                     },
                     "Hide CAPTCHA popups": {
@@ -1418,7 +1422,8 @@
                             "hide_inbox_suggested_stories": false,
                             "hide_inbox_widget_guide": false,
                             "keep_chat_place": false,
-                            "hide_inbox_contacts": false
+                            "hide_inbox_contacts": false,
+                            "hide_inbox_thoughts": false
                         }
                     },
                     "Hide inbox stories": {
@@ -2031,13 +2036,19 @@
                         "options": {
                             "creator_playlists": false
                         }
+                    },
+                    "Schedule posts": {
+                        "enabled": true,
+                        "options": {
+                            "schedule_posts": false
+                        }
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2024800040",
-                    "armeabi-v7a": "2024800040",
-                    "x86": "2024800040",
-                    "x86_64": "2024800040"
+                    "arm64-v8a": "2024801030",
+                    "armeabi-v7a": "2024801030",
+                    "x86": "2024801030",
+                    "x86_64": "2024801030"
                 }
             },
             "tiktok-lite": {
@@ -2172,7 +2183,8 @@
                             "ghost_hide_online_status": false,
                             "ghost_hide_live_views": false,
                             "ghost_local_likes": false,
-                            "ghost_live_double_tap": false
+                            "ghost_live_double_tap": false,
+                            "ghost_private_links": false
                         }
                     },
                     "SIM spoof": {
@@ -2235,14 +2247,14 @@
                 "package": "com.tumblr",
                 "search_term": "Tumblr",
                 "stable": [
-                    "47.3.0.110"
+                    "47.4.1.100"
                 ],
                 "beta": [],
                 "version_codes": {
-                    "arm64-v8a": "1470300110",
-                    "armeabi-v7a": "1470300110",
-                    "x86": "1470300110",
-                    "x86_64": "1470300110"
+                    "arm64-v8a": "1470401100",
+                    "armeabi-v7a": "1470401100",
+                    "x86": "1470401100",
+                    "x86_64": "1470401100"
                 },
                 "strip": true,
                 "force_bundle": true,
