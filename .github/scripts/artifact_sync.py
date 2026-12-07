@@ -1204,7 +1204,17 @@ class ArtifactPublisher:
             return False
         local_dir = self.work_dir / "changelogs"
         local_dir.mkdir(parents=True, exist_ok=True)
-        local_path = local_dir / path_in_repo.replace("/", "__")
+        # Flatten both separators into one filename component, then
+        # verify the resolved path still sits directly inside the
+        # staging dir (guards degenerate names like ".." or ".").
+        flattened = path_in_repo.replace("\\", "/").replace("/", "__")
+        local_path = (local_dir / flattened).resolve()
+        if local_path.parent != local_dir.resolve():
+            print(
+                f"[ERROR] {self.repo}: refusing changelog path "
+                f"outside staging dir: {path_in_repo}"
+            )
+            return False
         try:
             with open(local_path, "w", encoding="utf-8") as handle:
                 handle.write(content)

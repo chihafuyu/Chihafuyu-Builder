@@ -440,6 +440,28 @@ def test_resolve_target_tracks_uses_gitea_fallback_when_github_fails(monkeypatch
     assert len(errors) == 1
 
 
+def test_publish_changelog_flattens_traversal_sequences(monkeypatch, tmp_path):
+    """Traversal sequences in changelog paths stay inside the staging dir."""
+    api = _MockHfApi([])
+    _patch_fake_hf(monkeypatch, api)
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_tok",
+        enabled=True,
+        prune_old_versions=False,
+        work_dir=tmp_path,
+    )
+    assert pub.publish_changelog("../evil.md", "x", "msg") is True
+    assert (tmp_path / "changelogs" / "..__evil.md").exists()
+    assert not (tmp_path / "evil.md").exists()
+    assert pub.publish_changelog("..\\evil-win.md", "x", "msg") is True
+    assert (tmp_path / "changelogs" / "..__evil-win.md").exists()
+    assert not (tmp_path / "evil-win.md").exists()
+    # Degenerate names that resolve outside the staging dir are refused.
+    assert pub.publish_changelog("..", "x", "msg") is False
+    assert api.uploaded_files == ["../evil.md", "..\\evil-win.md"]
+
+
 def test_verify_downloaded_artifact_checks_zip_size_and_sha256(tmp_path):
     """Rejects non-ZIP / mismatched-size / wrong-digest files."""
     payload = _make_zip_bytes()
