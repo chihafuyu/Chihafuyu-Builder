@@ -440,8 +440,8 @@ def test_resolve_target_tracks_uses_gitea_fallback_when_github_fails(monkeypatch
     assert len(errors) == 1
 
 
-def test_publish_changelog_flattens_traversal_sequences(monkeypatch, tmp_path):
-    """Traversal sequences in changelog paths stay inside the staging dir."""
+def test_publish_changelog_rejects_traversal_paths(monkeypatch, tmp_path):
+    """Traversal sequences in changelog paths are refused before staging."""
     api = _MockHfApi([])
     _patch_fake_hf(monkeypatch, api)
     pub = artifact_sync.ArtifactPublisher(
@@ -451,15 +451,66 @@ def test_publish_changelog_flattens_traversal_sequences(monkeypatch, tmp_path):
         prune_old_versions=False,
         work_dir=tmp_path,
     )
-    assert pub.publish_changelog("../evil.md", "x", "msg") is True
-    assert (tmp_path / "changelogs" / "..__evil.md").exists()
-    assert not (tmp_path / "evil.md").exists()
-    assert pub.publish_changelog("..\\evil-win.md", "x", "msg") is True
-    assert (tmp_path / "changelogs" / "..__evil-win.md").exists()
-    assert not (tmp_path / "evil-win.md").exists()
-    # Degenerate names that resolve outside the staging dir are refused.
+    # Traversal in the remote path is refused outright: no local
+    # staging file and nothing uploaded, for either separator style.
+    assert pub.publish_changelog("../evil.md", "x", "msg") is False
+    assert pub.publish_changelog("..\\evil-win.md", "x", "msg") is False
+    assert pub.publish_changelog("/abs.md", "x", "msg") is False
     assert pub.publish_changelog("..", "x", "msg") is False
-    assert api.uploaded_files == ["../evil.md", "..\\evil-win.md"]
+    assert not (tmp_path / "evil.md").exists()
+    assert not (tmp_path / "evil-win.md").exists()
+    # A legitimate nested repo path still uploads, flattened locally.
+    assert (
+        pub.publish_changelog("Patches/sample/changelogs-stable.md", "x", "msg")
+        is True
+    )
+    assert (
+        tmp_path / "changelogs" / "Patches__sample__changelogs-stable.md"
+    ).exists()
+    assert api.uploaded_files == ["Patches/sample/changelogs-stable.md"]
+
+
+def test_publish_changelog_skips_present_remote_when_requested(
+    monkeypatch, tmp_path
+):
+    """Present remote changelogs are skipped only when the caller asks."""
+    api = _MockHfApi(["Patches/sample/changelogs-stable.md"])
+    _patch_fake_hf(monkeypatch, api)
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_tok",
+        enabled=True,
+        prune_old_versions=False,
+        work_dir=tmp_path,
+    )
+    assert pub.prepare() is True
+    assert (
+        pub.publish_changelog(
+            "Patches/sample/changelogs-stable.md",
+            "x",
+            "msg",
+            skip_if_present=True,
+        )
+        is True
+    )
+    assert not api.uploaded_files
+    # Without the flag (freshly uploaded track) it always updates.
+    assert (
+        pub.publish_changelog("Patches/sample/changelogs-stable.md", "y", "msg")
+        is True
+    )
+    assert api.uploaded_files == ["Patches/sample/changelogs-stable.md"]
+
+
+def test_write_changelog_files_removes_stale_tracks(tmp_path):
+    """Tracks absent from this run have their stale local file removed."""
+    stale = tmp_path / "changelogs-dev.md"
+    stale.write_text("old", encoding="utf-8")
+    artifact_sync._write_changelog_files(tmp_path, {"stable": "# S\n"})
+    assert (tmp_path / "changelogs-stable.md").read_text(
+        encoding="utf-8"
+    ) == "# S\n"
+    assert not stale.exists()
 
 
 def test_verify_downloaded_artifact_checks_zip_size_and_sha256(tmp_path):

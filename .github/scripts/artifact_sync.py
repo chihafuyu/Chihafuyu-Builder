@@ -1191,17 +1191,45 @@ class ArtifactPublisher:
             print(f"[ERROR] {self.repo}: failed to update {MANIFEST_PATH}: {err}")
 
     def publish_changelog(
-        self, path_in_repo: str, content: str, commit_message: str
+        self,
+        path_in_repo: str,
+        content: str,
+        commit_message: str,
+        *,
+        skip_if_present: bool = False,
     ) -> bool:
         """Uploads one generated markdown changelog file.
 
         Changelogs are deliberately not manifest-tracked: pruning only
         deletes manifest artifacts, so a changelog always reflects the
         latest mirrored release even after older assets are pruned.
-        Returns False when uploads are inactive or the upload fails.
+        With ``skip_if_present``, an already-present remote file is
+        left untouched (used for already-synced tracks, whose tag --
+        and therefore notes -- cannot have changed; this avoids a
+        commit per track on every run). Returns False when the path
+        is invalid, uploads are inactive, or the upload fails.
         """
+        if (
+            not path_in_repo
+            or path_in_repo.startswith(("/", "\\"))
+            or "\\" in path_in_repo
+            or any(
+                part in ("", ".", "..") for part in path_in_repo.split("/")
+            )
+        ):
+            print(
+                f"[ERROR] {self.repo}: refusing invalid changelog "
+                f"path: {path_in_repo!r}"
+            )
+            return False
         if not self.active:
             return False
+        if skip_if_present and path_in_repo in self._remote_files:
+            print(
+                f"[INFO] Skipping unchanged changelog {path_in_repo} "
+                "(already in dataset)."
+            )
+            return True
         local_dir = self.work_dir / "changelogs"
         local_dir.mkdir(parents=True, exist_ok=True)
         # Flatten both separators into one filename component, then
@@ -1228,6 +1256,7 @@ class ArtifactPublisher:
         except Exception as err:
             print(f"[ERROR] {self.repo}: failed to upload {path_in_repo}: {err}")
             return False
+        self._remote_files.add(path_in_repo)
         print(f"[INFO] Updated {self.repo}/{path_in_repo}")
         return True
 
@@ -1261,14 +1290,21 @@ def _build_changelog_document(
 
 
 def _write_changelog_files(out_dir: Path, documents: dict[str, str]) -> None:
-    """Writes aggregated changelogs-<track>.md files into the output dir."""
-    for track, content in sorted(documents.items()):
-        if not content:
-            continue
+    """Writes aggregated changelogs-<track>.md files into the output dir.
+
+    Tracks absent from this run's documents have their stale local
+    file removed, so a reused out-dir never mixes runs.
+    """
+    for track in TRACKS:
         path = out_dir / f"changelogs-{track}.md"
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(content)
-        print(f"[INFO] Wrote {path}")
+        content = documents.get(track)
+        if content:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(content)
+            print(f"[INFO] Wrote {path}")
+        elif path.exists():
+            path.unlink()
+            print(f"[INFO] Removed stale {path}")
 
 
 def _build_metadata(
@@ -1653,6 +1689,7 @@ def run_sync(args: argparse.Namespace) -> int:
                         f"chore(patches): update {entry_target.name} "
                         f"{entry_rel.track} changelog"
                     ),
+                    skip_if_present=entry_outcome.status == "already_synced",
                 ):
                     had_failures = True
             generated_at = _utc_now()
