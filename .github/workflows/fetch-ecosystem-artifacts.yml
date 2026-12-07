@@ -183,7 +183,12 @@ jobs:
 
           data = json.loads(summary_file.read_text(encoding="utf-8"))
           counts = data.get("counts", {})
+          changelog_failures = counts.get("changelog_failures", 0)
           changelog_lines = []
+          if changelog_failures:
+              changelog_lines.append(
+                  f"- **Changelog failures:** {changelog_failures}"
+              )
           for track in ("stable", "dev"):
               changelog = Path(f".ecosystem_artifacts/changelogs-{track}.md")
               if changelog.is_file():

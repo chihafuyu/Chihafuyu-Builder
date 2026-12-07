@@ -366,6 +366,19 @@ def test_changelog_entry_and_document_format():
     assert document.count("\n## ") == 2
     assert artifact_sync._build_changelog_document("dev", [], "now") == ""
 
+    crlf_rel = artifact_sync.TrackRelease(
+        track="stable",
+        tag="v9.9.9",
+        repo_url=rel.repo_url,
+        forge="github",
+        published_at="2026-01-01T00:00:00Z",
+        assets=(),
+        body="one\r\ntwo\rthree",
+    )
+    crlf_entry = artifact_sync._changelog_entry(target, crlf_rel)
+    assert "\r" not in crlf_entry
+    assert crlf_entry.endswith("one\ntwo\nthree")
+
 
 def test_plan_target_files_disambiguates_colliding_asset_names():
     """Unversioned asset names shared by stable & dev get `-stable`/`-dev` tags."""
@@ -473,9 +486,14 @@ def test_publish_changelog_rejects_traversal_paths(monkeypatch, tmp_path):
 def test_publish_changelog_skips_present_remote_when_requested(
     monkeypatch, tmp_path
 ):
-    """Present remote changelogs are skipped only when the caller asks."""
+    """Identical remote changelogs are skipped; edited notes refresh."""
+    remote_file = tmp_path / "remote-changelog.md"
+    remote_file.write_text("same-content", encoding="utf-8")
     api = _MockHfApi(["Patches/sample/changelogs-stable.md"])
     _patch_fake_hf(monkeypatch, api)
+    monkeypatch.setattr(
+        artifact_sync, "_hf_hub_download", lambda **_kw: str(remote_file)
+    )
     pub = artifact_sync.ArtifactPublisher(
         "chihafuyu/ZeNiX",
         "hf_tok",
@@ -487,19 +505,99 @@ def test_publish_changelog_skips_present_remote_when_requested(
     assert (
         pub.publish_changelog(
             "Patches/sample/changelogs-stable.md",
-            "x",
+            "same-content",
             "msg",
             skip_if_present=True,
         )
         is True
     )
     assert not api.uploaded_files
-    # Without the flag (freshly uploaded track) it always updates.
+    # Edited upstream notes for the same tag still refresh the mirror.
     assert (
-        pub.publish_changelog("Patches/sample/changelogs-stable.md", "y", "msg")
+        pub.publish_changelog(
+            "Patches/sample/changelogs-stable.md",
+            "edited-content",
+            "msg",
+            skip_if_present=True,
+        )
         is True
     )
     assert api.uploaded_files == ["Patches/sample/changelogs-stable.md"]
+    # Without the flag (freshly uploaded track) it always updates.
+    assert (
+        pub.publish_changelog(
+            "Patches/sample/changelogs-stable.md", "same-content", "msg"
+        )
+        is True
+    )
+    assert api.uploaded_files == [
+        "Patches/sample/changelogs-stable.md",
+        "Patches/sample/changelogs-stable.md",
+    ]
+
+
+def test_publish_changelogs_batches_into_one_commit(monkeypatch, tmp_path):
+    """Staged changelogs land in a single create_commit."""
+    api = _MockHfApi([])
+    _patch_fake_hf(monkeypatch, api)
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_tok",
+        enabled=True,
+        prune_old_versions=False,
+        work_dir=tmp_path,
+    )
+    assert pub.prepare() is True
+    failures = pub.publish_changelogs(
+        [
+            ("Patches/a/changelogs-stable.md", "one\n"),
+            ("Patches/b/changelogs-dev.md", "two\n"),
+        ]
+    )
+    assert failures == 0
+    assert len(api.commits) == 1
+    assert api.commits[0][1] == [
+        "Patches/a/changelogs-stable.md",
+        "Patches/b/changelogs-dev.md",
+    ]
+    assert not api.uploaded_files
+    assert "Patches/a/changelogs-stable.md" in pub._remote_files
+
+
+def test_publish_changelogs_falls_back_per_file(monkeypatch, tmp_path):
+    """A failed batch commit retries each changelog individually."""
+    api = _MockHfApi([], fail_batch_commit=True)
+    _patch_fake_hf(monkeypatch, api)
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_tok",
+        enabled=True,
+        prune_old_versions=False,
+        work_dir=tmp_path,
+    )
+    assert pub.prepare() is True
+    failures = pub.publish_changelogs(
+        [
+            ("Patches/a/changelogs-stable.md", "one\n"),
+            ("Patches/b/changelogs-dev.md", "two\n"),
+        ]
+    )
+    assert failures == 0
+    assert api.uploaded_files == [
+        "Patches/a/changelogs-stable.md",
+        "Patches/b/changelogs-dev.md",
+    ]
+
+
+def test_build_summary_includes_changelog_failures():
+    """Changelog upload failures are visible in the summary counts."""
+    args = SimpleNamespace(dry_run=False, no_upload=False)
+    summary = artifact_sync._build_summary(
+        "o/r", args, [], {}, [], changelog_failures=2
+    )
+    assert summary["counts"]["changelog_failures"] == 2
+    default = artifact_sync._build_summary("o/r", args, [], {}, [])
+    assert default["counts"]["changelog_failures"] == 0
 
 
 def test_write_changelog_files_removes_stale_tracks(tmp_path):
@@ -511,6 +609,15 @@ def test_write_changelog_files_removes_stale_tracks(tmp_path):
         encoding="utf-8"
     ) == "# S\n"
     assert not stale.exists()
+    # Dry runs pass prune_stale=False and must not delete prior files.
+    stale.write_text("old", encoding="utf-8")
+    artifact_sync._write_changelog_files(
+        tmp_path, {"stable": "# S2\n"}, prune_stale=False
+    )
+    assert stale.exists()
+    assert (tmp_path / "changelogs-stable.md").read_text(
+        encoding="utf-8"
+    ) == "# S2\n"
 
 
 def test_verify_downloaded_artifact_checks_zip_size_and_sha256(tmp_path):

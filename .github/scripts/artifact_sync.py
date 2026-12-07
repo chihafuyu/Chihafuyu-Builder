@@ -1190,24 +1190,12 @@ class ArtifactPublisher:
         except Exception as err:
             print(f"[ERROR] {self.repo}: failed to update {MANIFEST_PATH}: {err}")
 
-    def publish_changelog(
-        self,
-        path_in_repo: str,
-        content: str,
-        commit_message: str,
-        *,
-        skip_if_present: bool = False,
-    ) -> bool:
-        """Uploads one generated markdown changelog file.
+    def _stage_changelog_file(self, path_in_repo: str, content: str) -> str | None:
+        """Validates a changelog repo path and writes it to the staging dir.
 
-        Changelogs are deliberately not manifest-tracked: pruning only
-        deletes manifest artifacts, so a changelog always reflects the
-        latest mirrored release even after older assets are pruned.
-        With ``skip_if_present``, an already-present remote file is
-        left untouched (used for already-synced tracks, whose tag --
-        and therefore notes -- cannot have changed; this avoids a
-        commit per track on every run). Returns False when the path
-        is invalid, uploads are inactive, or the upload fails.
+        Returns the local path, or None when the path is invalid
+        (traversal segments, absolute paths, backslashes) or the
+        resolved staging file would escape the changelogs directory.
         """
         if (
             not path_in_repo
@@ -1221,15 +1209,7 @@ class ArtifactPublisher:
                 f"[ERROR] {self.repo}: refusing invalid changelog "
                 f"path: {path_in_repo!r}"
             )
-            return False
-        if not self.active:
-            return False
-        if skip_if_present and path_in_repo in self._remote_files:
-            print(
-                f"[INFO] Skipping unchanged changelog {path_in_repo} "
-                "(already in dataset)."
-            )
-            return True
+            return None
         local_dir = self.work_dir / "changelogs"
         local_dir.mkdir(parents=True, exist_ok=True)
         # Flatten both separators into one filename component, then
@@ -1242,12 +1222,78 @@ class ArtifactPublisher:
                 f"[ERROR] {self.repo}: refusing changelog path "
                 f"outside staging dir: {path_in_repo}"
             )
-            return False
+            return None
         try:
             with open(local_path, "w", encoding="utf-8") as handle:
                 handle.write(content)
+        except OSError as err:
+            print(f"[ERROR] {self.repo}: failed to stage {path_in_repo}: {err}")
+            return None
+        return str(local_path)
+
+    def changelog_needs_update(self, path_in_repo: str, content: str) -> bool:
+        """Returns True when the remote changelog is missing or differs.
+
+        Already-synced tracks compare against the remote content so
+        upstream edits to a release body for an unchanged tag still
+        refresh the mirrored changelog, without a commit when the
+        content is identical.
+        """
+        if path_in_repo not in self._remote_files:
+            return True
+        try:
+            remote_path = _hf_hub_download(
+                repo_id=self.repo,
+                filename=path_in_repo,
+                repo_type="dataset",
+                token=self.token,
+            )
+            with open(remote_path, encoding="utf-8") as handle:
+                remote_content = handle.read()
+        except Exception as err:
+            print(
+                f"[WARN] {self.repo}: could not fetch existing "
+                f"{path_in_repo} ({type(err).__name__}); will re-upload."
+            )
+            return True
+        if remote_content == content:
+            print(
+                f"[INFO] Skipping unchanged changelog {path_in_repo} "
+                "(already in dataset)."
+            )
+            return False
+        return True
+
+    def publish_changelog(
+        self,
+        path_in_repo: str,
+        content: str,
+        commit_message: str,
+        *,
+        skip_if_present: bool = False,
+    ) -> bool:
+        """Uploads one generated markdown changelog file.
+
+        Changelogs are deliberately not manifest-tracked: pruning only
+        deletes manifest artifacts, so a changelog always reflects the
+        latest mirrored release even after older assets are pruned.
+        With ``skip_if_present``, an identical remote file is left
+        untouched (used for already-synced tracks to avoid a commit
+        per track on every run). Returns False when the path is
+        invalid, uploads are inactive, or the upload fails.
+        """
+        if not self.active:
+            return False
+        if skip_if_present and not self.changelog_needs_update(
+            path_in_repo, content
+        ):
+            return True
+        local_path = self._stage_changelog_file(path_in_repo, content)
+        if local_path is None:
+            return False
+        try:
             self._get_api().upload_file(
-                path_or_fileobj=str(local_path),
+                path_or_fileobj=local_path,
                 path_in_repo=path_in_repo,
                 repo_id=self.repo,
                 repo_type="dataset",
@@ -1260,10 +1306,91 @@ class ArtifactPublisher:
         print(f"[INFO] Updated {self.repo}/{path_in_repo}")
         return True
 
+    def publish_changelogs(self, uploads: list[tuple[str, str]]) -> int:
+        """Uploads staged changelogs in one batched commit.
+
+        Falls back to per-file uploads when the batch commit fails
+        (mirroring publish_batch). Returns the failure count.
+        """
+        if not uploads:
+            return 0
+        if not self.active:
+            return len(uploads)
+        staged: list[tuple[str, str]] = []
+        failures = 0
+        for path_in_repo, content in uploads:
+            local_path = self._stage_changelog_file(path_in_repo, content)
+            if local_path is None:
+                failures += 1
+            else:
+                staged.append((path_in_repo, local_path))
+        if not staged:
+            return failures
+        try:
+            api = self._get_api()
+        except Exception as err:
+            print(
+                f"[ERROR] {self.repo}: cannot access HuggingFace API "
+                f"({type(err).__name__}): {err}"
+            )
+            return failures + len(staged)
+        uploaded: set[str] = set()
+        try:
+            if _CommitOperationAdd is None:
+                raise RuntimeError("CommitOperationAdd unavailable")
+            api.create_commit(
+                repo_id=self.repo,
+                operations=[
+                    _CommitOperationAdd(
+                        path_in_repo=path_in_repo,
+                        path_or_fileobj=local_path,
+                    )
+                    for path_in_repo, local_path in staged
+                ],
+                commit_message=(
+                    f"chore(patches): update {len(staged)} changelog file(s)"
+                ),
+                repo_type="dataset",
+            )
+            uploaded = {path_in_repo for path_in_repo, _ in staged}
+        except Exception as err:
+            print(
+                f"[WARN] {self.repo}: batch changelog commit failed "
+                f"({type(err).__name__}): {err}; retrying per file."
+            )
+            for path_in_repo, local_path in staged:
+                try:
+                    api.upload_file(
+                        path_or_fileobj=local_path,
+                        path_in_repo=path_in_repo,
+                        repo_id=self.repo,
+                        repo_type="dataset",
+                        commit_message=(
+                            f"chore(patches): update {path_in_repo}"
+                        ),
+                    )
+                    uploaded.add(path_in_repo)
+                except Exception as file_err:
+                    failures += 1
+                    print(
+                        f"[ERROR] {self.repo}: failed to upload "
+                        f"{path_in_repo}: {file_err}"
+                    )
+        self._remote_files.update(uploaded)
+        if uploaded:
+            print(
+                f"[INFO] Updated {len(uploaded)} changelog file(s) "
+                f"in {self.repo}."
+            )
+        return failures
+
 
 def _changelog_entry(target: SourceTarget, track_rel: TrackRelease) -> str:
     """Formats one resolved release as a markdown changelog section."""
-    body = (track_rel.body or "").strip() or "_No changelog provided._"
+    normalized_body = (track_rel.body or "").replace("\r\n", "\n").replace(
+        "\r", "\n"
+    )
+    body = normalized_body.strip() or "_No changelog provided._"
     asset_names = ", ".join(asset.name for asset in track_rel.assets) or "none"
     return "\n".join(
         [
@@ -1289,11 +1416,15 @@ def _build_changelog_document(
     return "\n\n---\n\n".join([header, *entries]) + "\n"
 
 
-def _write_changelog_files(out_dir: Path, documents: dict[str, str]) -> None:
+def _write_changelog_files(
+    out_dir: Path, documents: dict[str, str], *, prune_stale: bool = True
+) -> None:
     """Writes aggregated changelogs-<track>.md files into the output dir.
 
     Tracks absent from this run's documents have their stale local
-    file removed, so a reused out-dir never mixes runs.
+    file removed (unless ``prune_stale`` is False, as on dry runs
+    where deleting a previous run's preview would be surprising), so
+    a reused out-dir never mixes runs.
     """
     for track in TRACKS:
         path = out_dir / f"changelogs-{track}.md"
@@ -1302,7 +1433,7 @@ def _write_changelog_files(out_dir: Path, documents: dict[str, str]) -> None:
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(content)
             print(f"[INFO] Wrote {path}")
-        elif path.exists():
+        elif prune_stale and path.exists():
             path.unlink()
             print(f"[INFO] Removed stale {path}")
 
@@ -1444,6 +1575,7 @@ def run_sync(args: argparse.Namespace) -> int:
     track_expected: dict[tuple[str, str], set[str]] = {}
     resolved_releases: dict[tuple[str, str], tuple[SourceTarget, TrackRelease]] = {}
     changelog_documents: dict[str, str] = {}
+    changelog_failures = 0
     source_rows: list[dict[str, Any]] = []
     pruned: list[str] = []
     had_failures = False
@@ -1452,7 +1584,14 @@ def run_sync(args: argparse.Namespace) -> int:
         """Writes the JSON summary when one was requested."""
         if not args.summary_json:
             return
-        summary = _build_summary(hf_dataset, args, source_rows, outcomes, pruned)
+        summary = _build_summary(
+            hf_dataset,
+            args,
+            source_rows,
+            outcomes,
+            pruned,
+            changelog_failures=changelog_failures,
+        )
         summary_path = Path(args.summary_json)
         summary_path.parent.mkdir(parents=True, exist_ok=True)
         with open(summary_path, "w", encoding="utf-8") as handle:
@@ -1669,6 +1808,7 @@ def run_sync(args: argparse.Namespace) -> int:
             changelog_entries: dict[str, list[str]] = {
                 track: [] for track in TRACKS
             }
+            changelog_uploads: list[tuple[str, str]] = []
             for entry_key, (entry_target, entry_rel) in (
                 resolved_releases.items()
             ):
@@ -1682,15 +1822,24 @@ def run_sync(args: argparse.Namespace) -> int:
                     continue
                 entry = _changelog_entry(entry_target, entry_rel)
                 changelog_entries[entry_rel.track].append(entry)
-                if upload_enabled and not publisher.publish_changelog(
-                    f"{entry_target.folder}/changelogs-{entry_rel.track}.md",
-                    entry + "\n",
-                    (
-                        f"chore(patches): update {entry_target.name} "
-                        f"{entry_rel.track} changelog"
-                    ),
-                    skip_if_present=entry_outcome.status == "already_synced",
-                ):
+                if upload_enabled:
+                    entry_content = entry + "\n"
+                    entry_path = (
+                        f"{entry_target.folder}/"
+                        f"changelogs-{entry_rel.track}.md"
+                    )
+                    if entry_outcome.status == "already_synced" and (
+                        not publisher.changelog_needs_update(
+                            entry_path, entry_content
+                        )
+                    ):
+                        continue
+                    changelog_uploads.append((entry_path, entry_content))
+            if upload_enabled and changelog_uploads:
+                changelog_failures += publisher.publish_changelogs(
+                    changelog_uploads
+                )
+                if changelog_failures:
                     had_failures = True
             generated_at = _utc_now()
             for entry_track, entries in changelog_entries.items():
@@ -1703,7 +1852,9 @@ def run_sync(args: argparse.Namespace) -> int:
         finally:
             publisher.flush_manifest()
 
-    _write_changelog_files(out_dir, changelog_documents)
+    _write_changelog_files(
+        out_dir, changelog_documents, prune_stale=not args.dry_run
+    )
     _write_summary_file()
 
     if args.strict and had_failures:
@@ -1732,6 +1883,7 @@ def _build_summary(
     source_rows: list[dict[str, Any]],
     outcomes: dict[tuple[str, str], TrackOutcome],
     pruned: list[str],
+    changelog_failures: int = 0,
 ) -> dict[str, Any]:
     """Builds the structured run summary written for GitHub Actions reporting."""
     return {
@@ -1749,6 +1901,7 @@ def _build_summary(
                 for o in outcomes.values()
                 if o.status in ("download_failed", "upload_failed")
             ),
+            "changelog_failures": changelog_failures,
         },
         "pruned_paths": sorted(pruned),
         "sources": source_rows,
