@@ -4,8 +4,8 @@ name: 🧩 AWTMODS Ecosystem Patcher
 "on":
   workflow_dispatch:
     inputs:
-      app_adguard_vpn:
-        description: 'Patch adguard-vpn'
+      app_adguard:
+        description: 'Patch adguard'
         required: true
         type: boolean
         default: true
@@ -109,7 +109,7 @@ jobs:
     outputs:
       selected: ${{ steps.build-list.outputs.apps }}
     env:
-      APP_ADGUARD_VPN: ${{ inputs.app_adguard_vpn }}
+      APP_ADGUARD: ${{ inputs.app_adguard }}
       APP_MIMO: ${{ inputs.app_mimo }}
       APP_MOTION_NINJA: ${{ inputs.app_motion_ninja }}
       APP_POWERDIRECTOR: ${{ inputs.app_powerdirector }}
@@ -120,8 +120,8 @@ jobs:
         run: |
           set -euo pipefail
           LIST=""
-          if [[ "$APP_ADGUARD_VPN" == "true" ]]; then
-            LIST="$LIST,adguard-vpn"
+          if [[ "$APP_ADGUARD" == "true" ]]; then
+            LIST="$LIST,adguard"
           fi
           if [[ "$APP_MIMO" == "true" ]]; then
             LIST="$LIST,mimo"

@@ -1,9 +1,9 @@
 {
     "AWTMODS": {
         "apps": {
-            "adguard-vpn": {
+            "adguard": {
                 "package": "com.adguard.android",
-                "search_term": "AdGuard",
+                "search_term": "AdGuard for Android",
                 "stable": [
                     "4.16.1"
                 ],

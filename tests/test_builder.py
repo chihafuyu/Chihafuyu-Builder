@@ -2188,7 +2188,7 @@ def test_find_release_skips_android_tv_for_mobile_adguard(monkeypatch):
     scraper = object.__new__(TIER1.ApkmirrorScraper)
     ctx = SimpleNamespace(
         pkg="com.adguard.android",
-        app_data={"search_term": "AdGuard"},
+        app_data={"search_term": "AdGuard for Android"},
         target_ver="4.16.1",
     )
     monkeypatch.setattr(
@@ -2198,6 +2198,31 @@ def test_find_release_skips_android_tv_for_mobile_adguard(monkeypatch):
         "https://www.apkmirror.com/apk/adguard-software-limited/adguard/"
         "adguard-for-android-4-16-1-release/"
     )
+
+
+def test_awtmods_adguard_uses_android_name_not_vpn_label():
+    """AWTMODS AdGuard targets com.adguard.android, not the VPN app.
+
+    Upstream's patches-list mislabels the package as "AdGuard VPN";
+    the config key, search term, TOML toggle, and workflow input must
+    all use the AdGuard for Android identity instead.
+    """
+    eco = json.loads(
+        (REPO_ROOT / "ecosystem/AWTMODS.json").read_text(encoding="utf-8")
+    )["AWTMODS"]["apps"]
+    assert "adguard-vpn" not in eco
+    assert eco["adguard"]["package"] == "com.adguard.android"
+    assert eco["adguard"]["search_term"] == "AdGuard for Android"
+    toml_text = (REPO_ROOT / "config/apps-AWTMODS.toml").read_text(
+        encoding="utf-8"
+    )
+    assert '"adguard" = true' in toml_text
+    workflow = (
+        REPO_ROOT / ".github/workflows/AWTMODS-patcher.yml"
+    ).read_text(encoding="utf-8")
+    assert "app_adguard:" in workflow
+    assert "adguard-vpn" not in workflow
+    assert "adguard_vpn" not in workflow
 
 
 def test_find_release_keeps_android_tv_when_target_requests_tv(monkeypatch):

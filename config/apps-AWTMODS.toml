@@ -2,7 +2,7 @@
 # Change to `true` to patch, `false` to skip.
 
 [apps]
-"adguard-vpn" = true
+"adguard" = true
 "mimo" = true
 "motion-ninja" = true
 "powerdirector" = true
