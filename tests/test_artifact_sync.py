@@ -139,6 +139,7 @@ def _release(
     prerelease: bool = False,
     draft: bool = False,
     assets: list[dict] | None = None,
+    body: str = "",
 ) -> dict:
     """Creates a minimal release payload matching GitHub/Gitea API shapes."""
     return {
@@ -147,6 +148,7 @@ def _release(
         "prerelease": prerelease,
         "draft": draft,
         "published_at": "2026-11-29T00:00:00Z",
+        "body": body,
         "assets": assets or [],
     }
 
@@ -300,6 +302,84 @@ def test_pick_track_release_selects_only_newest_mpp_in_multi_asset_release():
     assert [a.name for a in picked.assets] == ["patches-1.21.3.mpp"]
 
 
+def test_pick_track_release_captures_release_body():
+    """The release body rides along on TrackRelease for changelog files."""
+    ref = artifact_sync.parse_repo_url("example/repo")
+    releases = [
+        _release(
+            "v1.2.3",
+            assets=[_asset("patches-1.2.3.mpp")],
+            body="## What's new\n\n- shiny thing",
+        ),
+        _release("v1.2.4-dev.1", prerelease=True, assets=[_asset("patches-dev.mpp")]),
+    ]
+    stable = artifact_sync.pick_track_release(releases, "stable", ref, "mpp")
+    dev = artifact_sync.pick_track_release(releases, "dev", ref, "mpp")
+    assert stable is not None
+    assert stable.body == "## What's new\n\n- shiny thing"
+    assert dev is not None
+    assert dev.body == ""
+
+
+def test_changelog_entry_and_document_format():
+    """Entries render target/tag metadata; empty bodies get a placeholder."""
+    target = artifact_sync.SourceTarget(
+        group="ecosystem:sample",
+        kind="ecosystem",
+        name="sample",
+        folder="Patches/sample",
+        repos=(),
+        asset_mode="mpp",
+    )
+    rel = artifact_sync.TrackRelease(
+        track="stable",
+        tag="v1.2.3",
+        repo_url="https://github.com/example/repo",
+        forge="github",
+        published_at="2026-11-29T00:00:00Z",
+        assets=(artifact_sync.SelectedAsset("patches-1.2.3.mpp", "https://x/y"),),
+        body="Release notes here",
+    )
+    entry = artifact_sync._changelog_entry(target, rel)
+    assert entry.startswith("## sample v1.2.3")
+    assert "- Repository: https://github.com/example/repo" in entry
+    assert "- Track: stable" in entry
+    assert entry.endswith("Release notes here")
+
+    empty_rel = artifact_sync.TrackRelease(
+        track="dev",
+        tag="v2.0.0-dev.1",
+        repo_url="https://github.com/example/repo",
+        forge="github",
+        published_at="",
+        assets=(),
+    )
+    empty_entry = artifact_sync._changelog_entry(target, empty_rel)
+    assert empty_entry.endswith("_No changelog provided._")
+    assert "- Published: unknown" in empty_entry
+
+    document = artifact_sync._build_changelog_document(
+        "stable", [entry, empty_entry], "2026-12-01T00:00:00+00:00"
+    )
+    assert document.startswith("# Ecosystem Artifacts Changelogs (stable)")
+    assert "Generated: 2026-12-01T00:00:00+00:00" in document
+    assert document.count("\n## ") == 2
+    assert artifact_sync._build_changelog_document("dev", [], "now") == ""
+
+    crlf_rel = artifact_sync.TrackRelease(
+        track="stable",
+        tag="v9.9.9",
+        repo_url=rel.repo_url,
+        forge="github",
+        published_at="2026-01-01T00:00:00Z",
+        assets=(),
+        body="one\r\ntwo\rthree",
+    )
+    crlf_entry = artifact_sync._changelog_entry(target, crlf_rel)
+    assert "\r" not in crlf_entry
+    assert crlf_entry.endswith("one\ntwo\nthree")
+
+
 def test_plan_target_files_disambiguates_colliding_asset_names():
     """Unversioned asset names shared by stable & dev get `-stable`/`-dev` tags."""
     ref = artifact_sync.parse_repo_url("example/repo")
@@ -371,6 +451,173 @@ def test_resolve_target_tracks_uses_gitea_fallback_when_github_fails(monkeypatch
     assert resolved["dev"].forge == "gitea"
     assert resolved["dev"].tag == "v2.13.0-experimental.7"
     assert len(errors) == 1
+
+
+def test_publish_changelog_rejects_traversal_paths(monkeypatch, tmp_path):
+    """Traversal sequences in changelog paths are refused before staging."""
+    api = _MockHfApi([])
+    _patch_fake_hf(monkeypatch, api)
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_tok",
+        enabled=True,
+        prune_old_versions=False,
+        work_dir=tmp_path,
+    )
+    # Traversal in the remote path is refused outright: no local
+    # staging file and nothing uploaded, for either separator style.
+    assert pub.publish_changelog("../evil.md", "x", "msg") is False
+    assert pub.publish_changelog("..\\evil-win.md", "x", "msg") is False
+    assert pub.publish_changelog("/abs.md", "x", "msg") is False
+    assert pub.publish_changelog("..", "x", "msg") is False
+    assert not (tmp_path / "evil.md").exists()
+    assert not (tmp_path / "evil-win.md").exists()
+    # A legitimate nested repo path still uploads, flattened locally.
+    assert (
+        pub.publish_changelog("Patches/sample/changelogs-stable.md", "x", "msg")
+        is True
+    )
+    assert (
+        tmp_path / "changelogs" / "Patches__sample__changelogs-stable.md"
+    ).exists()
+    assert api.uploaded_files == ["Patches/sample/changelogs-stable.md"]
+
+
+def test_publish_changelog_skips_present_remote_when_requested(
+    monkeypatch, tmp_path
+):
+    """Identical remote changelogs are skipped; edited notes refresh."""
+    remote_file = tmp_path / "remote-changelog.md"
+    remote_file.write_text("same-content", encoding="utf-8")
+    api = _MockHfApi(["Patches/sample/changelogs-stable.md"])
+    _patch_fake_hf(monkeypatch, api)
+    monkeypatch.setattr(
+        artifact_sync, "_hf_hub_download", lambda **_kw: str(remote_file)
+    )
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_tok",
+        enabled=True,
+        prune_old_versions=False,
+        work_dir=tmp_path,
+    )
+    assert pub.prepare() is True
+    assert (
+        pub.publish_changelog(
+            "Patches/sample/changelogs-stable.md",
+            "same-content",
+            "msg",
+            skip_if_present=True,
+        )
+        is True
+    )
+    assert not api.uploaded_files
+    # Edited upstream notes for the same tag still refresh the mirror.
+    assert (
+        pub.publish_changelog(
+            "Patches/sample/changelogs-stable.md",
+            "edited-content",
+            "msg",
+            skip_if_present=True,
+        )
+        is True
+    )
+    assert api.uploaded_files == ["Patches/sample/changelogs-stable.md"]
+    # Without the flag (freshly uploaded track) it always updates.
+    assert (
+        pub.publish_changelog(
+            "Patches/sample/changelogs-stable.md", "same-content", "msg"
+        )
+        is True
+    )
+    assert api.uploaded_files == [
+        "Patches/sample/changelogs-stable.md",
+        "Patches/sample/changelogs-stable.md",
+    ]
+
+
+def test_publish_changelogs_batches_into_one_commit(monkeypatch, tmp_path):
+    """Staged changelogs land in a single create_commit."""
+    api = _MockHfApi([])
+    _patch_fake_hf(monkeypatch, api)
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_tok",
+        enabled=True,
+        prune_old_versions=False,
+        work_dir=tmp_path,
+    )
+    assert pub.prepare() is True
+    failures = pub.publish_changelogs(
+        [
+            ("Patches/a/changelogs-stable.md", "one\n"),
+            ("Patches/b/changelogs-dev.md", "two\n"),
+        ]
+    )
+    assert failures == 0
+    assert len(api.commits) == 1
+    assert api.commits[0][1] == [
+        "Patches/a/changelogs-stable.md",
+        "Patches/b/changelogs-dev.md",
+    ]
+    assert not api.uploaded_files
+    assert "Patches/a/changelogs-stable.md" in pub._remote_files
+
+
+def test_publish_changelogs_falls_back_per_file(monkeypatch, tmp_path):
+    """A failed batch commit retries each changelog individually."""
+    api = _MockHfApi([], fail_batch_commit=True)
+    _patch_fake_hf(monkeypatch, api)
+    pub = artifact_sync.ArtifactPublisher(
+        "chihafuyu/ZeNiX",
+        "hf_tok",
+        enabled=True,
+        prune_old_versions=False,
+        work_dir=tmp_path,
+    )
+    assert pub.prepare() is True
+    failures = pub.publish_changelogs(
+        [
+            ("Patches/a/changelogs-stable.md", "one\n"),
+            ("Patches/b/changelogs-dev.md", "two\n"),
+        ]
+    )
+    assert failures == 0
+    assert api.uploaded_files == [
+        "Patches/a/changelogs-stable.md",
+        "Patches/b/changelogs-dev.md",
+    ]
+
+
+def test_build_summary_includes_changelog_failures():
+    """Changelog upload failures are visible in the summary counts."""
+    args = SimpleNamespace(dry_run=False, no_upload=False)
+    summary = artifact_sync._build_summary(
+        "o/r", args, [], {}, [], changelog_failures=2
+    )
+    assert summary["counts"]["changelog_failures"] == 2
+    default = artifact_sync._build_summary("o/r", args, [], {}, [])
+    assert default["counts"]["changelog_failures"] == 0
+
+
+def test_write_changelog_files_removes_stale_tracks(tmp_path):
+    """Tracks absent from this run have their stale local file removed."""
+    stale = tmp_path / "changelogs-dev.md"
+    stale.write_text("old", encoding="utf-8")
+    artifact_sync._write_changelog_files(tmp_path, {"stable": "# S\n"})
+    assert (tmp_path / "changelogs-stable.md").read_text(
+        encoding="utf-8"
+    ) == "# S\n"
+    assert not stale.exists()
+    # Dry runs pass prune_stale=False and must not delete prior files.
+    stale.write_text("old", encoding="utf-8")
+    artifact_sync._write_changelog_files(
+        tmp_path, {"stable": "# S2\n"}, prune_stale=False
+    )
+    assert stale.exists()
+    assert (tmp_path / "changelogs-stable.md").read_text(
+        encoding="utf-8"
+    ) == "# S2\n"
 
 
 def test_verify_downloaded_artifact_checks_zip_size_and_sha256(tmp_path):
@@ -647,6 +894,17 @@ def test_run_sync_partial_microg_upload_keeps_old_version_and_writes_summary(
     assert "Patches/morphe/patches-1.3.0.mpp" in fake_api.deleted_paths
     assert "Patches/MicroG-RE/microg-7.3.0.apk" not in fake_api.deleted_paths
     assert "Patches/morphe/patches-1.4.1.mpp" in fake_api.uploaded_files
+    # Changelogs mirror only tracks that actually landed in the dataset:
+    # morphe uploaded, MicroG-RE partially failed and is excluded.
+    assert "Patches/morphe/changelogs-stable.md" in fake_api.uploaded_files
+    assert "Patches/MicroG-RE/changelogs-stable.md" not in fake_api.uploaded_files
+    stable_changelog = (out_dir / "changelogs-stable.md").read_text(
+        encoding="utf-8"
+    )
+    assert "## morphe v1.4.1" in stable_changelog
+    assert "_No changelog provided._" in stable_changelog
+    assert "MicroG-RE" not in stable_changelog
+    assert not (out_dir / "changelogs-dev.md").exists()
 
     summary = json.loads(summary_file.read_text(encoding="utf-8"))
     assert summary["counts"]["pruned_files"] == 1
@@ -655,3 +913,150 @@ def test_run_sync_partial_microg_upload_keeps_old_version_and_writes_summary(
     assert by_name["morphe"]["tracks"]["stable"]["status"] == "uploaded"
     assert by_name["morphe"]["tracks"]["stable"]["pruned"] == 1
     assert by_name["MicroG-RE"]["tracks"]["stable"]["status"] == "upload_failed"
+
+
+def test_run_sync_updates_only_changed_changelogs_for_already_synced_tracks(
+    monkeypatch, tmp_path
+):
+    """run_sync skips unchanged changelogs and refreshes edited ones via batch commit."""
+    old_manifest = {
+        "schema": 1,
+        "repo": "chihafuyu/ZeNiX",
+        "artifacts": {
+            "Patches/morphe/patches-1.4.1.mpp": {
+                "group": "ecosystem:morphe",
+                "track": "stable",
+                "tag": "v1.4.1",
+                "asset_name": "patches-1.4.1.mpp",
+                "size": 10,
+            },
+            "Patches/hyzor/patches-2.0.0.mpp": {
+                "group": "ecosystem:hyzor",
+                "track": "stable",
+                "tag": "v2.0.0",
+                "asset_name": "patches-2.0.0.mpp",
+                "size": 10,
+            },
+        },
+    }
+    remote_files_map = {
+        artifact_sync.MANIFEST_PATH: tmp_path / "manifest.json",
+        "Patches/morphe/changelogs-stable.md": tmp_path / "morphe-cl.md",
+        "Patches/hyzor/changelogs-stable.md": tmp_path / "hyzor-cl.md",
+    }
+    remote_files_map[artifact_sync.MANIFEST_PATH].write_text(
+        json.dumps(old_manifest), encoding="utf-8"
+    )
+
+    fake_repo_map = tmp_path / "repo_map.json"
+    fake_repo_map.write_text(
+        json.dumps(
+            {
+                "morphe": {"repo_url": "MorpheApp/morphe-patches"},
+                "hyzor": {"repo_url": "hyzor/hyzor-morphe-patches"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(artifact_sync, "REPO_MAP_PATH", fake_repo_map)
+
+    morphe_rel = _release(
+        "v1.4.1",
+        prerelease=False,
+        assets=[_asset("patches-1.4.1.mpp", size=10)],
+        body="Unchanged notes",
+    )
+    morphe_rel["published_at"] = "2026-12-01T00:00:00Z"
+    hyzor_rel = _release(
+        "v2.0.0",
+        prerelease=False,
+        assets=[_asset("patches-2.0.0.mpp", size=10)],
+        body="Line one\r\nUpdated notes",
+    )
+    hyzor_rel["published_at"] = "2026-12-02T00:00:00Z"
+
+    # Populate remote morphe changelog identically to the generated entry;
+    # leave hyzor remote changelog stale so only hyzor refreshes.
+    morphe_target = artifact_sync.build_ecosystem_targets(fake_repo_map, "morphe")[0]
+    morphe_entry = artifact_sync._changelog_entry(
+        morphe_target,
+        artifact_sync.TrackRelease(
+            track="stable",
+            tag="v1.4.1",
+            repo_url=morphe_target.repos[0].url,
+            forge="github",
+            published_at="2026-12-01T00:00:00Z",
+            assets=(artifact_sync.SelectedAsset("patches-1.4.1.mpp", "", 10),),
+            body="Unchanged notes",
+        ),
+    )
+    remote_files_map["Patches/morphe/changelogs-stable.md"].write_text(
+        morphe_entry + "\n", encoding="utf-8"
+    )
+    remote_files_map["Patches/hyzor/changelogs-stable.md"].write_text(
+        "## hyzor v2.0.0\n\nOld body\n", encoding="utf-8"
+    )
+
+    monkeypatch.setattr(
+        artifact_sync,
+        "fetch_repo_releases",
+        lambda _s, ref, github_token="": [morphe_rel]
+        if "MorpheApp/" in ref.repo_path
+        else [hyzor_rel],
+    )
+
+    fake_api = _MockHfApi(
+        [
+            artifact_sync.MANIFEST_PATH,
+            "Patches/morphe/patches-1.4.1.mpp",
+            "Patches/hyzor/patches-2.0.0.mpp",
+            "Patches/morphe/changelogs-stable.md",
+            "Patches/hyzor/changelogs-stable.md",
+        ]
+    )
+    _patch_fake_hf(monkeypatch, fake_api)
+    monkeypatch.setattr(
+        artifact_sync,
+        "_hf_hub_download",
+        lambda **kw: str(remote_files_map[kw["filename"]]),
+    )
+
+    out_dir = tmp_path / "work"
+    summary_file = tmp_path / "summary.json"
+    exit_code = artifact_sync.main(
+        [
+            "--ecosystems",
+            "morphe,hyzor",
+            "--tools",
+            "none",
+            "--hf-token",
+            "hf_test",
+            "--keep-files",
+            "--out-dir",
+            str(out_dir),
+            "--summary-json",
+            str(summary_file),
+        ]
+    )
+
+    assert exit_code == 0
+    assert fake_api.commits == [
+        (
+            "chore(patches): update 1 changelog file(s)",
+            ["Patches/hyzor/changelogs-stable.md"],
+        )
+    ]
+    assert not fake_api.uploaded_files
+    staged_bytes = (
+        out_dir / "changelogs" / "Patches__hyzor__changelogs-stable.md"
+    ).read_bytes()
+    assert b"\r" not in staged_bytes
+    assert b"Line one\nUpdated notes\n" in staged_bytes
+    local_bytes = (out_dir / "changelogs-stable.md").read_bytes()
+    assert b"\r" not in local_bytes
+    assert b"## morphe v1.4.1" in local_bytes
+    assert b"## hyzor v2.0.0" in local_bytes
+
+    summary = json.loads(summary_file.read_text(encoding="utf-8"))
+    assert summary["counts"]["skipped_files"] == 2
+    assert summary["counts"]["changelog_failures"] == 0

@@ -183,6 +183,18 @@ jobs:
 
           data = json.loads(summary_file.read_text(encoding="utf-8"))
           counts = data.get("counts", {})
+          changelog_failures = counts.get("changelog_failures", 0)
+          changelog_lines = []
+          if changelog_failures:
+              changelog_lines.append(
+                  f"- **Changelog failures:** {changelog_failures}"
+              )
+          for track in ("stable", "dev"):
+              changelog = Path(f".ecosystem_artifacts/changelogs-{track}.md")
+              if changelog.is_file():
+                  changelog_lines.append(
+                      f"- **Changelog ({track}):** `{changelog.name}`"
+                  )
           lines = [
               "## Ecosystem Artifacts Sync",
               "",
@@ -192,6 +204,7 @@ jobs:
               f"{counts.get('skipped_files', 0)} file(s)",
               f"- **Pruned:** {counts.get('pruned_files', 0)} file(s)",
               f"- **Failed tracks:** {counts.get('failed_tracks', 0)}",
+              *changelog_lines,
               "",
               "| Source | Stable | Dev | Notes |",
               "| --- | --- | --- | --- |",
@@ -223,4 +236,15 @@ jobs:
           name: ecosystem-artifacts-bundle
           path: .ecosystem_artifacts
           if-no-files-found: warn
+          retention-days: 3
+
+      - name: Upload Changelog Files
+        if: ${{ !inputs.dry_run }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ecosystem-artifacts-changelogs
+          path: |
+            .ecosystem_artifacts/changelogs-stable.md
+            .ecosystem_artifacts/changelogs-dev.md
+          if-no-files-found: ignore
           retention-days: 3

@@ -199,6 +199,7 @@ Run **Actions → 📦 Fetch Ecosystem Artifacts → Run workflow** manually whe
 - **Ecosystem patch bundles (`.mpp`):** Reads every repository in `repo_map.json` (GitHub, Gitea/Forgejo, and repo-level `fallback_urls`), downloads the latest published **stable** and **dev** (`prerelease`) `.mpp` release bundles, and uploads them to `Patches/<ecosystem>/`.
 - **Companion tools:** Also fetches the latest **stable** and **dev** releases of [`MorpheApp/morphe-desktop`](https://github.com/MorpheApp/morphe-desktop/releases) (`Patches/morphe-desktop/*.jar`) and all `.apk` variants of [`MorpheApp/MicroG-RE`](https://github.com/MorpheApp/MicroG-RE/releases) (`Patches/MicroG-RE/*.apk`).
 - **Scoped pruning & isolated manifest:** Tracks synced files in `Patches/artifacts_manifest.json` so root original APKs and `vault_manifest.json` are never modified. Superseded older versions of a source and track are removed only after all replacement files for that track upload successfully.
+- **Release changelogs:** The release body of each mirrored stable/dev release is saved as markdown — per source at `Patches/<name>/changelogs-stable.md` / `changelogs-dev.md` in the dataset (not manifest-tracked, so pruning never deletes them), and aggregated into local `changelogs-stable.md` / `changelogs-dev.md` files that the workflow also uploads as the `ecosystem-artifacts-changelogs` artifact. Only tracks whose assets actually landed in the dataset (uploaded, already synced, or downloaded locally) get a changelog entry.
 
 You can also run it locally:
 
