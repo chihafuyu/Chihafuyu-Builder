@@ -1224,7 +1224,7 @@ class ArtifactPublisher:
             )
             return None
         try:
-            with open(local_path, "w", encoding="utf-8") as handle:
+            with open(local_path, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(content)
         except OSError as err:
             print(f"[ERROR] {self.repo}: failed to stage {path_in_repo}: {err}")
@@ -1430,7 +1430,7 @@ def _write_changelog_files(
         path = out_dir / f"changelogs-{track}.md"
         content = documents.get(track)
         if content:
-            with open(path, "w", encoding="utf-8") as handle:
+            with open(path, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(content)
             print(f"[INFO] Wrote {path}")
         elif prune_stale and path.exists():

@@ -913,3 +913,150 @@ def test_run_sync_partial_microg_upload_keeps_old_version_and_writes_summary(
     assert by_name["morphe"]["tracks"]["stable"]["status"] == "uploaded"
     assert by_name["morphe"]["tracks"]["stable"]["pruned"] == 1
     assert by_name["MicroG-RE"]["tracks"]["stable"]["status"] == "upload_failed"
+
+
+def test_run_sync_updates_only_changed_changelogs_for_already_synced_tracks(
+    monkeypatch, tmp_path
+):
+    """run_sync skips unchanged changelogs and refreshes edited ones via batch commit."""
+    old_manifest = {
+        "schema": 1,
+        "repo": "chihafuyu/ZeNiX",
+        "artifacts": {
+            "Patches/morphe/patches-1.4.1.mpp": {
+                "group": "ecosystem:morphe",
+                "track": "stable",
+                "tag": "v1.4.1",
+                "asset_name": "patches-1.4.1.mpp",
+                "size": 10,
+            },
+            "Patches/hyzor/patches-2.0.0.mpp": {
+                "group": "ecosystem:hyzor",
+                "track": "stable",
+                "tag": "v2.0.0",
+                "asset_name": "patches-2.0.0.mpp",
+                "size": 10,
+            },
+        },
+    }
+    remote_files_map = {
+        artifact_sync.MANIFEST_PATH: tmp_path / "manifest.json",
+        "Patches/morphe/changelogs-stable.md": tmp_path / "morphe-cl.md",
+        "Patches/hyzor/changelogs-stable.md": tmp_path / "hyzor-cl.md",
+    }
+    remote_files_map[artifact_sync.MANIFEST_PATH].write_text(
+        json.dumps(old_manifest), encoding="utf-8"
+    )
+
+    fake_repo_map = tmp_path / "repo_map.json"
+    fake_repo_map.write_text(
+        json.dumps(
+            {
+                "morphe": {"repo_url": "MorpheApp/morphe-patches"},
+                "hyzor": {"repo_url": "hyzor/hyzor-morphe-patches"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(artifact_sync, "REPO_MAP_PATH", fake_repo_map)
+
+    morphe_rel = _release(
+        "v1.4.1",
+        prerelease=False,
+        assets=[_asset("patches-1.4.1.mpp", size=10)],
+        body="Unchanged notes",
+    )
+    morphe_rel["published_at"] = "2026-12-01T00:00:00Z"
+    hyzor_rel = _release(
+        "v2.0.0",
+        prerelease=False,
+        assets=[_asset("patches-2.0.0.mpp", size=10)],
+        body="Line one\r\nUpdated notes",
+    )
+    hyzor_rel["published_at"] = "2026-12-02T00:00:00Z"
+
+    # Populate remote morphe changelog identically to the generated entry;
+    # leave hyzor remote changelog stale so only hyzor refreshes.
+    morphe_target = artifact_sync.build_ecosystem_targets(fake_repo_map, "morphe")[0]
+    morphe_entry = artifact_sync._changelog_entry(
+        morphe_target,
+        artifact_sync.TrackRelease(
+            track="stable",
+            tag="v1.4.1",
+            repo_url=morphe_target.repos[0].url,
+            forge="github",
+            published_at="2026-12-01T00:00:00Z",
+            assets=(artifact_sync.SelectedAsset("patches-1.4.1.mpp", "", 10),),
+            body="Unchanged notes",
+        ),
+    )
+    remote_files_map["Patches/morphe/changelogs-stable.md"].write_text(
+        morphe_entry + "\n", encoding="utf-8"
+    )
+    remote_files_map["Patches/hyzor/changelogs-stable.md"].write_text(
+        "## hyzor v2.0.0\n\nOld body\n", encoding="utf-8"
+    )
+
+    monkeypatch.setattr(
+        artifact_sync,
+        "fetch_repo_releases",
+        lambda _s, ref, github_token="": [morphe_rel]
+        if "MorpheApp/" in ref.repo_path
+        else [hyzor_rel],
+    )
+
+    fake_api = _MockHfApi(
+        [
+            artifact_sync.MANIFEST_PATH,
+            "Patches/morphe/patches-1.4.1.mpp",
+            "Patches/hyzor/patches-2.0.0.mpp",
+            "Patches/morphe/changelogs-stable.md",
+            "Patches/hyzor/changelogs-stable.md",
+        ]
+    )
+    _patch_fake_hf(monkeypatch, fake_api)
+    monkeypatch.setattr(
+        artifact_sync,
+        "_hf_hub_download",
+        lambda **kw: str(remote_files_map[kw["filename"]]),
+    )
+
+    out_dir = tmp_path / "work"
+    summary_file = tmp_path / "summary.json"
+    exit_code = artifact_sync.main(
+        [
+            "--ecosystems",
+            "morphe,hyzor",
+            "--tools",
+            "none",
+            "--hf-token",
+            "hf_test",
+            "--keep-files",
+            "--out-dir",
+            str(out_dir),
+            "--summary-json",
+            str(summary_file),
+        ]
+    )
+
+    assert exit_code == 0
+    assert fake_api.commits == [
+        (
+            "chore(patches): update 1 changelog file(s)",
+            ["Patches/hyzor/changelogs-stable.md"],
+        )
+    ]
+    assert not fake_api.uploaded_files
+    staged_bytes = (
+        out_dir / "changelogs" / "Patches__hyzor__changelogs-stable.md"
+    ).read_bytes()
+    assert b"\r" not in staged_bytes
+    assert b"Line one\nUpdated notes\n" in staged_bytes
+    local_bytes = (out_dir / "changelogs-stable.md").read_bytes()
+    assert b"\r" not in local_bytes
+    assert b"## morphe v1.4.1" in local_bytes
+    assert b"## hyzor v2.0.0" in local_bytes
+
+    summary = json.loads(summary_file.read_text(encoding="utf-8"))
+    assert summary["counts"]["skipped_files"] == 2
+    assert summary["counts"]["changelog_failures"] == 0
