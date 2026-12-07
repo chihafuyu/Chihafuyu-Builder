@@ -139,6 +139,7 @@ def _release(
     prerelease: bool = False,
     draft: bool = False,
     assets: list[dict] | None = None,
+    body: str = "",
 ) -> dict:
     """Creates a minimal release payload matching GitHub/Gitea API shapes."""
     return {
@@ -147,6 +148,7 @@ def _release(
         "prerelease": prerelease,
         "draft": draft,
         "published_at": "2026-11-29T00:00:00Z",
+        "body": body,
         "assets": assets or [],
     }
 
@@ -298,6 +300,71 @@ def test_pick_track_release_selects_only_newest_mpp_in_multi_asset_release():
     picked = artifact_sync.pick_track_release(releases, "stable", ref, "mpp")
     assert picked is not None
     assert [a.name for a in picked.assets] == ["patches-1.21.3.mpp"]
+
+
+def test_pick_track_release_captures_release_body():
+    """The release body rides along on TrackRelease for changelog files."""
+    ref = artifact_sync.parse_repo_url("example/repo")
+    releases = [
+        _release(
+            "v1.2.3",
+            assets=[_asset("patches-1.2.3.mpp")],
+            body="## What's new\n\n- shiny thing",
+        ),
+        _release("v1.2.4-dev.1", prerelease=True, assets=[_asset("patches-dev.mpp")]),
+    ]
+    stable = artifact_sync.pick_track_release(releases, "stable", ref, "mpp")
+    dev = artifact_sync.pick_track_release(releases, "dev", ref, "mpp")
+    assert stable is not None
+    assert stable.body == "## What's new\n\n- shiny thing"
+    assert dev is not None
+    assert dev.body == ""
+
+
+def test_changelog_entry_and_document_format():
+    """Entries render target/tag metadata; empty bodies get a placeholder."""
+    target = artifact_sync.SourceTarget(
+        group="ecosystem:sample",
+        kind="ecosystem",
+        name="sample",
+        folder="Patches/sample",
+        repos=(),
+        asset_mode="mpp",
+    )
+    rel = artifact_sync.TrackRelease(
+        track="stable",
+        tag="v1.2.3",
+        repo_url="https://github.com/example/repo",
+        forge="github",
+        published_at="2026-11-29T00:00:00Z",
+        assets=(artifact_sync.SelectedAsset("patches-1.2.3.mpp", "https://x/y"),),
+        body="Release notes here",
+    )
+    entry = artifact_sync._changelog_entry(target, rel)
+    assert entry.startswith("## sample v1.2.3")
+    assert "- Repository: https://github.com/example/repo" in entry
+    assert "- Track: stable" in entry
+    assert entry.endswith("Release notes here")
+
+    empty_rel = artifact_sync.TrackRelease(
+        track="dev",
+        tag="v2.0.0-dev.1",
+        repo_url="https://github.com/example/repo",
+        forge="github",
+        published_at="",
+        assets=(),
+    )
+    empty_entry = artifact_sync._changelog_entry(target, empty_rel)
+    assert empty_entry.endswith("_No changelog provided._")
+    assert "- Published: unknown" in empty_entry
+
+    document = artifact_sync._build_changelog_document(
+        "stable", [entry, empty_entry], "2026-12-01T00:00:00+00:00"
+    )
+    assert document.startswith("# Ecosystem Artifacts Changelogs (stable)")
+    assert "Generated: 2026-12-01T00:00:00+00:00" in document
+    assert document.count("\n## ") == 2
+    assert artifact_sync._build_changelog_document("dev", [], "now") == ""
 
 
 def test_plan_target_files_disambiguates_colliding_asset_names():
@@ -647,6 +714,17 @@ def test_run_sync_partial_microg_upload_keeps_old_version_and_writes_summary(
     assert "Patches/morphe/patches-1.3.0.mpp" in fake_api.deleted_paths
     assert "Patches/MicroG-RE/microg-7.3.0.apk" not in fake_api.deleted_paths
     assert "Patches/morphe/patches-1.4.1.mpp" in fake_api.uploaded_files
+    # Changelogs mirror only tracks that actually landed in the dataset:
+    # morphe uploaded, MicroG-RE partially failed and is excluded.
+    assert "Patches/morphe/changelogs-stable.md" in fake_api.uploaded_files
+    assert "Patches/MicroG-RE/changelogs-stable.md" not in fake_api.uploaded_files
+    stable_changelog = (out_dir / "changelogs-stable.md").read_text(
+        encoding="utf-8"
+    )
+    assert "## morphe v1.4.1" in stable_changelog
+    assert "_No changelog provided._" in stable_changelog
+    assert "MicroG-RE" not in stable_changelog
+    assert not (out_dir / "changelogs-dev.md").exists()
 
     summary = json.loads(summary_file.read_text(encoding="utf-8"))
     assert summary["counts"]["pruned_files"] == 1

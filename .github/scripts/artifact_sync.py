@@ -129,6 +129,7 @@ class TrackRelease:
     forge: str
     published_at: str
     assets: tuple[SelectedAsset, ...]
+    body: str = ""
 
 
 @dataclass(frozen=True)
@@ -617,6 +618,7 @@ def pick_track_release(
             or ""
         ),
         assets=tuple(best_assets),
+        body=str(best_rel.get("body") or ""),
     )
 
 
@@ -1188,6 +1190,76 @@ class ArtifactPublisher:
         except Exception as err:
             print(f"[ERROR] {self.repo}: failed to update {MANIFEST_PATH}: {err}")
 
+    def publish_changelog(
+        self, path_in_repo: str, content: str, commit_message: str
+    ) -> bool:
+        """Uploads one generated markdown changelog file.
+
+        Changelogs are deliberately not manifest-tracked: pruning only
+        deletes manifest artifacts, so a changelog always reflects the
+        latest mirrored release even after older assets are pruned.
+        Returns False when uploads are inactive or the upload fails.
+        """
+        if not self.active:
+            return False
+        local_dir = self.work_dir / "changelogs"
+        local_dir.mkdir(parents=True, exist_ok=True)
+        local_path = local_dir / path_in_repo.replace("/", "__")
+        try:
+            with open(local_path, "w", encoding="utf-8") as handle:
+                handle.write(content)
+            self._get_api().upload_file(
+                path_or_fileobj=str(local_path),
+                path_in_repo=path_in_repo,
+                repo_id=self.repo,
+                repo_type="dataset",
+                commit_message=commit_message,
+            )
+        except Exception as err:
+            print(f"[ERROR] {self.repo}: failed to upload {path_in_repo}: {err}")
+            return False
+        print(f"[INFO] Updated {self.repo}/{path_in_repo}")
+        return True
+
+
+def _changelog_entry(target: SourceTarget, track_rel: TrackRelease) -> str:
+    """Formats one resolved release as a markdown changelog section."""
+    body = (track_rel.body or "").strip() or "_No changelog provided._"
+    asset_names = ", ".join(asset.name for asset in track_rel.assets) or "none"
+    return "\n".join(
+        [
+            f"## {target.name} {track_rel.tag}",
+            "",
+            f"- Repository: {track_rel.repo_url}",
+            f"- Published: {track_rel.published_at or 'unknown'}",
+            f"- Track: {track_rel.track}",
+            f"- Assets: {asset_names}",
+            "",
+            body,
+        ]
+    )
+
+
+def _build_changelog_document(
+    track: str, entries: list[str], generated_at: str
+) -> str:
+    """Builds the aggregated changelogs-<track>.md document for one run."""
+    if not entries:
+        return ""
+    header = f"# Ecosystem Artifacts Changelogs ({track})\n\nGenerated: {generated_at}"
+    return "\n\n---\n\n".join([header, *entries]) + "\n"
+
+
+def _write_changelog_files(out_dir: Path, documents: dict[str, str]) -> None:
+    """Writes aggregated changelogs-<track>.md files into the output dir."""
+    for track, content in sorted(documents.items()):
+        if not content:
+            continue
+        path = out_dir / f"changelogs-{track}.md"
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(content)
+        print(f"[INFO] Wrote {path}")
+
 
 def _build_metadata(
     target: SourceTarget,
@@ -1324,6 +1396,8 @@ def run_sync(args: argparse.Namespace) -> int:
     queued_bytes = 0
     outcomes: dict[tuple[str, str], TrackOutcome] = {}
     track_expected: dict[tuple[str, str], set[str]] = {}
+    resolved_releases: dict[tuple[str, str], tuple[SourceTarget, TrackRelease]] = {}
+    changelog_documents: dict[str, str] = {}
     source_rows: list[dict[str, Any]] = []
     pruned: list[str] = []
     had_failures = False
@@ -1410,6 +1484,7 @@ def run_sync(args: argparse.Namespace) -> int:
                     expected_paths = {pf.path_in_repo for pf in planned}
                     key = (target.group, track)
                     track_expected[key] = expected_paths
+                    resolved_releases[key] = (target, rel)
 
                     if args.dry_run:
                         outcome = TrackOutcome(
@@ -1539,9 +1614,49 @@ def run_sync(args: argparse.Namespace) -> int:
                         tinfo.update(_outcome_dict(outcomes[key]))
                         if outcomes[key].status == "upload_failed":
                             had_failures = True
+
+            # Changelogs mirror only tracks whose assets are actually
+            # present in the dataset after this run (uploaded,
+            # already synced, downloaded locally, or dry-run preview);
+            # a failed track must not advertise a release that was
+            # never mirrored.
+            changelog_entries: dict[str, list[str]] = {
+                track: [] for track in TRACKS
+            }
+            for entry_key, (entry_target, entry_rel) in (
+                resolved_releases.items()
+            ):
+                entry_outcome = outcomes.get(entry_key)
+                if entry_outcome is None or entry_outcome.status not in (
+                    "uploaded",
+                    "already_synced",
+                    "downloaded_local",
+                    "dry_run",
+                ):
+                    continue
+                entry = _changelog_entry(entry_target, entry_rel)
+                changelog_entries[entry_rel.track].append(entry)
+                if upload_enabled and not publisher.publish_changelog(
+                    f"{entry_target.folder}/changelogs-{entry_rel.track}.md",
+                    entry + "\n",
+                    (
+                        f"chore(patches): update {entry_target.name} "
+                        f"{entry_rel.track} changelog"
+                    ),
+                ):
+                    had_failures = True
+            generated_at = _utc_now()
+            for entry_track, entries in changelog_entries.items():
+                if entries:
+                    changelog_documents[entry_track] = (
+                        _build_changelog_document(
+                            entry_track, entries, generated_at
+                        )
+                    )
         finally:
             publisher.flush_manifest()
 
+    _write_changelog_files(out_dir, changelog_documents)
     _write_summary_file()
 
     if args.strict and had_failures:
