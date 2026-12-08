@@ -150,6 +150,18 @@
                 },
                 "force_bundle": true
             },
+            "flow-free": {
+                "package": "com.bigduckgames.flow",
+                "search_term": "Flow Free",
+                "stable": [
+                    "6.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
             "geocaching": {
                 "package": "com.groundspeak.geocaching.intro",
                 "search_term": "Geocaching",
@@ -294,6 +306,18 @@
                         "enabled": false
                     }
                 },
+                "force_bundle": true
+            },
+            "threes-freeplay": {
+                "package": "vo.threes.free",
+                "search_term": "Threes Freeplay",
+                "stable": [
+                    "3.1.196608"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
                 "force_bundle": true
             }
         }

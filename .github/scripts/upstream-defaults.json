@@ -1,0 +1,1933 @@
+{
+  "Akash-Sriram/com.google.android.apps.photos": {
+    "Custom branding": false
+  },
+  "Bettercord/com.discord": {
+    "Account switcher": false,
+    "Alert when you're removed": false,
+    "Always expand profile bios": false,
+    "Always open links externally": false,
+    "Always trust links and files": false,
+    "Anonymous file names": false,
+    "Auto-mute / deafen on voice join": false,
+    "Auto-spoiler media uploads": false,
+    "Banners in Do Not Disturb": false,
+    "Bulk delete messages": false,
+    "Bypass NSFW and spoiler gates": false,
+    "Bypass client slowmode lock": false,
+    "Call connect & join vibration": false,
+    "Chat & channel exporter": false,
+    "Clean channel names": false,
+    "Clean chat input buttons": false,
+    "Clone emojis and stickers": false,
+    "Complete Quests automatically": false,
+    "Complete badges automatically": false,
+    "Confirm before calling": false,
+    "Confirm before reacting": false,
+    "Copy Spotify track & cover art": false,
+    "Copy profile info & connections": false,
+    "Custom Rich Presence": false,
+    "Custom branding": false,
+    "Custom idle time": false,
+    "Custom in-app branding": false,
+    "Custom status presets": false,
+    "Delete without a trace": false,
+    "Direct friend invite links": false,
+    "Double-tap to reply": false,
+    "Edit messages on this phone": false,
+    "Edit servers locally": false,
+    "Edit without \"(edited)\"": false,
+    "Exact message timestamps": false,
+    "Expand the message bar": false,
+    "Fake deafen": false,
+    "Fast delete channels": false,
+    "Fix unknown mentions": false,
+    "Force Krisp fullband noise cancellation": false,
+    "Freeze animated stickers": false,
+    "Full typing usernames": false,
+    "Full-screen chat in landscape": false,
+    "Hide blocked or ignored messages": false,
+    "Hide profile cosmetics": false,
+    "Hide system messages": false,
+    "HypeSquad house": false,
+    "Icon packs": false,
+    "Keep Bluetooth audio clear in calls": false,
+    "Keep screen awake in calls": false,
+    "Leave group DMs silently": false,
+    "Listen along": false,
+    "Live voice call timer": false,
+    "Load full-quality images": false,
+    "Local friend nicknames": false,
+    "Local keyword highlights": false,
+    "Local message bookmarks": false,
+    "Material You colors": false,
+    "Message highlights": false,
+    "Message reminders": false,
+    "Mutual group DMs": false,
+    "Open Spotify links in app": false,
+    "Pastel name colors": false,
+    "Pause invites": false,
+    "Permissions viewer": false,
+    "Personal note badges": false,
+    "Pin DMs to top": false,
+    "Platform spoof": false,
+    "Prevent voice note cancel": false,
+    "Preview servers without joining": false,
+    "Quick text macros & timestamps": false,
+    "Quick text transforms": false,
+    "Quote & forward anywhere": false,
+    "Read all button": false,
+    "Reduce chat animations": false,
+    "Remove anything": false,
+    "Reply without pinging": false,
+    "Reverse image search": false,
+    "Role info and member viewer": false,
+    "Scheduled quiet hours": false,
+    "Send audio as voice messages": false,
+    "Send long messages": false,
+    "Send silent messages": false,
+    "Server info": false,
+    "Server member & online count": false,
+    "Show device indicators": false,
+    "Show me your name": false,
+    "Show owner and mod tags": false,
+    "Show timeout duration": false,
+    "Skip block/ignore confirmation": false,
+    "Skip delete confirmation": false,
+    "Skip pin confirmation": false,
+    "Skip server onboarding": false,
+    "Startup & memory profiler": false,
+    "Tap mentions to open profiles": false,
+    "Translate messages": false,
+    "Translate outgoing messages": false,
+    "Unfriend & request guard": false,
+    "Unlock Spotify free features": false,
+    "Use your phone's emojis": false,
+    "Use your phone's font": false,
+    "User activity notifications": false,
+    "User and server reviews": false,
+    "User local timezones": false,
+    "Voice channel join & leave alerts": false,
+    "Voice channel options": false,
+    "Voice channel status editor": false
+  },
+  "De-Vanced/com.facebook.orca": {
+    "Spoof package version": false
+  },
+  "De-Vanced/com.google.android.apps.photos": {
+    "Enable DCIM folders backup control": false
+  },
+  "De-Vanced/com.strava": {
+    "Hide distractions": true
+  },
+  "De-Vanced/com.viber.voip": {
+    "Hide navigation buttons": false
+  },
+  "ImNoammm/com.block.juggle": {
+    "Block online access": false,
+    "Debug log": false,
+    "Disable screen shake": false,
+    "Drag speed": false,
+    "Login days": false
+  },
+  "ImNoammm/com.chess": {
+    "Clone Chess.com": false
+  },
+  "JordanWoodson/com.kick.mobile": {
+    "Clone app": false,
+    "Default video quality": false,
+    "Hide Clips": true,
+    "Hide KICKs tipping": true,
+    "Hide subscription upsells": true,
+    "Rename app": false,
+    "Skip VOD ad sessions": false
+  },
+  "JordanWoodson/com.rumble.battles": {
+    "Clone app": false,
+    "Default video quality": true,
+    "Disable analytics": true,
+    "Disable autoplay": true,
+    "Hide Shorts": true,
+    "Hide tipping and Rants": true,
+    "Rename app": false
+  },
+  "JordanWoodson/tv.twitch.android.app": {
+    "Clone app": false,
+    "Default video quality": false,
+    "Hide Bits tipping": false,
+    "Hide Clips": false,
+    "Hide Home sections": false,
+    "Hide chat highlights": false,
+    "Hide mature content warning": false,
+    "Hide player buttons": false,
+    "Hide subscription upsells": false,
+    "Playlist proxy": false,
+    "Rename app": false,
+    "Show video stats": false
+  },
+  "MiguelNinja19/air.com.midjiwan.polytopia": {
+    "Free in-app purchases": false
+  },
+  "MiguelNinja19/com.IvanAF.ClimbAMIYPfree": {
+    "Free in-app purchases": false
+  },
+  "MiguelNinja19/com.mobge.Oddmar": {
+    "Free in-app purchases": false
+  },
+  "Mlkem/ca.walmart.ecommerceapp": {
+    "Aeroplan shopping for Walmart Canada": false,
+    "Remove Shop — Canada": false
+  },
+  "Mlkem/com.musicleague.app": {
+    "Disable Expo updates and backup restore": false,
+    "Disable ad SDK manifest components": false,
+    "Disable ad and promo remote config": false,
+    "Neutralize bundled ad unit IDs and premium banners": false,
+    "Neutralize premium and reward-ad prompts": false,
+    "Pin local Expo config": false,
+    "Remove Music League ad card container": false
+  },
+  "Mlkem/com.neave.zoomearth": {
+    "100 Zoom Earth favourites": false,
+    "Allow Zoom Earth patched installation": false,
+    "Enable Zoom Earth Pro features": false,
+    "Quiet Zoom Earth prompts": false,
+    "Remove LiteAPKS nag": false,
+    "Remove Zoom Earth LiteAPKs promotions": false,
+    "Remove Zoom Earth ads": false
+  },
+  "Mlkem/com.wongnai.android": {
+    "Disable Wongnai Google ads": false
+  },
+  "MrCool-888/com.openbubbles.messaging": {
+    "Classic reply menu": false
+  },
+  "PathxmOp/com.chess": {
+    "Clone Chess.com": false
+  },
+  "SysAdminDoc/com.facebook.katana": {
+    "AMOLED black theme": false,
+    "Clone install under another package name": false,
+    "Disable Play Store updates": false,
+    "GmsCore support": false,
+    "Material You theme": false
+  },
+  "SysAdminDoc/com.facebook.orca": {
+    "Clone install under another package name": false,
+    "Custom chat sounds": false,
+    "Custom launcher icon": false,
+    "Custom new-message sound": false,
+    "GmsCore support": false,
+    "Spoof package version": false
+  },
+  "SysAdminDoc/com.instagram.android": {
+    "Change version code": false,
+    "GmsCore support": false,
+    "Install next to Instagram": false,
+    "Pure black dark mode": false,
+    "Swipe left to open the profile": true,
+    "View DM photos and videos anonymously": false
+  },
+  "SysAdminDoc/com.instagram.barcelona": {
+    "Change app name": false,
+    "Change package name": false,
+    "Change version code": false,
+    "Custom launcher icon": false,
+    "Remove share targets": false,
+    "Trust user-added certificates": false
+  },
+  "SysAdminDoc/com.pinterest": {
+    "Change package name": false,
+    "GmsCore support": false,
+    "Spoof signature for Google sign-in": false
+  },
+  "SysAdminDoc/com.ss.android.ttmd.video": {
+    "Advanced downloads": true,
+    "Allow Duet and Stitch": true,
+    "Allow photo comments": true,
+    "Allow screenshots and Circle to Search": true,
+    "Always show publish date": true,
+    "Automatic video advance": true,
+    "Block P2P video relay": false,
+    "Block contact list access": true,
+    "Block installed app scanning": true,
+    "Camera and microphone indicator": true,
+    "Change app name": false,
+    "Comment sort controls": true,
+    "Custom offline videos limit": true,
+    "Device privacy guard": true,
+    "Diagnostic tools": true,
+    "Disable the long press quick share": true,
+    "Disable the long press repost": true,
+    "Downloads": true,
+    "Drop the animated image cache": true,
+    "Enable voice comments": true,
+    "Expand activity list": true,
+    "Feature Gate Recorder": false,
+    "Feed filter": true,
+    "Fit the video to the screen": true,
+    "Ghost mode": true,
+    "Hide Play Store update offer": false,
+    "Hide comment popup ads": true,
+    "Hide comment typing suggestions": true,
+    "Hide feed follow button": true,
+    "Hide feed save button": true,
+    "Hide feed search button": true,
+    "Hide floating promotions": true,
+    "Hide inbox items": true,
+    "Hide profile shortcuts": true,
+    "Hide search suggestions": true,
+    "Hide suggested accounts": true,
+    "Hide the launcher shortcuts": true,
+    "Hold-and-slide 2x lock": true,
+    "In-app browser privacy guard": true,
+    "Keep a streak going": true,
+    "Keep playing in the background": true,
+    "Keep pulled sounds": true,
+    "Keep the app language": true,
+    "Keep the screen's refresh rate": true,
+    "Limit background traffic": true,
+    "Location access governor": true,
+    "Look like the store app": false,
+    "Network proxy": true,
+    "Network request report": false,
+    "Notification controls": true,
+    "Open the comments at full height": true,
+    "Play SDR instead of HDR": true,
+    "Playback speed": true,
+    "Prefer H.264 playback": true,
+    "Profile background": true,
+    "Region spoof": false,
+    "Remember clear display": true,
+    "Remove unused language packs": false,
+    "Resource and battery governor": true,
+    "SIM spoof": true,
+    "Sanitize sharing links": true,
+    "Settings": true,
+    "Show LIVE search": true,
+    "Show commenter handle and region": true,
+    "Show the progress bar": true,
+    "Skip content warnings": true,
+    "Skip first-launch setup": false,
+    "Skip passkey sign-in": true,
+    "Skip the splash ad": true,
+    "Skip update checks": true,
+    "Stay on the video in full screen": true,
+    "Stop on-device AI profiling": true,
+    "Stop recording watch history": true,
+    "Stop saving search history": true,
+    "Stop search autoplay": true,
+    "Subtitle and dub preference": true,
+    "Translate comments": true,
+    "Trust user certificates": false,
+    "Turn off haptics": true,
+    "Turn off screen transitions": true,
+    "Use non-personalized search": true,
+    "Use system font": true
+  },
+  "SysAdminDoc/com.tumblr": {
+    "Spoof signature for Google sign-in": false
+  },
+  "SysAdminDoc/com.zhiliaoapp.musically": {
+    "AMOLED dark theme": true,
+    "Accent color": false,
+    "Account cleanup": true,
+    "Activity status log": true,
+    "Advanced downloads": true,
+    "Allow Duet and Stitch": true,
+    "Allow screenshots and Circle to Search": true,
+    "Always show publish date": true,
+    "Always upload in HD": true,
+    "App lock": true,
+    "Automatic video advance": true,
+    "Block P2P video relay": false,
+    "Block author button": true,
+    "Block contact list access": true,
+    "Block installed app scanning": true,
+    "Block popups": true,
+    "Camera and microphone indicator": true,
+    "Change app name": false,
+    "Comment sort controls": true,
+    "Comment tools": true,
+    "Confirm feed interactions": true,
+    "Copy bio and IDs": true,
+    "Custom launcher icon": false,
+    "Custom offline videos limit": true,
+    "Device privacy guard": true,
+    "Diagnostic tools": true,
+    "Disable telemetry": true,
+    "Disable the long press quick share": true,
+    "Disable the long press repost": true,
+    "Double-tap controls": true,
+    "Downloads": true,
+    "Drop the animated image cache": true,
+    "Enable creator playlists": true,
+    "Enable voice comments": true,
+    "Expand activity list": true,
+    "Feature Gate Recorder": false,
+    "Feed filter": true,
+    "Feed tab navigation": true,
+    "Feed text sizes": true,
+    "Fit the video to the screen": true,
+    "Foldable split comment view": true,
+    "Freeze TikTok's experiments": true,
+    "Ghost mode": true,
+    "Group likes per comment": true,
+    "Hide CAPTCHA popups": true,
+    "Hide Play Store update offer": false,
+    "Hide TikTok's sticker sets": true,
+    "Hide already seen videos": true,
+    "Hide comment popup ads": true,
+    "Hide comment typing suggestions": true,
+    "Hide feed LIVE button": true,
+    "Hide feed follow button": true,
+    "Hide feed save button": true,
+    "Hide feed search button": true,
+    "Hide floating promotions": true,
+    "Hide inbox items": true,
+    "Hide inbox stories": true,
+    "Hide profile shortcuts": true,
+    "Hide read receipts": true,
+    "Hide search suggestions": true,
+    "Hide sound page buttons": true,
+    "Hide suggested accounts": true,
+    "Hide the launcher shortcuts": true,
+    "Hide the risk control CAPTCHA": false,
+    "Hide video overlays": true,
+    "Hold-and-slide 2x lock": true,
+    "In-app browser privacy guard": true,
+    "Keep a streak going": true,
+    "Keep playing in the background": true,
+    "Keep pulled sounds": true,
+    "Keep the Favorites tab": true,
+    "Keep the app language": true,
+    "Keep the next videos in full screen": true,
+    "Keep the screen's brightness in the camera": true,
+    "Keep the screen's refresh rate": true,
+    "Keep unsent messages": true,
+    "LIVE controls": true,
+    "Lift text length limits": true,
+    "Limit background traffic": true,
+    "Location access governor": true,
+    "Long-press controls": true,
+    "Look like the store app": false,
+    "Mute feed videos": true,
+    "Network proxy": true,
+    "Network request report": false,
+    "Not interested button": true,
+    "Notification controls": true,
+    "Open the comments at full height": true,
+    "Picture-in-picture": true,
+    "Play SDR instead of HDR": true,
+    "Play original audio": true,
+    "Playback speed": true,
+    "Prefer H.264 playback": true,
+    "Profile background": true,
+    "Region spoof": false,
+    "Remember clear display": true,
+    "Remove LIVE extras": false,
+    "Remove avatar rings": true,
+    "Remove content credential and card scanner assets": false,
+    "Remove creation tools": false,
+    "Remove unused language packs": false,
+    "Remove voice tools": false,
+    "Report a newer phone to effects": true,
+    "Report a newer phone to game LIVE": true,
+    "Resource and battery governor": true,
+    "Run beside the store app": true,
+    "SIM spoof": true,
+    "Sanitize sharing links": true,
+    "Schedule posts": true,
+    "Settings": true,
+    "Share sheet tools": true,
+    "Show LIVE search": true,
+    "Show author region": true,
+    "Show commenter handle and region": true,
+    "Show engagement rate": true,
+    "Show exact counts": true,
+    "Show follow status": true,
+    "Show the progress bar": true,
+    "Skip content warnings": true,
+    "Skip first-launch setup": false,
+    "Skip passkey sign-in": true,
+    "Skip the splash ad": true,
+    "Skip update checks": true,
+    "Smaller text sizes": true,
+    "Split activity list": true,
+    "Stay on the video in full screen": true,
+    "Stop on-device AI profiling": true,
+    "Stop recording watch history": true,
+    "Stop saving search history": true,
+    "Stop search autoplay": true,
+    "Stop video looping": true,
+    "Story controls": true,
+    "Subtitle tools": true,
+    "Translate comments": true,
+    "Trust user certificates": false,
+    "Turn off haptics": true,
+    "Turn off screen transitions": true,
+    "Use non-personalized search": true,
+    "Use system font": true
+  },
+  "SysAdminDoc/com.zhiliaoapp.musically.go": {
+    "Always show publish date": true,
+    "Block contact list access": true,
+    "Block installed app scanning": true,
+    "Camera and microphone indicator": true,
+    "Change app name": false,
+    "Dark mode": true,
+    "Diagnostic tools": true,
+    "Double-tap controls": true,
+    "Downloads": true,
+    "Feed filter": true,
+    "Feed tab navigation": true,
+    "Ghost mode": true,
+    "Hide video overlays": true,
+    "In-app browser privacy guard": true,
+    "Keep playing in the background": true,
+    "Network request report": false,
+    "Remember clear display": true,
+    "SIM spoof": true,
+    "Sanitize sharing links": true,
+    "Settings": true,
+    "Show author region": true,
+    "Trust user certificates": false
+  },
+  "SysAdminDoc/org.telegram.messenger": {
+    "Black and white launch logo": false,
+    "HushTelegram icon and name": false,
+    "Use registered Maps API key": false,
+    "Use registered Telegram API credentials": false
+  },
+  "SysAdminDoc/org.telegram.messenger.web": {
+    "Black and white launch logo": false,
+    "HushTelegram icon and name": false,
+    "Use registered Maps API key": false,
+    "Use registered Telegram API credentials": false
+  },
+  "SysAdminDoc/org.telegram.plus": {
+    "HushTelegram icon and name": false,
+    "Use registered Maps API key": false,
+    "Use registered Telegram API credentials": false
+  },
+  "Wagg13Patch/com.guochao.faceshow": {
+    "Block app open reports": false
+  },
+  "Wagg13Patch/com.instagram.android": {
+    "Story mention indicator": false
+  },
+  "Wagg13Patch/com.tinder": {
+    "Spoof signature": true,
+    "Tinder Disable Consent Prompt": false,
+    "Tinder Disable Paywall Flow": false,
+    "Tinder Disable Watch-an-Ad Sheet": false
+  },
+  "aidan/com.adobe.scan.android": {
+    "Remove Useless/Promotional Items": false,
+    "Use System Font": false
+  },
+  "aidan/com.aftership.AfterShip": {
+    "Custom Google Maps API Key": false,
+    "Hide Broken Tracking Map": false,
+    "OpenStreetMap Drop-in Replacement": true
+  },
+  "aidan/com.ashtoncofer.Buzz": {
+    "Enable Developer Settings": false
+  },
+  "aidan/com.avinside": {
+    "Unlock Developer Tools": false
+  },
+  "aidan/com.groundspeak.geocaching.intro": {
+    "Enable Developer Tools and Feature Flags": false,
+    "Unlock Experimental Features": false
+  },
+  "aidan/com.instructure.candroid": {
+    "Change App Icon": false,
+    "Change App Name": false,
+    "Clone App": false,
+    "Disable AI Study Tools": false,
+    "Show Remote Config Editor": false,
+    "Unlock Notebook and Offline Content": false
+  },
+  "aidan/com.nhl.gc1112.free": {
+    "Unlock Hidden Features": false
+  },
+  "aidan/com.sezzle.sezzlemobile": {
+    "Clean Home": true,
+    "Configure Shortcuts": true,
+    "Enable App Debugging": false,
+    "Hide Sezzle Mobile": false,
+    "Remove Promos & Giveaways": true,
+    "Remove Sezzle Subscriptions": false,
+    "Replace AI Discover with Products": true,
+    "Unlock Developer Settings": false,
+    "Unlock Receipt Scanner": false
+  },
+  "aidan/com.sidelineswap.android": {
+    "AMOLED Theme": false,
+    "Change Brand Color": false
+  },
+  "ajstrick81/com.amazon.amazonvideo.livingroom": {
+    "Clone Prime Video": false,
+    "Override certificate pinning": false
+  },
+  "ajstrick81/com.disney.disneyplus": {
+    "Suppress Household Prompt": false
+  },
+  "ajstrick81/com.espn.score_center": {
+    "Clone ESPN": false
+  },
+  "ajstrick81/com.netflix.ninja": {
+    "Minimize Network Fingerprint": false,
+    "Remove Netflix ads (legacy engine)": false,
+    "Suppress Household Prompt": false
+  },
+  "ajstrick81/com.peacocktv.peacockandroid": {
+    "Clone Peacock": false
+  },
+  "ajstrick81/com.tubitv": {
+    "Block analytics & tracking": false
+  },
+  "ajstrick81/com.univision.prendetv": {
+    "Log player URLs (debug)": false
+  },
+  "ajstrick81/com.wbd.hbomax": {
+    "HBO Max - Block SSAI Ad Origins": false,
+    "HBO Max - Playback Speed": false,
+    "HBO Max - Remove Ad Periods (keep 5.1)": false
+  },
+  "ajstrick81/it.rainet.androidtv": {
+    "Enable WebView debugging": false
+  },
+  "ajstrick81/tv.pluto.android": {
+    "Clone Pluto TV": false,
+    "Override certificate pinning": false
+  },
+  "ajstrick81/tv.twitch.android.app": {
+    "Playback speed controls": false
+  },
+  "amfakh/com.bardi.smart.home": {
+    "GmsCore support": true
+  },
+  "amfakh/com.bitsmedia.android.muslimpro": {
+    "GmsCore support": true
+  },
+  "amfakh/com.dundunstudio.autoplay": {
+    "GmsCore support": true
+  },
+  "amfakh/com.ertanto.kompas.official": {
+    "GmsCore support": true
+  },
+  "amfakh/com.eup.todaiisuper": {
+    "GmsCore support": true
+  },
+  "amfakh/com.genius.android": {
+    "GmsCore support": true
+  },
+  "amfakh/com.linkedin.android": {
+    "Glass navigation bar": true,
+    "GmsCore support": true,
+    "Hide gaps and dividers": true,
+    "Material You": true,
+    "Pitch black": true
+  },
+  "amfakh/com.mazii.dictionary": {
+    "GmsCore support": true
+  },
+  "amfakh/com.neopawstudio.warunglife": {
+    "Clone": false
+  },
+  "amfakh/com.tuya.smart": {
+    "GmsCore support": true
+  },
+  "amfakh/com.tuya.smartlife": {
+    "GmsCore support": true
+  },
+  "amfakh/mobi.eup.easygerman": {
+    "GmsCore support": true
+  },
+  "amfakh/mobi.eup.jpnews": {
+    "GmsCore support": true
+  },
+  "andrewliang25/com.facebook.katana": {
+    "[General] AMOLED black theme": true,
+    "[Reels] Picture-in-picture": true,
+    "[Stories] Disable auto advance": true,
+    "[Stories] View stories anonymously": true
+  },
+  "andrewliang25/jp.naver.line.android": {
+    "[Fix] Restore biometric login": true,
+    "[General] Trust user-installed CAs": false
+  },
+  "anxyis/com.alightcreative.motion": {
+    "New effects pack": false
+  },
+  "bearinmindcat/com.alltrails.alltrails": {
+    "Remove telemetry": true
+  },
+  "bearinmindcat/com.google.android.apps.maps": {
+    "Add microG-RE support": false,
+    "Add original microG support": false,
+    "Follow playing media": true,
+    "Location provider toggle": true
+  },
+  "bearinmindcat/com.google.android.apps.photos": {
+    "Add microG-RE support": false
+  },
+  "bearinmindcat/com.google.android.gm": {
+    "Add microG-RE support": false,
+    "Black theme": false,
+    "Change app name": false,
+    "Extra compact list": false,
+    "Skip Play Protect screen": false
+  },
+  "bearinmindcat/com.oplus.camera": {
+    "No background running": false
+  },
+  "bearinmindcat/com.samsung.android.app.contacts": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.app.galaxyfinder": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.app.homestar": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.app.notes": {
+    "Change package name": false,
+    "Samsung account sign-in": false
+  },
+  "bearinmindcat/com.samsung.android.app.reminder": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.app.routines": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.app.smartcapture": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.calendar": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.dialer": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.email.provider": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.goodlock": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.honeyboard": {
+    "Always incognito": false,
+    "Bigger size range": false,
+    "Build SBoard": false,
+    "Faster backspace": false,
+    "Faster suggestion animations": false,
+    "Frosted glass": false,
+    "Hide Bitmoji and mojitok": false,
+    "Hide Galaxy AI": false,
+    "Hide Samsung Pass": false,
+    "Hide Translate": false,
+    "Hide store links": false,
+    "Hide tips": false,
+    "Key vibration length": false,
+    "More toolbar buttons": false,
+    "No contacts access": false,
+    "Pure black theme": false,
+    "Remove internet permission": false,
+    "Show GIFs in every region": false,
+    "Voice input without navigation bar button": false
+  },
+  "bearinmindcat/com.samsung.android.shealthmonitor": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.sidegesturepad": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.soundassistant": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.video": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.videolist": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.android.wonderland.wallpaper": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.samsung.app.newtrim": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.sec.android.app.clockpackage": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.sec.android.app.launcher": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.sec.android.app.music": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.sec.android.app.myfiles": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.sec.android.app.popupcalculator": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.sec.android.app.shealth": {
+    "Health sharing on non-Samsung phones": false
+  },
+  "bearinmindcat/com.sec.android.app.voicenote": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.sec.android.daemonapp": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.sec.android.gallery3d": {
+    "Change package name": false,
+    "Navigation bar tabs": false,
+    "Remove Google services": false
+  },
+  "bearinmindcat/com.sec.android.mimage.photoretouching": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.sec.app.screenrecorder": {
+    "Change package name": false
+  },
+  "bearinmindcat/com.waze": {
+    "Alert distances": true,
+    "All moods": false,
+    "Bigger alert pins": false,
+    "Hide Work shortcut": false,
+    "Map theme": false,
+    "Navigation distances": false,
+    "No AI reporting": false,
+    "No Google Assistant": false,
+    "Open without device location": false,
+    "Report speed limit": false,
+    "Speed cameras everywhere": false,
+    "Speed limit sign": false,
+    "Stay awake in the background": false
+  },
+  "bearinmindcat/com.yelp.android": {
+    "Black theme": false
+  },
+  "bearinmindcat/io.github.artcraftandroid.pdfcraft": {
+    "Change app name": false,
+    "Custom icon": false
+  },
+  "browzomje/com.pinterest": {
+    "GmsCore support for Pinterest": true,
+    "Quick save to profile": false,
+    "Show Create in the bottom bar": false,
+    "Show Messages in the bottom bar": false
+  },
+  "byehi98/com.blackpanther.ninjaarashi2": {
+    "Free In-App Purchases": false
+  },
+  "byehi98/com.crazygames.crazygamesapp": {
+    "Google login via MicroG-RE": true
+  },
+  "byehi98/com.nekki.vector": {
+    "Extract native libs (emulator)": false
+  },
+  "byehi98/org.swiftapps.swiftbackup": {
+    "Swift Backup Unencrypted Backups": false
+  },
+  "dh6k/com.brave.browser": {
+    "Brave AMOLED theme": false,
+    "Brave NTP four-column tiles": false,
+    "Custom NTP wallpaper": false
+  },
+  "dh6k/net.quetta.browser": {
+    "Force highest refresh rate": false
+  },
+  "dh6k/net.quetta.browser.official": {
+    "Force highest refresh rate": false
+  },
+  "fyfixCOM-fyfix/com.lonelycatgames.Xplore": {
+    "GmsCore support": false
+  },
+  "ginDoki19/cn.wps.moffice_eng": {
+    "Google sign-in via MicroG RE": false,
+    "Unlock premium features": true
+  },
+  "ginDoki19/com.adguard.android.contentblocker": {
+    "Disable AdGuard Mini analytics": false
+  },
+  "ginDoki19/com.crexify.tv": {
+    "Pin favourite categories to the top": true
+  },
+  "ginDoki19/com.cricfytv.sports": {
+    "Pin favourite categories to the top": true,
+    "Remove ads & restrictions": true
+  },
+  "ginDoki19/com.live.sktechtv": {
+    "Remove ads & restrictions": true
+  },
+  "ginDoki19/com.mxtech.videoplayer.ad": {
+    "Custom codec": false,
+    "Remove bottom navigation bar": false
+  },
+  "ginDoki19/com.playfy.tv": {
+    "Pin favourite categories to the top": true,
+    "Remove ads & restrictions": true
+  },
+  "ginDoki19/com.playz.tv": {
+    "Pin favourite categories to the top": true
+  },
+  "ginDoki19/com.pro.cricztv": {
+    "Pin favourite categories to the top": true,
+    "Remove ads & restrictions": true
+  },
+  "ginDoki19/com.xodo.pdf.reader": {
+    "Spoof Xodo APK signature": false
+  },
+  "ginDoki19/idm.internet.download.manager": {
+    "Browser setup prompts only once": false,
+    "Preset browser settings": false
+  },
+  "ginDoki19/net.daylio": {
+    "Google Drive backup via MicroG RE": false,
+    "Remove tracking & marketing": true
+  },
+  "heval99/app.expert.player": {
+    "Enable Premium": false
+  },
+  "heval99/bitpit.launcher": {
+    "Raise widget stack limit": false
+  },
+  "heval99/com.bleacherreport.android.teamstream": {
+    "Hide betting content": false
+  },
+  "heval99/com.brave.browser": {
+    "AMOLED black theme": false,
+    "Block motion sensors": false,
+    "Bookmark speed dial": false,
+    "DNS filter": false,
+    "Disable ads": false,
+    "Disable telemetry": false,
+    "Force copy and paste": false,
+    "Force max refresh rate": false,
+    "Force picture-in-picture": false,
+    "Hide promotional prompts": false,
+    "Preserve last active tab": false,
+    "Stop background sync wakeups": false,
+    "Stop promo notifications": false,
+    "Strip menu and settings bloat": false,
+    "Strip tracking parameters": false,
+    "Turn off Brave News": false,
+    "Userscripts": false
+  },
+  "heval99/com.eurosport": {
+    "Hide partner promotions": false
+  },
+  "heval99/com.eyecon.global": {
+    "AMOLED black": false,
+    "Disable contact upload": false,
+    "Hide AI chat button": false,
+    "Hide ID+ tab": false,
+    "Hide Premium tab": false,
+    "Hide SMS tab": false,
+    "Hide Spam tab": false
+  },
+  "heval99/com.fyxtech.muslim": {
+    "Hide Ad-Free button": false,
+    "Hide Me tab extras": false,
+    "Hide Me tab rows": false,
+    "Hide Messages tab": false,
+    "Hide Ummah tab": false,
+    "Hide activity banners": false,
+    "Hide shortcut promotions": false
+  },
+  "heval99/com.gkfriend.gpsmapcameraeditor": {
+    "GmsCore support": false
+  },
+  "heval99/com.gregacucnik.fishingpoints": {
+    "GmsCore support": false
+  },
+  "heval99/com.intsig.camscanner": {
+    "GmsCore support": false
+  },
+  "heval99/com.livescore": {
+    "Hide betting content": false
+  },
+  "heval99/com.mobilefootie.wc2010": {
+    "AMOLED black": false,
+    "Accent colours": false,
+    "Disable live match notification": false,
+    "Faster animations": false,
+    "GmsCore support": false,
+    "Hide betting content": false,
+    "Hide competitions": false,
+    "Hide cookie banners": false,
+    "Hide countries": false,
+    "Hide main tabs": false,
+    "Hide match tabs": false,
+    "Hide notification permission prompt": false,
+    "Keep screen on in matches": false,
+    "Open articles in browser": false,
+    "Slower live refresh": false,
+    "Spoof signature": false,
+    "Start on Following": false,
+    "Turn off animations": false,
+    "Use system font": false
+  },
+  "heval99/com.outfit7.mytalkingtomfree": {
+    "Free purchases": false,
+    "Freeze pet meters": false
+  },
+  "heval99/com.samsung.android.honeyboard": {
+    "Always incognito": false,
+    "Always use GIPHY": false,
+    "Autofill in any field": false,
+    "Clipboard columns": false,
+    "Remove internet permission": false,
+    "Show GIFs in every region": false,
+    "Stop remote updates": false,
+    "Swipe down to dismiss": false,
+    "Toolbar item count": false
+  },
+  "heval99/com.scores365": {
+    "AMOLED black": false,
+    "GmsCore support": false,
+    "Hide competitions": false,
+    "Hide countries": false,
+    "Spoof signature": false
+  },
+  "heval99/com.shazam.android": {
+    "GmsCore support": false
+  },
+  "heval99/com.sofascore.results": {
+    "24-hour time": false,
+    "AMOLED black": false,
+    "Accent colours": false,
+    "Animation speed": false,
+    "Compact match lists": false,
+    "Date order": false,
+    "Glass navigation bar": false,
+    "GmsCore support": false,
+    "Hide AI insights": false,
+    "Hide TV channels": false,
+    "Hide betting content": false,
+    "Hide competitions": false,
+    "Hide countries": false,
+    "Hide gambling warning pop-up": false,
+    "Hide main tabs": false,
+    "Hide match chat": false,
+    "Hide match tabs": false,
+    "Hide predictions and challenges": false,
+    "Hide promo sections": false,
+    "Hide sports": false,
+    "Keep screen on": false,
+    "Material You backgrounds": false,
+    "Open links in browser": false,
+    "Slower widget refresh": false,
+    "Spoof signature": true,
+    "Start sport": false,
+    "Turn off video autoplay": false,
+    "Unlock developer options": false
+  },
+  "heval99/com.truecaller": {
+    "Disable Who viewed me": false,
+    "Disable call button haptics": false,
+    "Fix T9 contact search": false,
+    "Hide Assistant tab": false,
+    "Hide Blocking tab": false,
+    "Hide Messages tab": false,
+    "Hide Premium tab": false,
+    "Hide Scam feed": false,
+    "Hide after-call screen for contacts": false,
+    "Hide business media": false,
+    "Hide call log filters": false,
+    "Hide family button": false,
+    "Hide frequently called contacts": false,
+    "Hide important senders": false,
+    "Hide inbox cards": false,
+    "Hide poor network warning": false,
+    "Hide profile menu items": false,
+    "Hide subscription offers": false,
+    "Restore classic call log": false,
+    "Show caller number in call log": false,
+    "Swap call answer and decline buttons": false,
+    "Tap call history to call": false,
+    "Turn off Ad Campaign Analytics": false,
+    "Use SMS for verification codes": false
+  },
+  "heval99/de.motain.iliga": {
+    "Hide betting content": false
+  },
+  "heval99/dk.dr.webplayer": {
+    "Allow free rotation": false
+  },
+  "heval99/easy.launcher": {
+    "Disable default launcher reminder": false,
+    "Hide sponsored content": false
+  },
+  "heval99/eu.livesport.FlashScore_com": {
+    "AMOLED black": false,
+    "Animation speed": false,
+    "Block marketing notifications": true,
+    "Force edge-to-edge": false,
+    "Hide betting content": false,
+    "Hide competitions": false,
+    "Hide match polls": false,
+    "Hide news": false,
+    "Spoof signature": false,
+    "Use system font": false
+  },
+  "heval99/org.mozilla.firefox": {
+    "DNS filter": false,
+    "Keep background tabs loaded": false
+  },
+  "heval99/org.mozilla.focus": {
+    "DNS filter": false
+  },
+  "heval99/se.footballaddicts.livescore": {
+    "Hide betting content": false
+  },
+  "hoodles/com.duolingo": {
+    "Disable dynamic app icon": false,
+    "Enable debug mode": false,
+    "Unlimited RampUp time": false
+  },
+  "hoodles/com.soundcloud.android": {
+    "AMOLED dark theme": false
+  },
+  "hushfacebook/com.facebook.katana": {
+    "AMOLED black theme": false,
+    "Clone install under another package name": false,
+    "Disable Play Store updates": false,
+    "GmsCore support": false,
+    "Material You theme": false
+  },
+  "hushfeed/com.zhiliaoapp.musically": {
+    "AMOLED dark theme": true,
+    "Accent color": false,
+    "Account cleanup": true,
+    "Activity status log": true,
+    "Advanced downloads": true,
+    "Allow Duet and Stitch": true,
+    "Allow screenshots and Circle to Search": true,
+    "Always show publish date": true,
+    "Always upload in HD": true,
+    "App lock": true,
+    "Automatic video advance": true,
+    "Block P2P video relay": false,
+    "Block author button": true,
+    "Block contact list access": true,
+    "Block installed app scanning": true,
+    "Block popups": true,
+    "Camera and microphone indicator": true,
+    "Change app name": false,
+    "Comment sort controls": true,
+    "Comment tools": true,
+    "Confirm feed interactions": true,
+    "Copy bio and IDs": true,
+    "Custom launcher icon": false,
+    "Custom offline videos limit": true,
+    "Device privacy guard": true,
+    "Diagnostic tools": true,
+    "Disable telemetry": true,
+    "Disable the long press quick share": true,
+    "Disable the long press repost": true,
+    "Double-tap controls": true,
+    "Downloads": true,
+    "Drop the animated image cache": true,
+    "Enable creator playlists": true,
+    "Enable voice comments": true,
+    "Expand activity list": true,
+    "Feature Gate Recorder": false,
+    "Feed filter": true,
+    "Feed tab navigation": true,
+    "Feed text sizes": true,
+    "Fit the video to the screen": true,
+    "Foldable split comment view": true,
+    "Freeze TikTok's experiments": true,
+    "Ghost mode": true,
+    "Group likes per comment": true,
+    "Hide CAPTCHA popups": true,
+    "Hide Play Store update offer": false,
+    "Hide TikTok's sticker sets": true,
+    "Hide already seen videos": true,
+    "Hide comment popup ads": true,
+    "Hide comment typing suggestions": true,
+    "Hide feed LIVE button": true,
+    "Hide feed follow button": true,
+    "Hide feed save button": true,
+    "Hide feed search button": true,
+    "Hide floating promotions": true,
+    "Hide inbox items": true,
+    "Hide inbox stories": true,
+    "Hide profile shortcuts": true,
+    "Hide read receipts": true,
+    "Hide search suggestions": true,
+    "Hide sound page buttons": true,
+    "Hide suggested accounts": true,
+    "Hide the launcher shortcuts": true,
+    "Hide the risk control CAPTCHA": false,
+    "Hide video overlays": true,
+    "Hold-and-slide 2x lock": true,
+    "In-app browser privacy guard": true,
+    "Keep a streak going": true,
+    "Keep playing in the background": true,
+    "Keep pulled sounds": true,
+    "Keep the Favorites tab": true,
+    "Keep the app language": true,
+    "Keep the next videos in full screen": true,
+    "Keep the screen's brightness in the camera": true,
+    "Keep the screen's refresh rate": true,
+    "Keep unsent messages": true,
+    "LIVE controls": true,
+    "Lift text length limits": true,
+    "Limit background traffic": true,
+    "Location access governor": true,
+    "Long-press controls": true,
+    "Look like the store app": false,
+    "Mute feed videos": true,
+    "Network proxy": true,
+    "Network request report": false,
+    "Not interested button": true,
+    "Notification controls": true,
+    "Open the comments at full height": true,
+    "Picture-in-picture": true,
+    "Play SDR instead of HDR": true,
+    "Play original audio": true,
+    "Playback speed": true,
+    "Prefer H.264 playback": true,
+    "Profile background": true,
+    "Region spoof": false,
+    "Remember clear display": true,
+    "Remove LIVE extras": false,
+    "Remove avatar rings": true,
+    "Remove content credential and card scanner assets": false,
+    "Remove creation tools": false,
+    "Remove unused language packs": false,
+    "Remove voice tools": false,
+    "Report a newer phone to effects": true,
+    "Report a newer phone to game LIVE": true,
+    "Resource and battery governor": true,
+    "Run beside the store app": true,
+    "SIM spoof": true,
+    "Sanitize sharing links": true,
+    "Schedule posts": true,
+    "Settings": true,
+    "Share sheet tools": true,
+    "Show LIVE search": true,
+    "Show author region": true,
+    "Show commenter handle and region": true,
+    "Show engagement rate": true,
+    "Show exact counts": true,
+    "Show follow status": true,
+    "Show the progress bar": true,
+    "Skip content warnings": true,
+    "Skip first-launch setup": false,
+    "Skip passkey sign-in": true,
+    "Skip the splash ad": true,
+    "Skip update checks": true,
+    "Smaller text sizes": true,
+    "Split activity list": true,
+    "Stay on the video in full screen": true,
+    "Stop on-device AI profiling": true,
+    "Stop recording watch history": true,
+    "Stop saving search history": true,
+    "Stop search autoplay": true,
+    "Stop video looping": true,
+    "Story controls": true,
+    "Subtitle tools": true,
+    "Translate comments": true,
+    "Trust user certificates": false,
+    "Turn off haptics": true,
+    "Turn off screen transitions": true,
+    "Use non-personalized search": true,
+    "Use system font": true
+  },
+  "hushfeed/com.zhiliaoapp.musically.go": {
+    "Always show publish date": true,
+    "Block contact list access": true,
+    "Block installed app scanning": true,
+    "Camera and microphone indicator": true,
+    "Change app name": false,
+    "Dark mode": true,
+    "Diagnostic tools": true,
+    "Double-tap controls": true,
+    "Downloads": true,
+    "Feed filter": true,
+    "Feed tab navigation": true,
+    "Ghost mode": true,
+    "Hide video overlays": true,
+    "In-app browser privacy guard": true,
+    "Keep playing in the background": true,
+    "Network request report": false,
+    "Remember clear display": true,
+    "SIM spoof": true,
+    "Sanitize sharing links": true,
+    "Settings": true,
+    "Show author region": true,
+    "Trust user certificates": false
+  },
+  "hushgram/com.instagram.android": {
+    "Change version code": false,
+    "GmsCore support": false,
+    "Install next to Instagram": false,
+    "Pure black dark mode": false,
+    "Swipe left to open the profile": true,
+    "View DM photos and videos anonymously": false
+  },
+  "hushmessenger/com.facebook.orca": {
+    "Clone install under another package name": false,
+    "Custom chat sounds": false,
+    "Custom launcher icon": false,
+    "Custom new-message sound": false,
+    "GmsCore support": false,
+    "Spoof package version": false
+  },
+  "hushpine/com.ss.android.ttmd.video": {
+    "Advanced downloads": true,
+    "Allow Duet and Stitch": true,
+    "Allow photo comments": true,
+    "Allow screenshots and Circle to Search": true,
+    "Always show publish date": true,
+    "Automatic video advance": true,
+    "Block P2P video relay": false,
+    "Block contact list access": true,
+    "Block installed app scanning": true,
+    "Camera and microphone indicator": true,
+    "Change app name": false,
+    "Comment sort controls": true,
+    "Custom offline videos limit": true,
+    "Device privacy guard": true,
+    "Diagnostic tools": true,
+    "Disable the long press quick share": true,
+    "Disable the long press repost": true,
+    "Downloads": true,
+    "Drop the animated image cache": true,
+    "Enable voice comments": true,
+    "Expand activity list": true,
+    "Feature Gate Recorder": false,
+    "Feed filter": true,
+    "Fit the video to the screen": true,
+    "Ghost mode": true,
+    "Hide Play Store update offer": false,
+    "Hide comment popup ads": true,
+    "Hide comment typing suggestions": true,
+    "Hide feed follow button": true,
+    "Hide feed save button": true,
+    "Hide feed search button": true,
+    "Hide floating promotions": true,
+    "Hide inbox items": true,
+    "Hide profile shortcuts": true,
+    "Hide search suggestions": true,
+    "Hide suggested accounts": true,
+    "Hide the launcher shortcuts": true,
+    "Hold-and-slide 2x lock": true,
+    "In-app browser privacy guard": true,
+    "Keep a streak going": true,
+    "Keep playing in the background": true,
+    "Keep pulled sounds": true,
+    "Keep the app language": true,
+    "Keep the screen's refresh rate": true,
+    "Limit background traffic": true,
+    "Location access governor": true,
+    "Look like the store app": false,
+    "Network proxy": true,
+    "Network request report": false,
+    "Notification controls": true,
+    "Open the comments at full height": true,
+    "Play SDR instead of HDR": true,
+    "Playback speed": true,
+    "Prefer H.264 playback": true,
+    "Profile background": true,
+    "Region spoof": false,
+    "Remember clear display": true,
+    "Remove unused language packs": false,
+    "Resource and battery governor": true,
+    "SIM spoof": true,
+    "Sanitize sharing links": true,
+    "Settings": true,
+    "Show LIVE search": true,
+    "Show commenter handle and region": true,
+    "Show the progress bar": true,
+    "Skip content warnings": true,
+    "Skip first-launch setup": false,
+    "Skip passkey sign-in": true,
+    "Skip the splash ad": true,
+    "Skip update checks": true,
+    "Stay on the video in full screen": true,
+    "Stop on-device AI profiling": true,
+    "Stop recording watch history": true,
+    "Stop saving search history": true,
+    "Stop search autoplay": true,
+    "Subtitle and dub preference": true,
+    "Translate comments": true,
+    "Trust user certificates": false,
+    "Turn off haptics": true,
+    "Turn off screen transitions": true,
+    "Use non-personalized search": true,
+    "Use system font": true
+  },
+  "hushpinterest/com.pinterest": {
+    "Change package name": false,
+    "GmsCore support": false,
+    "Spoof signature for Google sign-in": false
+  },
+  "hushtelegram/org.telegram.messenger": {
+    "Black and white launch logo": false,
+    "HushTelegram icon and name": false,
+    "Use registered Maps API key": false,
+    "Use registered Telegram API credentials": false
+  },
+  "hushtelegram/org.telegram.messenger.web": {
+    "Black and white launch logo": false,
+    "HushTelegram icon and name": false,
+    "Use registered Maps API key": false,
+    "Use registered Telegram API credentials": false
+  },
+  "hushtelegram/org.telegram.plus": {
+    "HushTelegram icon and name": false,
+    "Use registered Maps API key": false,
+    "Use registered Telegram API credentials": false
+  },
+  "hushthreads/com.instagram.barcelona": {
+    "Change app name": false,
+    "Change package name": false,
+    "Change version code": false,
+    "Custom launcher icon": false,
+    "Remove share targets": false,
+    "Trust user-added certificates": false
+  },
+  "hushtumblr/com.tumblr": {
+    "Spoof signature for Google sign-in": false
+  },
+  "hxreborn/ai.perplexity.app.android": {
+    "GmsCore support": false
+  },
+  "hxreborn/ch.protonvpn.android": {
+    "Floating navigation bar": false
+  },
+  "hxreborn/ch.protonvpn.android.reproducible": {
+    "Floating navigation bar": false
+  },
+  "hxreborn/com.alibaba.aliexpresshd": {
+    "Collect daily coins": true,
+    "Use daily spin": true
+  },
+  "hxreborn/com.androholic.wallpapersdepthpix": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.athan": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.bereal.ft": {
+    "Custom BeFake header": false,
+    "Remove Friends of Friends tab": false
+  },
+  "hxreborn/com.cardfeed.video_public": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.chollometro": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hxreborn/com.dealabs.apps.android": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hxreborn/com.dubox.drive": {
+    "Clone app": false,
+    "Fix Google login": false,
+    "Hide home shortcuts": true,
+    "Hide navigation buttons": false
+  },
+  "hxreborn/com.duolingo": {
+    "Disable dynamic app icon": false,
+    "Enable debug mode": false,
+    "Unlimited RampUp time": false
+  },
+  "hxreborn/com.ferdinandobermeier.focusmate": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.getaloa.app": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.gooded.essential": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.halalfire.medicneet": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.imo.android.imoim": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.lernr.app": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.lingodeer": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.lonelycatgames.Xplore": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.musclewiki.macro": {
+    "Clone app": false
+  },
+  "hxreborn/com.orion.notein.global": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.patreon.android": {
+    "Hide navigation buttons": false
+  },
+  "hxreborn/com.pepperdeals": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hxreborn/com.preisjaeger": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hxreborn/com.sqcom.shangqing": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.sygic.aura": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.thesortdapp.sortd": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.tippingcanoe.hukd": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hxreborn/com.tippingcanoe.mydealz": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hxreborn/com.tippingcanoe.peppernl": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hxreborn/com.tippingcanoe.pepperpl": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hxreborn/com.tippingcanoe.promodescuentos": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hxreborn/com.tradingview.tradingviewapp": {
+    "Floating navigation bar": false,
+    "GmsCore support": false,
+    "Hide Community tab": false,
+    "Hide Minds and Ideas tabs": false,
+    "Hide watchlist bar": false
+  },
+  "hxreborn/com.viber.voip": {
+    "Floating navigation bar": false,
+    "GmsCore support": false,
+    "Hide Polish message": false,
+    "Hide Viber Dating": false,
+    "Remove locked Plus items": false
+  },
+  "hxreborn/com.xt.retouchoversea": {
+    "GmsCore support": false
+  },
+  "hxreborn/im.thebot.messenger": {
+    "Disable background logging": false,
+    "Hide All tab": false,
+    "Hide Home tab": false,
+    "Remove Home sections": false,
+    "Remove botim AI": false
+  },
+  "hxreborn/io.yuka.android": {
+    "Sign-in token": false
+  },
+  "hxreborn/se.pepperdeals": {
+    "Compact deal cards": false,
+    "Disable tracking vendor startup": true,
+    "Enable debug menu": false,
+    "Floating navigation bar": false,
+    "Keep event icon": false,
+    "Randomize hardware ID": false,
+    "Skip consent screen": true
+  },
+  "hyzor/com.chess": {
+    "Clone Chess.com": false
+  },
+  "hyzor/com.duolingo": {
+    "AMOLED dark theme": false,
+    "Disable dynamic app icon": false,
+    "Enable debug mode": false,
+    "Unlimited RampUp time": false
+  },
+  "hyzor/com.streetwriters.notesnook": {
+    "Material You theme": false
+  },
+  "hyzor/com.teslacoilsw.launcher": {
+    "Remove internet & tracking permissions": false
+  },
+  "hyzor/com.urbandroid.sleep": {
+    "Enable Cloud Premium": false
+  },
+  "icysymmetra/com.zhiliaoapp.musically": {
+    "AMOLED dark theme": false,
+    "Accent color": false,
+    "Block P2P video relay": false,
+    "Change app name": false,
+    "Custom launcher icon": false,
+    "Diagnostic tools": true,
+    "Feature Gate Recorder": false,
+    "Hide Play Store update offer": false,
+    "Hide the risk control CAPTCHA": false,
+    "Limit background traffic": true,
+    "Look like the store app": false,
+    "Network request report": false,
+    "Region spoof": false,
+    "Remove LIVE extras": false,
+    "Remove card scanner assets": false,
+    "Remove creation tools": false,
+    "Remove unused language packs": false,
+    "Run beside the store app": false,
+    "Skip first-launch setup": false,
+    "Trust user certificates": false
+  },
+  "kiraio-moe/com.medibang.android.paint.tablet": {
+    "Disable Analytics": false
+  },
+  "kiraio-moe/jp.co.shueisha.mangaplus": {
+    "Enable Deluxe Plan": false
+  },
+  "kveld9-extra/com.hevy": {
+    "Unlock Pro": false
+  },
+  "kveld9-extra/com.instagram.android": {
+    "AR Effects Slimmer": false,
+    "Block Crash & Diagnostics": false,
+    "Strip Unused Permissions": true
+  },
+  "kveld9-extra/com.lemon.lvoverseas": {
+    "Disable CapCut Billing": false,
+    "Remove Extra Language Assets": false,
+    "Remove Unused Native Libraries": false,
+    "Use Alternate API Endpoints": false
+  },
+  "kveld9-extra/com.mi.earphone": {
+    "Offline Only": false,
+    "Strip Optional Permissions": false
+  },
+  "kveld9-extra/com.nokoprint": {
+    "Strip Unused Permissions": true
+  },
+  "kveld9-extra/com.sube.app": {
+    "Bypass NFC Antenna Check": false,
+    "Cut Firebase Manifest": false,
+    "Disable Firebase Entirely": false,
+    "SUBE Telemetry Manifest Purge": false,
+    "Strip Optional Permissions": false
+  },
+  "kveld9-extra/com.tranzmate": {
+    "Restore Google Maps": true,
+    "Strip Optional Permissions": false
+  },
+  "kveld9-extra/com.twitter.android": {
+    "Block Telemetry & Trackers": true,
+    "Reduce Background Activity": false,
+    "Strip Unused Permissions": true
+  },
+  "kveld9-extra/com.vythera.stride": {
+    "Remove Firebase Tracking (Setup)": false,
+    "Strip Optional Permissions": false
+  },
+  "kveld9-extra/eu.darken.sdmse": {
+    "Strip Optional Permissions": false
+  },
+  "kveld9/com.brave.browser": {
+    "Clean New Tab": true,
+    "Custom Brave theme": false,
+    "Custom NTP wallpaper": false,
+    "Remove Extra Languages": false,
+    "Remove Unused AI & VPN": false
+  },
+  "kveld9/com.google.android.inputmethod.latin": {
+    "Disable Play Services": false,
+    "Offline Only": false,
+    "Remove Permissions": false,
+    "Stop Background Sync": false
+  },
+  "kveld9/com.tiktok.lite.go": {
+    "Block Popups & Prompts": true,
+    "Declutter Navigation Bar": true,
+    "Declutter Video Interface": false,
+    "Disable Push Notifications": false,
+    "Disable QUIC": false,
+    "Feed Content & Bloat Filter": true,
+    "Hide AI-Generated Content": false,
+    "Playback & Display Governor": false,
+    "Remember Clear Display": false,
+    "Remember Playback Speed": false,
+    "SIM Region Selector": false,
+    "Show Exact Counts": false,
+    "Stop Video Looping": false,
+    "Strip Sensitive Permissions": false
+  },
+  "kveld9/com.zhiliaoapp.musically": {
+    "Auto-Pause First Video": false,
+    "Block Popups & Prompts": true,
+    "Camera & Microphone Indicator": false,
+    "Comment Customizer": true,
+    "Custom Share Sheet": true,
+    "Customize Search": true,
+    "Declutter Direct Messages": false,
+    "Declutter Navigation Bar": true,
+    "Declutter Video Interface": false,
+    "Disable History Recording": false,
+    "Disable Live Gift Effects": false,
+    "Disable Push Notifications": false,
+    "Disable QUIC": false,
+    "Download Without Watermark": true,
+    "Feed Content & Bloat Filter": true,
+    "Hide AI-Generated Content": false,
+    "Hide Inbox Story Tray": false,
+    "Playback & Display Governor": false,
+    "Remember Clear Display": false,
+    "Remember Playback Speed": false,
+    "Remove Creator Tools": false,
+    "Remove Extra Languages": false,
+    "Remove Live Stream Files": false,
+    "Remove Voice Tools": false,
+    "Resume Video After Scroll": false,
+    "SIM Region Selector": false,
+    "Show Author Region": false,
+    "Show Exact Counts": false,
+    "Stop Video Looping": false,
+    "Strip Sensitive Permissions": false,
+    "Use System Font": false,
+    "Video Fit Mode": false
+  },
+  "lokesh-sparrow/com.Splitwise.SplitwiseMobile": {
+    "GmsCore support (Splitwise)": false,
+    "Material You (Splitwise)": false,
+    "Remove analytics and crash reporting": false
+  },
+  "lokesh-sparrow/com.cv.docscanner": {
+    "GmsCore support (Doc Scanner)": false
+  },
+  "lokesh-sparrow/com.google.android.inputmethod.latin": {
+    "Install next to the original (Gboard)": true
+  },
+  "lokesh-sparrow/com.imo.android.imoimhd": {
+    "Disappearing messages (IMO)": false,
+    "Hide Premium on Me page (IMO)": false
+  },
+  "lokesh-sparrow/com.linkedin.android": {
+    "AMOLED black bars": false,
+    "Dark app icon": false,
+    "GmsCore support (LinkedIn)": false,
+    "Material You": false,
+    "Remove gaps and dividers": false
+  },
+  "lokesh-sparrow/com.mxtech.videoplayer.pro": {
+    "GmsCore support (MX Player Pro)": false
+  },
+  "lokesh-sparrow/com.openai.chatgpt": {
+    "Copy answers as plain text (ChatGPT)": false,
+    "GmsCore support (ChatGPT)": false,
+    "Hide follow-up suggestions (ChatGPT)": false,
+    "Open links in your browser (ChatGPT)": false,
+    "Temporary chats by default (ChatGPT)": false
+  },
+  "lokesh-sparrow/com.truecaller": {
+    "GmsCore support (Truecaller)": false
+  },
+  "lokesh-sparrow/idm.internet.download.manager": {
+    "Rename to IDM+": false
+  },
+  "mich111discord/com.finch.finch": {
+    "Disable telemetry": false
+  },
+  "mich111discord/com.mixplorer": {
+    "Disable signature verification": false,
+    "Hide browser Download component": false,
+    "Limit Copy to share menu": false,
+    "Remove HTTP/HTTPS intent filters": false
+  },
+  "mich111discord/com.phoenix.read": {
+    "Force Indonesian language (Experimental)": false,
+    "Force ad-free (Experimental)": false
+  },
+  "mich111discord/com.sideme": {
+    "Unlimited Energy": false
+  },
+  "mich111discord/com.sofascore.results": {
+    "Bypass Login Requirements": false,
+    "Unlock Premium & Remove Ads": false
+  },
+  "mich111discord/com.whatsapp": {
+    "App icon": false,
+    "Mods settings entry": false,
+    "Mods settings resources": false,
+    "Remove Meta AI": true,
+    "Typing indicator": false
+  },
+  "mich111discord/photo.editor.polarr": {
+    "Unlock Premium (Experimental)": false
+  },
+  "morphe/com.google.android.apps.youtube.music": {
+    "Network proxy": false,
+    "Open other music player links": false,
+    "Smart loudness control": false
+  },
+  "morphe/com.google.android.youtube": {
+    "Hide Shorts components": true,
+    "Navigation bar": true,
+    "Network proxy": false,
+    "Open shared links": false
+  },
+  "morphe/com.reddit.frontpage": {
+    "Custom branding name for Reddit": false,
+    "Hide Reddit search": false
+  },
+  "oxbow/com.instagram.android": {
+    "Clone": false,
+    "Debug bridge": false
+  },
+  "piko/com.instagram.android": {
+    "Clone": false,
+    "Disable screenshot detection": true,
+    "Make ephemeral media permanent": true,
+    "Theme": true,
+    "View DMs anonymously": true,
+    "View live anonymously": true,
+    "View stories anonymously": true
+  },
+  "piko/com.twitter.android": {
+    "NewX: Browse tweet object": false,
+    "NewX: Clone": false,
+    "NewX: Hide post dividers": false,
+    "NewX: Restore Twitter branding": false,
+    "NewX: Server error logging": false
+  },
+  "plyrs1/com.doovera.eujianbrowser": {
+    "Allow System UI": false
+  },
+  "plyrs1/com.pertaminiku": {
+    "Disable Licensing": false
+  },
+  "rushiranpise/com.amazon.mShop.android.shopping": {
+    "Price history charts": true
+  },
+  "rushiranpise/com.cloudflare.onedotonedotonedotone": {
+    "Disable SSL Pinning": false
+  },
+  "rushiranpise/com.facebook.orca": {
+    "Spoof package version": false
+  },
+  "rushiranpise/com.google.android.apps.photos": {
+    "AMOLED dark theme": false,
+    "Custom branding": false
+  },
+  "rushiranpise/in.amazon.mShop.android.shopping": {
+    "Price history charts": true
+  },
+  "spicetify/com.spotify.music": {
+    "Hide Home and Browse ads": true,
+    "Hide player ad cards": true,
+    "Local files from a server": false,
+    "Pin shortcuts on Home": true,
+    "Theme colors": true
+  },
+  "toidicakhia/com.cloudflare.onedotonedotonedotone": {
+    "Disable SSL pinning": false
+  },
+  "toidicakhia/com.dubox.drive": {
+    "Bypass SSL pinning": false
+  },
+  "toidicakhia/com.ezviz": {
+    "Bypass SSL pinning": false
+  },
+  "toidicakhia/com.locket.Locket": {
+    "Bypass SSL pinning": false,
+    "Custom font": false,
+    "Default quick reaction": false,
+    "Faster camera shutter": false,
+    "Force-silent shutter": false,
+    "Gold colour": false,
+    "Keep deleted Lockets": false,
+    "Keep unsent messages": false,
+    "Unsend any message": false,
+    "Widget refresh interval": false
+  },
+  "toidicakhia/vn.vtv.vtvgo": {
+    "Remove calendar permissions": false,
+    "Trust user certificates": false
+  },
+  "vortexnode/com.sec.android.app.sbrowser": {
+    "Dark Mode: Auto High Contrast": false
+  },
+  "zeldrisho/com.instagram.barcelona": {
+    "Change app name": false,
+    "Change package name": false,
+    "Hide suggested accounts": false
+  },
+  "zeldrisho/com.zing.zalo": {
+    "AMOLED dark theme": false,
+    "Change Zalo app icon": false,
+    "Change Zalo app name": false,
+    "Change Zalo package name": false,
+    "Chat reaction picker": false,
+    "Configurable native backup interval": false,
+    "Custom Zalo call ringtone": false,
+    "Customize Zalo accent color": false,
+    "Enable Google Drive photo backup": false,
+    "Enable bubble chat": false,
+    "Enable stranger notifications": true,
+    "Mark Zalo conversation read from notifications": true,
+    "Notification sound settings": true,
+    "Save Zalo stories": false
+  }
+}

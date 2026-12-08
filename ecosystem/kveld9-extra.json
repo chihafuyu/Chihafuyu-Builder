@@ -12,19 +12,19 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Locale Assets Slimmer": {
+                    "Disable CapCut Billing": {
                         "enabled": false
                     },
-                    "Native Bloat Slimmer": {
+                    "Remove Extra Language Assets": {
+                        "enabled": false
+                    },
+                    "Remove Unused Native Libraries": {
                         "enabled": false,
                         "options": {
                             "trimSpeechEngines": false
                         }
                     },
-                    "Redirect API to v2 Boot": {
-                        "enabled": false
-                    },
-                    "Neutralize Play Billing": {
+                    "Use Alternate API Endpoints": {
                         "enabled": false
                     }
                 }
@@ -73,6 +73,21 @@
                     },
                     "Block Crash & Diagnostics": {
                         "enabled": false
+                    },
+                    "Strip Unused Permissions": {
+                        "enabled": true,
+                        "options": {
+                            "stripCamera": false,
+                            "stripMicrophone": false,
+                            "stripMediaAccess": false,
+                            "stripNotifications": false,
+                            "stripAccounts": false,
+                            "stripNearbyDevices": false,
+                            "stripCalendar": false,
+                            "stripBiometric": false,
+                            "stripCallsAndScreenSharing": false,
+                            "stripBilling": false
+                        }
                     }
                 },
                 "force_bundle": true
@@ -87,10 +102,24 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Fix Google Maps": {
+                    "Restore Google Maps": {
                         "enabled": true,
                         "options": {
                             "forceGoogleMaps": false
+                        }
+                    },
+                    "Strip Optional Permissions": {
+                        "enabled": false,
+                        "options": {
+                            "stripLocation": false,
+                            "stripCamera": false,
+                            "stripStorage": false,
+                            "stripAccounts": false,
+                            "stripNearby": false,
+                            "stripNotifications": false,
+                            "stripOverlay": false,
+                            "stripActivityRecognition": false,
+                            "stripBilling": false
                         }
                     }
                 },
@@ -106,7 +135,15 @@
                 "strip": true,
                 "force_arch": "universal",
                 "archive_id": "ZeNiX",
-                "options_override": {},
+                "options_override": {
+                    "Strip Unused Permissions": {
+                        "enabled": true,
+                        "options": {
+                            "stripNotifications": false,
+                            "stripLocation": false
+                        }
+                    }
+                },
                 "force_bundle": true
             },
             "sd-maid-se": {
@@ -122,13 +159,25 @@
                     "github"
                 ],
                 "force_arch": "universal",
-                "options_override": {}
+                "options_override": {
+                    "Strip Optional Permissions": {
+                        "enabled": false,
+                        "options": {
+                            "stripNotifications": false,
+                            "stripUsageStats": false,
+                            "stripSecureSettings": false,
+                            "stripShizuku": false,
+                            "stripPorter": false,
+                            "stripDeletePackages": false
+                        }
+                    }
+                }
             },
             "stride": {
                 "package": "com.vythera.stride",
                 "search_term": "Stride",
                 "stable": [
-                    "1.0.19-direct"
+                    "1.1.1-direct"
                 ],
                 "beta": [],
                 "strip": true,
@@ -136,6 +185,13 @@
                 "options_override": {
                     "Remove Firebase Tracking (Setup)": {
                         "enabled": false
+                    },
+                    "Strip Optional Permissions": {
+                        "enabled": false,
+                        "options": {
+                            "stripOverlay": false,
+                            "stripWallpaper": false
+                        }
                     }
                 }
             },
@@ -149,17 +205,26 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Bypass SUBE NFC antenna check": {
-                        "enabled": false
-                    },
-                    "Cut Firebase Entirely": {
-                        "enabled": false
-                    },
                     "Cut Firebase Manifest": {
                         "enabled": false
                     },
                     "SUBE Telemetry Manifest Purge": {
                         "enabled": false
+                    },
+                    "Bypass NFC Antenna Check": {
+                        "enabled": false
+                    },
+                    "Disable Firebase Entirely": {
+                        "enabled": false
+                    },
+                    "Strip Optional Permissions": {
+                        "enabled": false,
+                        "options": {
+                            "stripCamera": false,
+                            "stripLocation": false,
+                            "stripNotifications": false,
+                            "stripBiometrics": false
+                        }
                     }
                 },
                 "force_bundle": true
@@ -168,19 +233,31 @@
                 "package": "com.twitter.android",
                 "search_term": "X",
                 "stable": [
-                    "12.46.1-prod.01"
+                    "12.48.1-prod.01"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Background Slimmer": {
-                        "enabled": false
-                    },
                     "Block Telemetry & Trackers": {
                         "enabled": true,
                         "options": {
                             "blockPaymentsTelemetry": false
+                        }
+                    },
+                    "Reduce Background Activity": {
+                        "enabled": false
+                    },
+                    "Strip Unused Permissions": {
+                        "enabled": true,
+                        "options": {
+                            "stripCameraMic": false,
+                            "stripMediaAccess": false,
+                            "stripCalendar": false,
+                            "stripNotifications": false,
+                            "stripBiometric": false,
+                            "stripOverlayAndScreen": false,
+                            "stripBluetooth": false
                         }
                     }
                 },
@@ -198,6 +275,16 @@
                 "options_override": {
                     "Offline Only": {
                         "enabled": false
+                    },
+                    "Strip Optional Permissions": {
+                        "enabled": false,
+                        "options": {
+                            "stripAccounts": false,
+                            "stripExternalStorage": false,
+                            "stripNotifications": false,
+                            "stripOverlay": false,
+                            "stripSecureSettings": false
+                        }
                     }
                 },
                 "force_bundle": true

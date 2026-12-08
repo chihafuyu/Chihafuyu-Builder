@@ -1114,7 +1114,9 @@
                             "show_comment_expand_button": false,
                             "keep_video_size_under_comments": false,
                             "share_any_comment": false,
-                            "remember_comments_expanded": false
+                            "remember_comments_expanded": false,
+                            "hide_comment_like_button": false,
+                            "hide_comment_bar": false
                         }
                     },
                     "Confirm feed interactions": {
@@ -1423,7 +1425,8 @@
                             "hide_inbox_widget_guide": false,
                             "keep_chat_place": false,
                             "hide_inbox_contacts": false,
-                            "hide_inbox_thoughts": false
+                            "hide_inbox_thoughts": false,
+                            "hide_inbox_email_banner": false
                         }
                     },
                     "Hide inbox stories": {
@@ -1550,7 +1553,11 @@
                         "enabled": true,
                         "options": {
                             "auto_streak": false,
-                            "auto_streak_random": false
+                            "auto_streak_random": false,
+                            "auto_streak_random_each": false,
+                            "auto_streak_mix": false,
+                            "auto_streak_built_in": false,
+                            "auto_streak_spark": false
                         }
                     },
                     "Keep playing in the background": {
@@ -1634,7 +1641,8 @@
                             "hide_live_latency": false,
                             "hide_live_download_speed": false,
                             "live_window_share": false,
-                            "live_preview_no_highlight": false
+                            "live_preview_no_highlight": false,
+                            "live_share_menu": false
                         }
                     },
                     "Lift text length limits": {
@@ -1810,7 +1818,8 @@
                             "hide_share_contacts": false,
                             "share_tap_copies_link": false,
                             "hide_share_new_group": false,
-                            "hide_share_not_interested": false
+                            "hide_share_not_interested": false,
+                            "keep_share_repost": false
                         }
                     },
                     "Show LIVE search": {
@@ -2043,6 +2052,18 @@
                         "options": {
                             "schedule_posts": false
                         }
+                    },
+                    "Hide TikTok's sticker sets": {
+                        "enabled": true,
+                        "options": {
+                            "hide_tiktok_sticker_sets": false
+                        }
+                    },
+                    "Keep the Favorites tab": {
+                        "enabled": true,
+                        "options": {
+                            "collection_sheet_search": false
+                        }
                     }
                 },
                 "version_codes": {
@@ -2249,6 +2270,96 @@
                             "tap_shows_cleared_controls": false,
                             "clear_display_fade_out": false,
                             "clear_display": false
+                        }
+                    },
+                    "Feed tab navigation": {
+                        "enabled": true,
+                        "options": {
+                            "feed_navigation": false,
+                            "feed_navigation_block_new_tabs": false,
+                            "bottom_navigation": false,
+                            "bottom_navigation_block_new_tabs": false,
+                            "discover_bottom_tab": false,
+                            "friends_top_tab": false,
+                            "community_bottom_tab": false,
+                            "hide_tab_badges": false,
+                            "hide_bottom_tab_labels": false,
+                            "keep_for_you_on_tab_tap": false,
+                            "keep_for_you_on_pull_down": false,
+                            "profile_tab_opens_watch_history": false,
+                            "profile_tab_opens_activity_center": false,
+                            "profile_tab_switches_accounts": false,
+                            "inbox_tab_flips_read_receipts": false,
+                            "search_instead_of_home": false,
+                            "search_bottom_tab": false,
+                            "exit_with_one_back": false,
+                            "show_feed_buttons": false,
+                            "hide_tako_ai": false,
+                            "shared_video_alone": false,
+                            "hide_feed_tab_strip": false
+                        }
+                    },
+                    "Hide video overlays": {
+                        "enabled": true,
+                        "options": {
+                            "swipe_levels": false,
+                            "hide_feed_caption": false,
+                            "hide_feed_music": false,
+                            "hide_feed_action_bar": false,
+                            "hide_feed_surveys": false,
+                            "hide_footnotes": false,
+                            "hide_may_know_tag": false,
+                            "hide_pause_icon": false,
+                            "hide_following_live_row": false,
+                            "glass_stories_pill": false,
+                            "hide_following_all_button": false,
+                            "hide_story_create": false,
+                            "hide_repost_chip": false,
+                            "hide_quick_comment_bar": false,
+                            "hide_detail_comment_bar": false,
+                            "hide_clear_display_controls": false,
+                            "keep_clear_display_seek_bar": false,
+                            "invisible_controls_button": false,
+                            "invisible_controls_on": false,
+                            "invisible_controls_keep_caption": false,
+                            "see_through_bottom_bar": false,
+                            "see_through_video_in_window": false,
+                            "pages_under_bottom_bar": false,
+                            "floating_bottom_bar": false,
+                            "liquid_glass_bottom_bar": false,
+                            "glass_tab_lens": false,
+                            "glass_sheets": false,
+                            "glass_video_blur": false,
+                            "glass_refraction": false,
+                            "glass_edge_light": false,
+                            "glass_tab_slide": false,
+                            "glass_liquid_hold": false,
+                            "glass_haptics": false,
+                            "see_through_status_bar": false,
+                            "status_bar_shade": false,
+                            "hide_share_guide": false,
+                            "hide_rail_follow": false,
+                            "hide_rail_like": false,
+                            "hide_rail_comments": false,
+                            "hide_rail_favourite": false,
+                            "hide_rail_music": false,
+                            "hide_rail_share": false,
+                            "hide_rail_counts": false,
+                            "stop_music_disc_spin": false,
+                            "spin_music_disc": false,
+                            "hide_status_bar": false,
+                            "hide_status_bar_in_live": false,
+                            "live_under_status_bar": false,
+                            "hide_opened_video_search": false,
+                            "hide_opened_video_back": false,
+                            "hide_profile_views_button": false,
+                            "hide_profile_add_friends": false,
+                            "hide_visual_search": false,
+                            "hide_fullscreen_button": false,
+                            "hide_feed_report_button": false,
+                            "hide_location_labels": false,
+                            "hide_creation_tags": false,
+                            "hide_live_entrance": false
                         }
                     }
                 },

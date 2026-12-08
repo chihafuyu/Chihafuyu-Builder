@@ -307,6 +307,23 @@
                 },
                 "force_bundle": true
             },
+            "atv-launcher": {
+                "package": "ca.dstudio.atvlauncher.pro",
+                "search_term": "ATV Launcher",
+                "stable": [
+                    "0.1.43-sideload"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "30003536",
+                    "armeabi-v7a": "30003536",
+                    "x86_64": "30003536",
+                    "x86": "30003536"
+                }
+            },
             "atvtools": {
                 "package": "dev.vodik7.atvtools",
                 "search_term": "atvTools",
@@ -3854,6 +3871,9 @@
                     },
                     "Hide Minds and Ideas tabs": {
                         "enabled": false
+                    },
+                    "Hide watchlist bar": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
@@ -4027,6 +4047,9 @@
                         "enabled": false
                     },
                     "Floating navigation bar": {
+                        "enabled": false
+                    },
+                    "Hide Viber Dating": {
                         "enabled": false
                     }
                 },
