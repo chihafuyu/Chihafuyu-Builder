@@ -1,6 +1,23 @@
 {
     "hyzor": {
         "apps": {
+            "1weather": {
+                "package": "com.handmark.expressweather",
+                "search_term": "1Weather",
+                "stable": [
+                    "13.2.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "130020",
+                    "armeabi-v7a": "130020",
+                    "x86_64": "130020",
+                    "x86": "130020"
+                }
+            },
             "calm": {
                 "package": "com.calm.android",
                 "search_term": "Calm",
@@ -38,7 +55,7 @@
                 "package": "com.duolingo",
                 "search_term": "Duolingo",
                 "stable": [
-                    "6.104.5"
+                    "6.107.4"
                 ],
                 "beta": [],
                 "strip": true,
@@ -52,13 +69,16 @@
                     },
                     "Unlimited RampUp time": {
                         "enabled": false
+                    },
+                    "AMOLED dark theme": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2494",
-                    "armeabi-v7a": "2494",
-                    "x86_64": "2494",
-                    "x86": "2494"
+                    "arm64-v8a": "2510",
+                    "armeabi-v7a": "2510",
+                    "x86_64": "2510",
+                    "x86": "2510"
                 },
                 "force_bundle": true
             },
@@ -77,6 +97,28 @@
                     "armeabi-v7a": "2020100219",
                     "x86_64": "2020100219",
                     "x86": "2020100219"
+                },
+                "force_bundle": true
+            },
+            "notesnook": {
+                "package": "com.streetwriters.notesnook",
+                "search_term": "Notesnook",
+                "stable": [
+                    "3.4.18"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Material You theme": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "4197428",
+                    "armeabi-v7a": "4197428",
+                    "x86_64": "4197428",
+                    "x86": "4197428"
                 },
                 "force_bundle": true
             },

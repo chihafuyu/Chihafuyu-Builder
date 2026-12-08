@@ -42,7 +42,7 @@
                 "package": "com.ovz.carscanner",
                 "search_term": "com.ovz.carscanner",
                 "stable": [
-                    "2.1.50"
+                    "2.2.52"
                 ],
                 "beta": [],
                 "strip": true,
