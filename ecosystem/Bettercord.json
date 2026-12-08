@@ -12,432 +12,325 @@
                 "archive_id": "ZeNiX",
                 "options_override": {
                     "Account switcher": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Alert when you're removed": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Always expand profile bios": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Always open links externally": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Always trust links and files": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Anonymous file names": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Auto-mute / deafen on voice join": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Auto-spoiler media uploads": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Banners in Do Not Disturb": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Bulk delete messages": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Bypass NSFW and spoiler gates": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Bypass client slowmode lock": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Call connect & join vibration": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Chat & channel exporter": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Clean channel names": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Clean chat input buttons": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Clone emojis and stickers": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Complete Quests automatically": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Complete badges automatically": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Confirm before calling": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Confirm before reacting": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Copy Spotify track & cover art": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Copy profile info & connections": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Custom Rich Presence": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Custom branding": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Custom idle time": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Custom in-app branding": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Custom status presets": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Delete without a trace": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Direct friend invite links": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Double-tap to reply": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Edit messages on this phone": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Edit servers locally": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Edit without \"(edited)\"": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Exact message timestamps": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Expand the message bar": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Fake deafen": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Fast delete channels": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Fix unknown mentions": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Force Krisp fullband noise cancellation": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Freeze animated stickers": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Full typing usernames": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Full-screen chat in landscape": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Hide blocked or ignored messages": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Hide profile cosmetics": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Hide system messages": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "HypeSquad house": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Icon packs": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Keep Bluetooth audio clear in calls": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Keep screen awake in calls": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Leave group DMs silently": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Listen along": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Live voice call timer": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Load full-quality images": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Local friend nicknames": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Local keyword highlights": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Local message bookmarks": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Material You colors": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Message highlights": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Message reminders": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Mutual group DMs": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Open Spotify links in app": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Pastel name colors": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Pause invites": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Permissions viewer": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Personal note badges": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Pin DMs to top": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Platform spoof": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Prevent voice note cancel": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Preview servers without joining": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Quick text macros & timestamps": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Quick text transforms": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Quote & forward anywhere": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Read all button": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Reduce chat animations": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Remove anything": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Reply without pinging": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Reverse image search": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Role info and member viewer": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Scheduled quiet hours": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Send audio as voice messages": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Send long messages": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Send silent messages": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Server info": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Server member & online count": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Show device indicators": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Show me your name": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Show owner and mod tags": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Show timeout duration": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Skip block/ignore confirmation": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Skip delete confirmation": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Skip pin confirmation": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Skip server onboarding": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Startup & memory profiler": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Tap mentions to open profiles": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Translate messages": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Translate outgoing messages": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Unfriend & request guard": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Unlock Spotify free features": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Use your phone's emojis": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Use your phone's font": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "User activity notifications": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "User and server reviews": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "User local timezones": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Voice channel join & leave alerts": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Voice channel options": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     },
                     "Voice channel status editor": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     }
                 },
                 "version_codes": {

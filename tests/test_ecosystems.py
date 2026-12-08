@@ -73,7 +73,7 @@ def test_bettercord_discord_keeps_account_risk_patches_disabled():
         "Platform spoof",
     ):
         assert app["options_override"][name]["enabled"] is False, name
-        assert app["options_override"][name]["_upstream_default"] is False, name
+        assert "_upstream_default" not in app["options_override"][name], name
     toml_apps = tomllib.loads(
         (REPO_ROOT / "config/apps-Bettercord.toml").read_text(
             encoding="utf-8"
@@ -110,6 +110,8 @@ def test_fyfix_ecosystems_match_patches_list_wiring():
             assert app["package"] and app["search_term"] and app["stable"]
             for value in (app.get("version_codes") or {}).values():
                 assert str(value).isdecimal()
+            for entry in (app.get("options_override") or {}).values():
+                assert "_upstream_default" not in entry
         toml_apps = tomllib.loads(
             (REPO_ROOT / f"config/apps-{eco}.toml").read_text(
                 encoding="utf-8"
@@ -147,7 +149,7 @@ def test_fyfix_ecosystems_match_patches_list_wiring():
         fyfix_apps["x-plore-file-manager"]["options_override"][
             "GmsCore support"
         ]
-        == {"enabled": False, "_upstream_default": False}
+        == {"enabled": False}
     )
     fyfix_workflow = (
         REPO_ROOT / ".github/workflows/fyfixCOM-fyfix-patcher.yml"
