@@ -296,7 +296,7 @@ def test_main_continues_when_one_ecosystem_update_crashes(monkeypatch):
     """Later ecosystems still process, but the run exits nonzero at the end."""
     calls = []
 
-    def fake_update(config_path, *_args):
+    def fake_update(config_path, *_args, **_kwargs):
         calls.append(config_path)
         if "broken" in config_path:
             raise RuntimeError("boom")
@@ -560,12 +560,8 @@ def test_sync_app_patches_records_false_option_defaults():
     assert app["options_override"]["Hide Shorts components"] == {
         "enabled": True,
         "options": {"hideShortsWidget": False},
-        "_upstream_default": True,
     }
-    assert app["options_override"]["Network proxy"] == {
-        "enabled": False,
-        "_upstream_default": False,
-    }
+    assert app["options_override"]["Network proxy"] == {"enabled": False}
 
 
 def test_sync_app_patches_preserves_local_option_values():
@@ -613,57 +609,94 @@ def test_sync_app_patches_keeps_explicit_disable():
 
 def test_sync_app_patches_removes_entry_on_default_flip_to_true():
     """A mirrored false entry is deleted once upstream defaults it true."""
-    app = {"options_override": {
-        "Widget patch": {"enabled": False, "_upstream_default": False},
-    }}
+    app = {"options_override": {"Widget patch": {"enabled": False}}}
+    state = {"eco/com.example.app": {"Widget patch": False}}
     patches = {"Widget patch": True}
-    changed = AUTO_CONFIG._sync_app_patches(app, patches, {}, "app")
+    changed = AUTO_CONFIG._sync_app_patches(
+        app, patches, {}, "app",
+        defaults_state=state, state_key="eco/com.example.app",
+    )
     assert changed is True
     assert "Widget patch" not in app["options_override"]
+    assert state["eco/com.example.app"] == {"Widget patch": True}
 
 
 def test_sync_app_patches_follows_upstream_default_flips():
-    """Marked entries track flips: enabled follows, options are kept."""
+    """Tracked entries follow flips: enabled follows, options are kept."""
     app = {"options_override": {
         "Widget patch": {
             "enabled": False,
-            "_upstream_default": False,
             "options": {"hideWidget": False},
         },
     }}
+    state = {"eco/com.example.app": {"Widget patch": False}}
     patches = {"Widget patch": True}
     opts = {"Widget patch": {"hideWidget": False}}
-    changed = AUTO_CONFIG._sync_app_patches(app, patches, opts, "app")
+    changed = AUTO_CONFIG._sync_app_patches(
+        app, patches, opts, "app",
+        defaults_state=state, state_key="eco/com.example.app",
+    )
     assert changed is True
     assert app["options_override"]["Widget patch"] == {
         "enabled": True,
-        "_upstream_default": True,
         "options": {"hideWidget": False},
     }
+    assert state["eco/com.example.app"] == {"Widget patch": True}
 
-    changed = AUTO_CONFIG._sync_app_patches(app, {"Widget patch": False}, opts, "app")
+    changed = AUTO_CONFIG._sync_app_patches(
+        app, {"Widget patch": False}, opts, "app",
+        defaults_state=state, state_key="eco/com.example.app",
+    )
     assert changed is True
     assert app["options_override"]["Widget patch"] == {
         "enabled": False,
-        "_upstream_default": False,
         "options": {"hideWidget": False},
     }
+    assert state["eco/com.example.app"] == {"Widget patch": False}
 
 
-def test_sync_app_patches_preserves_marked_manual_toggle_without_flip():
-    """When the recorded default still matches upstream, toggles stay."""
+def test_sync_app_patches_preserves_toggle_when_state_matches_current():
+    """When tracked default still matches upstream, toggles stay."""
     app = {"options_override": {
         "Widget patch": {
             "enabled": False,
-            "_upstream_default": True,
             "options": {"hideWidget": False},
         },
     }}
+    state = {"eco/com.example.app": {"Widget patch": True}}
     patches = {"Widget patch": True}
     opts = {"Widget patch": {"hideWidget": False}}
-    changed = AUTO_CONFIG._sync_app_patches(app, patches, opts, "app")
+    changed = AUTO_CONFIG._sync_app_patches(
+        app, patches, opts, "app",
+        defaults_state=state, state_key="eco/com.example.app",
+    )
     assert changed is False
     assert app["options_override"]["Widget patch"]["enabled"] is False
+
+
+def test_sync_app_patches_initializes_state_without_flipping():
+    """First sight only starts tracking; existing toggles are preserved."""
+    app = {"options_override": {"Widget patch": {"enabled": False}}}
+    state = {}
+    patches = {"Widget patch": True}
+    changed = AUTO_CONFIG._sync_app_patches(
+        app, patches, {}, "app",
+        defaults_state=state, state_key="eco/com.example.app",
+    )
+    assert changed is False
+    assert app["options_override"]["Widget patch"] == {"enabled": False}
+    assert state == {"eco/com.example.app": {"Widget patch": True}}
+
+
+def test_upstream_defaults_state_roundtrip(tmp_path):
+    """Tracked defaults persist atomically; missing/corrupt starts fresh."""
+    path = tmp_path / "upstream-defaults.json"
+    assert AUTO_CONFIG._load_upstream_defaults(str(path)) == {}
+    state = {"eco/com.example.app": {"Widget patch": False}}
+    assert AUTO_CONFIG._write_upstream_defaults(str(path), state) is True
+    assert AUTO_CONFIG._load_upstream_defaults(str(path)) == state
+    path.write_text("not json", encoding="utf-8")
+    assert AUTO_CONFIG._load_upstream_defaults(str(path)) == {}
 
 
 def test_sync_app_patches_removes_obsolete_and_merges_options():
@@ -680,7 +713,6 @@ def test_sync_app_patches_removes_obsolete_and_merges_options():
     assert app["options_override"]["Install next to Instagram"] == {
         "enabled": False,
         "options": {"markIcon": False},
-        "_upstream_default": False,
     }
 
 
@@ -694,7 +726,6 @@ def test_sync_app_patches_replaces_malformed_entry():
     assert app["options_override"]["SomePatch"] == {
         "enabled": False,
         "options": {"opt": False},
-        "_upstream_default": False,
     }
 
 
@@ -713,11 +744,10 @@ def test_build_new_app_config_prefills_beta_and_options():
     assert config["stable"] == ["1.0.0"]
     assert config["beta"] == ["2.0.0-beta.1"]
     assert config["options_override"] == {
-        "Premium unlock": {"enabled": False, "_upstream_default": False},
+        "Premium unlock": {"enabled": False},
         "Widget toggle": {
             "enabled": True,
             "options": {"hideWidget": False},
-            "_upstream_default": True,
         },
     }
 

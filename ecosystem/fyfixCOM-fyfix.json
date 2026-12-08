@@ -669,8 +669,7 @@
                 "archive_id": "ZeNiX",
                 "options_override": {
                     "GmsCore support": {
-                        "enabled": false,
-                        "_upstream_default": false
+                        "enabled": false
                     }
                 },
                 "version_codes": {

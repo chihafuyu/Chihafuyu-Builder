@@ -5,6 +5,7 @@ Run by GitHub Actions to create a Pull Request.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import importlib.util
 import json
@@ -552,22 +553,35 @@ def _prune_local_options(entry, upstream_opts, patch_name, app_key):
     return True
 
 
-def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
+def _sync_app_patches(
+    app_cfg,
+    compatible_patches,
+    patch_options,
+    app_key,
+    defaults_state=None,
+    state_key=None,
+):
     """Sync options_override entries to match the upstream patches list.
 
     Entries carry the upstream enabled state plus every option whose
     default is false. Locally customized values are preserved and only
     missing keys are filled in from upstream; stale keys and patches the
-    upstream no longer declares are pruned. Entries created by this
-    sync record ``_upstream_default``; when upstream later flips that
-    default, the entry follows it (removed when now default-true with
-    no recorded options, otherwise ``enabled`` is flipped to match).
-    Legacy entries whose ``enabled`` already mirrors the current
-    upstream default are stamped with the marker on sight; divergent
-    legacy entries are manual toggles and keep preserved behavior.
-    Apps declaring ``allowed_patch_prefixes`` or
+    upstream no longer declares are pruned. When ``defaults_state``
+    is given, it tracks each patch's last-seen upstream default (in a
+    dedicated state file, never in the ecosystem config): when
+    upstream flips that default, the entry follows it -- removed when
+    now default-true with no recorded options, otherwise ``enabled``
+    is flipped to match. First sight of a patch only initializes the
+    tracked default, so existing manual toggles are never flipped
+    retroactively. Apps declaring ``allowed_patch_prefixes`` or
     ``allowed_patch_names`` restrict synced entries to matching patches.
     """
+    state_entry = None
+    if defaults_state is not None and state_key:
+        state_entry = defaults_state.setdefault(state_key, {})
+        if not isinstance(state_entry, dict):
+            state_entry = {}
+            defaults_state[state_key] = state_entry
     changed = False
     options = app_cfg.get("options_override")
     if not isinstance(options, dict):
@@ -606,6 +620,8 @@ def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
                 continue
             print(f"    -> Removing obsolete patch '{patch_name}' from '{app_key}'.")
             del options[patch_name]
+            if state_entry is not None:
+                state_entry.pop(patch_name, None)
             changed = True
             continue
         entry = options[patch_name]
@@ -621,37 +637,31 @@ def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
         if _prune_local_options(entry, upstream_opts, patch_name, app_key):
             changed = True
         upstream_default = compatible_patches[patch_name] is True
-        recorded_default = entry.get("_upstream_default")
-        if not isinstance(recorded_default, bool) and (
-            entry.get("enabled") is upstream_default
-        ):
-            # Legacy mirror entry (enabled already matches upstream):
-            # stamp it so future default flips are tracked. Divergent
-            # legacy entries are manual toggles and stay unmarked.
-            entry["_upstream_default"] = upstream_default
-            recorded_default = upstream_default
-            changed = True
-        if (
-            isinstance(recorded_default, bool)
-            and recorded_default != upstream_default
-        ):
-            entry["_upstream_default"] = upstream_default
-            changed = True
-            if upstream_default and not entry.get("options"):
-                print(
-                    f"    -> Removing patch '{patch_name}' from '{app_key}' "
-                    "(upstream default changed false -> true; the CLI "
-                    "default now applies)."
-                )
-                del options[patch_name]
-            elif entry.get("enabled") is not upstream_default:
-                entry["enabled"] = upstream_default
-                state = "true" if upstream_default else "false"
-                print(
-                    f"    -> Following upstream default change for "
-                    f"'{patch_name}' in '{app_key}' (enabled: {state})."
-                )
-            continue
+        if state_entry is not None:
+            recorded_default = state_entry.get(patch_name)
+            if not isinstance(recorded_default, bool):
+                # First sight: start tracking without touching the
+                # entry, so pre-existing manual toggles are preserved.
+                state_entry[patch_name] = upstream_default
+                recorded_default = upstream_default
+            if recorded_default != upstream_default:
+                state_entry[patch_name] = upstream_default
+                changed = True
+                if upstream_default and not entry.get("options"):
+                    print(
+                        f"    -> Removing patch '{patch_name}' from "
+                        f"'{app_key}' (upstream default changed "
+                        "false -> true; the CLI default now applies)."
+                    )
+                    del options[patch_name]
+                elif entry.get("enabled") is not upstream_default:
+                    entry["enabled"] = upstream_default
+                    state = "true" if upstream_default else "false"
+                    print(
+                        f"    -> Following upstream default change for "
+                        f"'{patch_name}' in '{app_key}' (enabled: {state})."
+                    )
+                continue
         if (
             compatible_patches[patch_name] is True
             and entry.get("enabled") is not False
@@ -663,12 +673,13 @@ def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
 
     for patch_name, default_val in sorted(compatible_patches.items()):
         upstream_opts = patch_options.get(patch_name) or {}
+        if state_entry is not None:
+            state_entry.setdefault(patch_name, bool(default_val))
         if patch_name not in options:
             if default_val is False or upstream_opts:
                 entry = {"enabled": bool(default_val)}
                 if upstream_opts:
                     entry["options"] = dict(upstream_opts)
-                entry["_upstream_default"] = bool(default_val)
                 state = "true" if entry["enabled"] else "false"
                 print(
                     f"    -> Adding new patch '{patch_name}' to '{app_key}'"
@@ -820,7 +831,6 @@ def _build_new_app_config(pkg_info):
         entry = {"enabled": bool(val)}
         if upstream_opts:
             entry["options"] = dict(upstream_opts)
-        entry["_upstream_default"] = bool(val)
         options[name] = entry
     config = {
         "package": pkg_info["package"],
@@ -840,7 +850,12 @@ def _build_new_app_config(pkg_info):
 
 
 def _process_existing_apps(
-    app_configs, stable_pkgs, skip_patches=False, ignore_packages=None
+    app_configs,
+    stable_pkgs,
+    skip_patches=False,
+    ignore_packages=None,
+    eco_name="",
+    defaults_state=None,
 ):
     """Update existing apps, remove missing ones, add new packages.
 
@@ -884,6 +899,8 @@ def _process_existing_apps(
             print(f"    -> Removing app '{app_key}' from ecosystem config "
                   "(no longer present in upstream patches-list).")
             del app_configs[app_key]
+            if defaults_state is not None and eco_name:
+                defaults_state.pop(f"{eco_name}/{pkg_name}", None)
             removed_apps.append(app_key)
             changed = True
             continue
@@ -895,6 +912,8 @@ def _process_existing_apps(
             pkg_info["patches"],
             pkg_info.get("patch_options") or {},
             app_key,
+            defaults_state=defaults_state,
+            state_key=f"{eco_name}/{pkg_name}" if eco_name else None,
         ):
             changed = True
 
@@ -913,6 +932,10 @@ def _process_existing_apps(
         concrete_version = bool(str(latest.get("version") or "").strip())
         print(f"    -> Adding new app '{new_key}' for {pkg_name} (enabled default: {concrete_version}).")
         app_configs[new_key] = _build_new_app_config(pkg_info)
+        if defaults_state is not None and eco_name:
+            state_entry = defaults_state.setdefault(f"{eco_name}/{pkg_name}", {})
+            for patch_name, patch_default in (pkg_info.get("patches") or {}).items():
+                state_entry.setdefault(patch_name, bool(patch_default))
         added_apps[new_key] = concrete_version
         changed = True
 
@@ -930,6 +953,45 @@ def _write_config_atomic(config_path, config):
         return True
     except OSError as err:
         print(f"    -> Failed to write {config_path}: {err}.")
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        return False
+
+
+def _upstream_defaults_path():
+    """Returns the path of the tracked upstream-defaults state file."""
+    return os.path.join(
+        _get_repo_root(), ".github", "scripts", "upstream-defaults.json"
+    )
+
+
+def _load_upstream_defaults(path):
+    """Loads tracked upstream patch defaults; missing/corrupt starts fresh."""
+    try:
+        with open(path, "r", encoding="utf-8") as file_obj:
+            data = json.load(file_obj)
+    except FileNotFoundError:
+        return {}
+    except (OSError, json.JSONDecodeError) as err:
+        print(f"  -> Could not read upstream-defaults state ({err}); starting fresh.")
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _write_upstream_defaults(path, state):
+    """Atomically writes the tracked upstream-defaults state file."""
+    tmp_path = f"{path}.tmp"
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as file_obj:
+            json.dump(state, file_obj, indent=2, sort_keys=True, ensure_ascii=False)
+            file_obj.write("\n")
+        os.replace(tmp_path, path)
+        return True
+    except OSError as err:
+        print(f"  -> Failed to write upstream-defaults state: {err}.")
         if os.path.exists(tmp_path):
             try:
                 os.remove(tmp_path)
@@ -1455,7 +1517,13 @@ def _update_apps_toml(toml_path, added_apps, removed_apps):
     return True
 
 
-def update_config(config_path, stable_data, ignore_packages=None, ignore_patches=None):
+def update_config(
+    config_path,
+    stable_data,
+    ignore_packages=None,
+    ignore_patches=None,
+    defaults_state=None,
+):
     """Update a single config file based on patches-list data."""
     if stable_data is None:
         print(f"  -> Skipping {config_path} due to missing data.")
@@ -1483,7 +1551,12 @@ def update_config(config_path, stable_data, ignore_packages=None, ignore_patches
     skip_patches = stable_data.get("is_plain_list", False)
 
     changed, removed_apps, added_apps = _process_existing_apps(
-        app_configs, stable_pkgs, skip_patches, ignore_packages
+        app_configs,
+        stable_pkgs,
+        skip_patches,
+        ignore_packages,
+        eco_name=root_key,
+        defaults_state=defaults_state,
     )
     if changed and (added_apps or removed_apps):
         config[root_key]["apps"] = dict(sorted(app_configs.items()))
@@ -1674,6 +1747,10 @@ def main():
         if stable_data is not None:
             fetched_ecosystems.append((config_path, stable_data, info))
 
+    defaults_path = _upstream_defaults_path()
+    defaults_state = _load_upstream_defaults(defaults_path)
+    original_defaults = copy.deepcopy(defaults_state)
+
     any_change = False
     failed_ecosystems: list[str] = []
     for config_path, stable_data, info in fetched_ecosystems:
@@ -1681,7 +1758,11 @@ def main():
         ignore_pts = info.get("ignore_patches", [])
         try:
             changed, removed_apps, added_apps = update_config(
-                config_path, stable_data, ignore_pkgs, ignore_pts
+                config_path,
+                stable_data,
+                ignore_pkgs,
+                ignore_pts,
+                defaults_state=defaults_state,
             )
 
             eco_name = os.path.splitext(os.path.basename(config_path))[0]
@@ -1707,6 +1788,9 @@ def main():
                 f"{type(err).__name__}: {err}. Continuing with the "
                 "remaining ecosystems."
             )
+
+    if defaults_state != original_defaults:
+        _write_upstream_defaults(defaults_path, defaults_state)
 
     if failed_ecosystems:
         print(
