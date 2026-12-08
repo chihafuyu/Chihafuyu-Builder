@@ -115,7 +115,7 @@ Edit the JSON files under `ecosystem/` (e.g., `arandomhooman.json`, `byehi98.jso
 
 **Matrix workflows need manual app entries:** `piko` and `SysAdminDoc` do not use the standard checkbox/text app selection — they build a hardcoded matrix in their workflow files. New apps for those two ecosystems must be added to the matrix by hand; the auto-update workflow's YAML sync only handles standard checkbox and text-input workflows.
 
-**Custom Local availability:** the `Custom Local` patches track reads `Custom-Patches/<ecosystem>-custom.mpp` from this repository. Only `hoodles`, `hxreborn`, `kveld9`, `kveld9-extra`, `morphe`, and `piko` ship such a file today; for every other ecosystem the track fails fast with "Custom patch not found" until you commit your own bundle under that name.
+**Custom Local availability:** the `Custom Local` patches track reads `Custom-Patches/<ecosystem>-custom.mpp` (always lowercase) from this repository. Only `ginDoki19`, `hoodles`, `hxreborn`, `kveld9`, `kveld9-extra`, `morphe`, and `piko` ship such a file today; for every other ecosystem the track fails fast with "Custom patch not found" until you commit your own bundle under that (lowercase) name.
 
 ### 6. Fill the Source Vault (Optional)
 

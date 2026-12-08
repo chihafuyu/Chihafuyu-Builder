@@ -168,7 +168,7 @@ jobs:
       cli_track: ${{ inputs.cli_track }}
       patches_track: ${{ inputs.patches_track }}
       repo_url: "MrCool-888/mrcool-patches"
-      custom_patch_filename: "MrCool-888-custom.mpp"
+      custom_patch_filename: "mrcool-888-custom.mpp"
       upload_github_release: ${{ inputs.upload_github_release }}
       upload_huggingface: ${{ inputs.upload_huggingface }}
       send_to_telegram: ${{ inputs.send_to_telegram }}

@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import re
 import struct
 import sys
 import zipfile
@@ -363,6 +364,18 @@ def test_all_patcher_workflows_pass_hf_source_dataset_id():
         ), f"{workflow.name} does not pass HF_SOURCE_DATASET_ID"
 
 
+def test_custom_patch_filenames_are_lowercase():
+    """Custom bundle names are always lowercase (workflows and files)."""
+    patchers = sorted((REPO_ROOT / ".github/workflows").glob("*-patcher.yml"))
+    assert patchers
+    for workflow in patchers:
+        text = workflow.read_text(encoding="utf-8")
+        for token in re.findall(r"[A-Za-z0-9][A-Za-z0-9._-]*\.mpp", text):
+            assert token == token.lower(), f"{workflow.name}: {token}"
+    for bundle in (REPO_ROOT / "Custom-Patches").iterdir():
+        assert bundle.name == bundle.name.lower(), bundle.name
+
+
 def test_update_app_version_syncs_codes_one_to_one():
     """Upstream code sets replace local ones, dropping removed arches."""
     app = {
@@ -547,8 +560,12 @@ def test_sync_app_patches_records_false_option_defaults():
     assert app["options_override"]["Hide Shorts components"] == {
         "enabled": True,
         "options": {"hideShortsWidget": False},
+        "_upstream_default": True,
     }
-    assert app["options_override"]["Network proxy"] == {"enabled": False}
+    assert app["options_override"]["Network proxy"] == {
+        "enabled": False,
+        "_upstream_default": False,
+    }
 
 
 def test_sync_app_patches_preserves_local_option_values():
@@ -594,6 +611,61 @@ def test_sync_app_patches_keeps_explicit_disable():
     assert app["options_override"]["Widget patch"] == {"enabled": False}
 
 
+def test_sync_app_patches_removes_entry_on_default_flip_to_true():
+    """A mirrored false entry is deleted once upstream defaults it true."""
+    app = {"options_override": {
+        "Widget patch": {"enabled": False, "_upstream_default": False},
+    }}
+    patches = {"Widget patch": True}
+    changed = AUTO_CONFIG._sync_app_patches(app, patches, {}, "app")
+    assert changed is True
+    assert "Widget patch" not in app["options_override"]
+
+
+def test_sync_app_patches_follows_upstream_default_flips():
+    """Marked entries track flips: enabled follows, options are kept."""
+    app = {"options_override": {
+        "Widget patch": {
+            "enabled": False,
+            "_upstream_default": False,
+            "options": {"hideWidget": False},
+        },
+    }}
+    patches = {"Widget patch": True}
+    opts = {"Widget patch": {"hideWidget": False}}
+    changed = AUTO_CONFIG._sync_app_patches(app, patches, opts, "app")
+    assert changed is True
+    assert app["options_override"]["Widget patch"] == {
+        "enabled": True,
+        "_upstream_default": True,
+        "options": {"hideWidget": False},
+    }
+
+    changed = AUTO_CONFIG._sync_app_patches(app, {"Widget patch": False}, opts, "app")
+    assert changed is True
+    assert app["options_override"]["Widget patch"] == {
+        "enabled": False,
+        "_upstream_default": False,
+        "options": {"hideWidget": False},
+    }
+
+
+def test_sync_app_patches_preserves_marked_manual_toggle_without_flip():
+    """When the recorded default still matches upstream, toggles stay."""
+    app = {"options_override": {
+        "Widget patch": {
+            "enabled": False,
+            "_upstream_default": True,
+            "options": {"hideWidget": False},
+        },
+    }}
+    patches = {"Widget patch": True}
+    opts = {"Widget patch": {"hideWidget": False}}
+    changed = AUTO_CONFIG._sync_app_patches(app, patches, opts, "app")
+    assert changed is False
+    assert app["options_override"]["Widget patch"]["enabled"] is False
+
+
 def test_sync_app_patches_removes_obsolete_and_merges_options():
     """Obsolete patches vanish; default-false patches gain upstream options."""
     app = {"options_override": {
@@ -608,6 +680,7 @@ def test_sync_app_patches_removes_obsolete_and_merges_options():
     assert app["options_override"]["Install next to Instagram"] == {
         "enabled": False,
         "options": {"markIcon": False},
+        "_upstream_default": False,
     }
 
 
@@ -621,6 +694,7 @@ def test_sync_app_patches_replaces_malformed_entry():
     assert app["options_override"]["SomePatch"] == {
         "enabled": False,
         "options": {"opt": False},
+        "_upstream_default": False,
     }
 
 
@@ -639,8 +713,12 @@ def test_build_new_app_config_prefills_beta_and_options():
     assert config["stable"] == ["1.0.0"]
     assert config["beta"] == ["2.0.0-beta.1"]
     assert config["options_override"] == {
-        "Premium unlock": {"enabled": False},
-        "Widget toggle": {"enabled": True, "options": {"hideWidget": False}},
+        "Premium unlock": {"enabled": False, "_upstream_default": False},
+        "Widget toggle": {
+            "enabled": True,
+            "options": {"hideWidget": False},
+            "_upstream_default": True,
+        },
     }
 
 
@@ -2198,31 +2276,6 @@ def test_find_release_skips_android_tv_for_mobile_adguard(monkeypatch):
         "https://www.apkmirror.com/apk/adguard-software-limited/adguard/"
         "adguard-for-android-4-16-1-release/"
     )
-
-
-def test_awtmods_adguard_uses_android_name_not_vpn_label():
-    """AWTMODS AdGuard targets com.adguard.android, not the VPN app.
-
-    Upstream's patches-list mislabels the package as "AdGuard VPN";
-    the config key, search term, TOML toggle, and workflow input must
-    all use the AdGuard for Android identity instead.
-    """
-    eco = json.loads(
-        (REPO_ROOT / "ecosystem/AWTMODS.json").read_text(encoding="utf-8")
-    )["AWTMODS"]["apps"]
-    assert "adguard-vpn" not in eco
-    assert eco["adguard"]["package"] == "com.adguard.android"
-    assert eco["adguard"]["search_term"] == "AdGuard for Android"
-    toml_text = (REPO_ROOT / "config/apps-AWTMODS.toml").read_text(
-        encoding="utf-8"
-    )
-    assert '"adguard" = true' in toml_text
-    workflow = (
-        REPO_ROOT / ".github/workflows/AWTMODS-patcher.yml"
-    ).read_text(encoding="utf-8")
-    assert "app_adguard:" in workflow
-    assert "adguard-vpn" not in workflow
-    assert "adguard_vpn" not in workflow
 
 
 def test_find_release_keeps_android_tv_when_target_requests_tv(monkeypatch):

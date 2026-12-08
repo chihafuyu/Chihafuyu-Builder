@@ -183,10 +183,10 @@ jobs:
           fi
 
           SELECTED=$(
-            CONFIG_PATH="$CONFIG" \
-            TOML_PATH="$TOML_CONFIG" \
-            ECO_NAME="$ECO" \
-            APPS_RAW="$APPS_RAW" \
+            CONFIG_PATH="$CONFIG" \\
+            TOML_PATH="$TOML_CONFIG" \\
+            ECO_NAME="$ECO" \\
+            APPS_RAW="$APPS_RAW" \\
             python3 -c "
           import os, json, sys
 
