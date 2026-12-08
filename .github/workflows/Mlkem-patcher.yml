@@ -177,7 +177,7 @@ jobs:
       cli_track: ${{ inputs.cli_track }}
       patches_track: ${{ inputs.patches_track }}
       repo_url: "Mlkem/Morphe"
-      custom_patch_filename: "Mlkem-custom.mpp"
+      custom_patch_filename: "mlkem-custom.mpp"
       upload_github_release: ${{ inputs.upload_github_release }}
       upload_huggingface: ${{ inputs.upload_huggingface }}
       send_to_telegram: ${{ inputs.send_to_telegram }}

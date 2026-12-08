@@ -1,0 +1,18 @@
+{
+    "fyfixCOM-vidio": {
+        "apps": {
+            "vidio": {
+                "package": "com.vidio.android",
+                "search_term": "Vidio",
+                "stable": [
+                    "2611.2.14-defed03b03"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            }
+        }
+    }
+}

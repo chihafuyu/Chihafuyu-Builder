@@ -141,7 +141,7 @@ jobs:
       cli_track: ${{ inputs.cli_track }}
       patches_track: ${{ inputs.patches_track }}
       repo_url: "Akash-Sriram/morphe-google-photos"
-      custom_patch_filename: "Akash-Sriram-custom.mpp"
+      custom_patch_filename: "akash-sriram-custom.mpp"
       upload_github_release: ${{ inputs.upload_github_release }}
       upload_huggingface: ${{ inputs.upload_huggingface }}
       send_to_telegram: ${{ inputs.send_to_telegram }}

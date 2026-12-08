@@ -26,6 +26,9 @@
     "bearinmindcat": {
         "repo_url": "bearinmindcat/morphe-patches"
     },
+    "Bettercord": {
+        "repo_url": "Kevz-ozz/Bettercord-Patches"
+    },
     "BholeyKaBhakt": {
         "repo_url": "BholeyKaBhakt/android-patches-xtra"
     },
@@ -40,6 +43,12 @@
     },
     "dh6k": {
         "repo_url": "dh6k/morphe-patches"
+    },
+    "fyfixCOM-fyfix": {
+        "repo_url": "fyfixCOM/fyfix-patches"
+    },
+    "fyfixCOM-vidio": {
+        "repo_url": "fyfixCOM/vidio-morphe-patches"
     },
     "ginDoki19": {
         "repo_url": "ginDoki19/GinArena-patch"

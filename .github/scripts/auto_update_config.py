@@ -558,9 +558,15 @@ def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
     Entries carry the upstream enabled state plus every option whose
     default is false. Locally customized values are preserved and only
     missing keys are filled in from upstream; stale keys and patches the
-    upstream no longer declares are pruned. Apps declaring
-    ``allowed_patch_prefixes`` or ``allowed_patch_names`` restrict synced
-    entries to matching patches.
+    upstream no longer declares are pruned. Entries created by this
+    sync record ``_upstream_default``; when upstream later flips that
+    default, the entry follows it (removed when now default-true with
+    no recorded options, otherwise ``enabled`` is flipped to match).
+    Legacy entries whose ``enabled`` already mirrors the current
+    upstream default are stamped with the marker on sight; divergent
+    legacy entries are manual toggles and keep preserved behavior.
+    Apps declaring ``allowed_patch_prefixes`` or
+    ``allowed_patch_names`` restrict synced entries to matching patches.
     """
     changed = False
     options = app_cfg.get("options_override")
@@ -614,6 +620,38 @@ def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
         upstream_opts = patch_options.get(patch_name) or {}
         if _prune_local_options(entry, upstream_opts, patch_name, app_key):
             changed = True
+        upstream_default = compatible_patches[patch_name] is True
+        recorded_default = entry.get("_upstream_default")
+        if not isinstance(recorded_default, bool) and (
+            entry.get("enabled") is upstream_default
+        ):
+            # Legacy mirror entry (enabled already matches upstream):
+            # stamp it so future default flips are tracked. Divergent
+            # legacy entries are manual toggles and stay unmarked.
+            entry["_upstream_default"] = upstream_default
+            recorded_default = upstream_default
+            changed = True
+        if (
+            isinstance(recorded_default, bool)
+            and recorded_default != upstream_default
+        ):
+            entry["_upstream_default"] = upstream_default
+            changed = True
+            if upstream_default and not entry.get("options"):
+                print(
+                    f"    -> Removing patch '{patch_name}' from '{app_key}' "
+                    "(upstream default changed false -> true; the CLI "
+                    "default now applies)."
+                )
+                del options[patch_name]
+            elif entry.get("enabled") is not upstream_default:
+                entry["enabled"] = upstream_default
+                state = "true" if upstream_default else "false"
+                print(
+                    f"    -> Following upstream default change for "
+                    f"'{patch_name}' in '{app_key}' (enabled: {state})."
+                )
+            continue
         if (
             compatible_patches[patch_name] is True
             and entry.get("enabled") is not False
@@ -630,6 +668,7 @@ def _sync_app_patches(app_cfg, compatible_patches, patch_options, app_key):
                 entry = {"enabled": bool(default_val)}
                 if upstream_opts:
                     entry["options"] = dict(upstream_opts)
+                entry["_upstream_default"] = bool(default_val)
                 state = "true" if entry["enabled"] else "false"
                 print(
                     f"    -> Adding new patch '{patch_name}' to '{app_key}'"
@@ -781,6 +820,7 @@ def _build_new_app_config(pkg_info):
         entry = {"enabled": bool(val)}
         if upstream_opts:
             entry["options"] = dict(upstream_opts)
+        entry["_upstream_default"] = bool(val)
         options[name] = entry
     config = {
         "package": pkg_info["package"],

@@ -1,0 +1,715 @@
+{
+    "fyfixCOM-fyfix": {
+        "apps": {
+            "8-ball-pool": {
+                "package": "com.miniclip.eightballpool",
+                "search_term": "8 Ball Pool",
+                "stable": [
+                    "56.36.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "4097",
+                    "armeabi-v7a": "4097",
+                    "x86_64": "4097",
+                    "x86": "4097"
+                }
+            },
+            "acalendar": {
+                "package": "org.withouthat.acalendar",
+                "search_term": "aCalendar",
+                "stable": [
+                    "2.9.6"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "alarmo": {
+                "package": "com.bytesong.missionalarm",
+                "search_term": "Alarmo",
+                "stable": [
+                    "1.3.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "aloha-browser": {
+                "package": "com.aloha.browser",
+                "search_term": "Aloha Browser",
+                "stable": [
+                    "8.14.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "audible": {
+                "package": "com.audible.application",
+                "search_term": "Audible",
+                "stable": [
+                    "26.41.07"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "bitlife": {
+                "package": "com.candywriter.bitlife",
+                "search_term": "BitLife",
+                "stable": [
+                    "3.28.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "1082",
+                    "armeabi-v7a": "1082",
+                    "x86_64": "1082",
+                    "x86": "1082"
+                },
+                "force_bundle": true
+            },
+            "clone-app": {
+                "package": "com.pengyou.cloneapp",
+                "search_term": "Clone App",
+                "stable": [
+                    "4.2.6"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "847",
+                    "armeabi-v7a": "847",
+                    "x86_64": "847",
+                    "x86": "847"
+                },
+                "force_bundle": true
+            },
+            "crex-just-cricket": {
+                "package": "in.cricketexchange.app.cricketexchange",
+                "search_term": "CREX - Just Cricket",
+                "stable": [
+                    "26.04.05"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "cricbuzz": {
+                "package": "com.cricbuzz.android",
+                "search_term": "Cricbuzz",
+                "stable": [
+                    "16.02.05"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "devcheck": {
+                "package": "flar2.devcheck",
+                "search_term": "DevCheck",
+                "stable": [
+                    "6.68"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "668",
+                    "armeabi-v7a": "668",
+                    "x86_64": "668",
+                    "x86": "668"
+                },
+                "force_bundle": true
+            },
+            "document-scanner": {
+                "package": "com.cv.docscanner",
+                "search_term": "Document Scanner",
+                "stable": [
+                    "6.8.18"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "eyecon-caller-id-spam-block": {
+                "package": "com.eyecon.global",
+                "search_term": "Eyecon Caller ID & Spam Block",
+                "stable": [
+                    "4.2026.04.05.1300"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "fast-stl-viewer": {
+                "package": "com.performance.meshview",
+                "search_term": "Fast STL Viewer",
+                "stable": [
+                    "2.95"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "fing": {
+                "package": "com.overlook.android.fing",
+                "search_term": "Fing",
+                "stable": [
+                    "12.12.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "foodvisor": {
+                "package": "io.foodvisor.foodvisor",
+                "search_term": "Foodvisor",
+                "stable": [
+                    "7.0.0-3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "glassify": {
+                "package": "com.mahmoudzadah.glassifywidgets",
+                "search_term": "Glassify",
+                "stable": [
+                    "1.7.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "grindr": {
+                "package": "com.grindrapp.android",
+                "search_term": "Grindr",
+                "stable": [
+                    "26.25.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "197500",
+                    "armeabi-v7a": "197500",
+                    "x86_64": "197500",
+                    "x86": "197500"
+                },
+                "force_bundle": true
+            },
+            "ground-news": {
+                "package": "com.checkitt",
+                "search_term": "Ground News",
+                "stable": [
+                    "5.2.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "1232",
+                    "armeabi-v7a": "1232",
+                    "x86_64": "1232",
+                    "x86": "1232"
+                }
+            },
+            "habitkit": {
+                "package": "com.roehl.habitkit",
+                "search_term": "HabitKit",
+                "stable": [
+                    "1.15.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "jiohotstar": {
+                "package": "in.startv.hotstar",
+                "search_term": "JioHotstar",
+                "stable": [
+                    "26.04.27.10"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "kwgt": {
+                "package": "org.kustom.widget",
+                "search_term": "KWGT",
+                "stable": [
+                    "3.82b621115"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "382621115",
+                    "armeabi-v7a": "382621115",
+                    "x86_64": "382621115",
+                    "x86": "382621115"
+                },
+                "force_bundle": true
+            },
+            "lumina-walls": {
+                "package": "com.lumina.wallpapers",
+                "search_term": "Lumina Walls",
+                "stable": [
+                    "1.0.2.4"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "macrodroid": {
+                "package": "com.arlosoft.macrodroid",
+                "search_term": "MacroDroid",
+                "stable": [
+                    "5.62.11"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "mark": {
+                "package": "com.markOne.ss_app",
+                "search_term": "Mark",
+                "stable": [
+                    "6.6"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "monet-launcher": {
+                "package": "com.klevico.monet",
+                "search_term": "Monet Launcher",
+                "stable": [
+                    "1.1.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "136",
+                    "armeabi-v7a": "136",
+                    "x86_64": "136",
+                    "x86": "136"
+                },
+                "force_bundle": true
+            },
+            "moviebox": {
+                "package": "com.community.oneroom",
+                "search_term": "MovieBox",
+                "stable": [
+                    "4.0.04.1127.03"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "50020139",
+                    "armeabi-v7a": "50020139",
+                    "x86_64": "50020139",
+                    "x86": "50020139"
+                }
+            },
+            "mx-player-pro": {
+                "package": "com.mxtech.videoplayer.pro",
+                "search_term": "MX Player Pro",
+                "stable": [
+                    "1.93.4"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "neofilm": {
+                "package": "com.zerodev.neofilm",
+                "search_term": "NeoFilm",
+                "stable": [
+                    "1.7.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "55",
+                    "armeabi-v7a": "55",
+                    "x86_64": "55",
+                    "x86": "55"
+                },
+                "force_bundle": true
+            },
+            "pcapdroid": {
+                "package": "com.emanuelef.remote_capture",
+                "search_term": "PCAPdroid",
+                "stable": [
+                    "2.0.5"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "photogrid": {
+                "package": "com.roidapp.photogrid",
+                "search_term": "PhotoGrid",
+                "stable": [
+                    "8.81"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "plus-messenger": {
+                "package": "org.telegram.plus",
+                "search_term": "Plus Messenger",
+                "stable": [
+                    "12.9.2.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "podcast-republic": {
+                "package": "com.itunestoppodcastplayer.app",
+                "search_term": "Podcast Republic",
+                "stable": [
+                    "26.11.28R"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "prompter-pal": {
+                "package": "com.solid.teleprompter",
+                "search_term": "Prompter Pal",
+                "stable": [
+                    "6.8.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "proton-vpn": {
+                "package": "ch.protonvpn.android",
+                "search_term": "Proton VPN",
+                "stable": [
+                    "5.19.78.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "quick-cursor": {
+                "package": "com.quickcursor",
+                "search_term": "Quick Cursor",
+                "stable": [
+                    "3.4.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "quitzilla": {
+                "package": "com.despdev.quitzilla",
+                "search_term": "Quitzilla",
+                "stable": [
+                    "3.0.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "sd-maid-se": {
+                "package": "eu.darken.sdmse",
+                "search_term": "SD Maid SE",
+                "stable": [
+                    "1.7.3-rc0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "starsense-explorer": {
+                "package": "com.celestron.skybox",
+                "search_term": "StarSense Explorer",
+                "stable": [
+                    "2.0.2.3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "taskmanager": {
+                "package": "com.rk.taskmanager",
+                "search_term": "TaskManager",
+                "stable": [
+                    "1.5.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "telegram": {
+                "package": "org.telegram.messenger.web",
+                "search_term": "Telegram",
+                "stable": [
+                    "12.9.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "temp-mail": {
+                "package": "com.tempmail",
+                "search_term": "Temp Mail",
+                "stable": [
+                    "4.12"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "ticktick": {
+                "package": "com.ticktick.task",
+                "search_term": "TickTick",
+                "stable": [
+                    "8.2.4.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "trackit": {
+                "package": "app.vinztech.trackit",
+                "search_term": "TrackIt",
+                "stable": [
+                    "1.5.5"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "trainline": {
+                "package": "com.thetrainline",
+                "search_term": "Trainline",
+                "stable": [
+                    "443.0.0.186294"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "truecaller": {
+                "package": "com.truecaller",
+                "search_term": "Truecaller",
+                "stable": [
+                    "26.10.6"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "tunein-radio": {
+                "package": "tunein.player",
+                "search_term": "TuneIn Radio",
+                "stable": [
+                    "43.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "vphoneos": {
+                "package": "com.yoyo.snake.rush",
+                "search_term": "VPhoneOS",
+                "stable": [
+                    "5.3.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "7187",
+                    "armeabi-v7a": "7187",
+                    "x86_64": "7187",
+                    "x86": "7187"
+                }
+            },
+            "vphoneos-website-version": {
+                "package": "com.vphoneos.titan",
+                "search_term": "VPhoneOS (website version)",
+                "stable": [
+                    "5.2.6"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "6956",
+                    "armeabi-v7a": "6956",
+                    "x86_64": "6956",
+                    "x86": "6956"
+                }
+            },
+            "vpnify": {
+                "package": "com.vpn.free.hotspot.secure.vpnify",
+                "search_term": "VPNify",
+                "stable": [
+                    "2.3.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "wattpad": {
+                "package": "wp.wattpad",
+                "search_term": "Wattpad",
+                "stable": [
+                    "11.44.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "3845",
+                    "armeabi-v7a": "3845",
+                    "x86_64": "3845",
+                    "x86": "3845"
+                },
+                "force_bundle": true
+            },
+            "x-plore-file-manager": {
+                "package": "com.lonelycatgames.Xplore",
+                "search_term": "X-plore File Manager",
+                "stable": [
+                    "4.54.00"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "GmsCore support": {
+                        "enabled": false,
+                        "_upstream_default": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "45400",
+                    "armeabi-v7a": "45400",
+                    "x86_64": "45400",
+                    "x86": "45400"
+                },
+                "force_bundle": true
+            },
+            "zarchiver": {
+                "package": "ru.zdevs.zarchiver",
+                "search_term": "ZArchiver",
+                "stable": [
+                    "1.0.10"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "zedge": {
+                "package": "net.zedge.android",
+                "search_term": "Zedge",
+                "stable": [
+                    "9.46.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "94600100",
+                    "armeabi-v7a": "94600100",
+                    "x86_64": "94600100",
+                    "x86": "94600100"
+                },
+                "force_bundle": true
+            }
+        }
+    }
+}

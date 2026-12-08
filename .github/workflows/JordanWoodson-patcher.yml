@@ -159,7 +159,7 @@ jobs:
       cli_track: ${{ inputs.cli_track }}
       patches_track: ${{ inputs.patches_track }}
       repo_url: "jordanwoodson/lurk-morphe-patches"
-      custom_patch_filename: "JordanWoodson-custom.mpp"
+      custom_patch_filename: "jordanwoodson-custom.mpp"
       upload_github_release: ${{ inputs.upload_github_release }}
       upload_huggingface: ${{ inputs.upload_huggingface }}
       send_to_telegram: ${{ inputs.send_to_telegram }}
