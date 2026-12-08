@@ -575,13 +575,15 @@ def _sync_app_patches(
     tracked default, so existing manual toggles are never flipped
     retroactively. Apps declaring ``allowed_patch_prefixes`` or
     ``allowed_patch_names`` restrict synced entries to matching patches.
+    Only patches present in ``options_override`` are stored in
+    ``defaults_state`` (and stale/removed keys are pruned), keeping the
+    state file compact while preserving full two-way flip tracking.
     """
+    tracking = defaults_state is not None and bool(state_key)
     state_entry = None
-    if defaults_state is not None and state_key:
-        state_entry = defaults_state.setdefault(state_key, {})
-        if not isinstance(state_entry, dict):
-            state_entry = {}
-            defaults_state[state_key] = state_entry
+    if tracking:
+        raw_state = defaults_state.get(state_key)
+        state_entry = dict(raw_state) if isinstance(raw_state, dict) else {}
     changed = False
     options = app_cfg.get("options_override")
     if not isinstance(options, dict):
@@ -620,8 +622,6 @@ def _sync_app_patches(
                 continue
             print(f"    -> Removing obsolete patch '{patch_name}' from '{app_key}'.")
             del options[patch_name]
-            if state_entry is not None:
-                state_entry.pop(patch_name, None)
             changed = True
             continue
         entry = options[patch_name]
@@ -638,29 +638,12 @@ def _sync_app_patches(
             changed = True
         upstream_default = compatible_patches[patch_name] is True
         if state_entry is not None:
-            recorded_default = state_entry.get(patch_name)
-            if not isinstance(recorded_default, bool):
-                # First sight: start tracking without touching the
-                # entry, so pre-existing manual toggles are preserved.
-                state_entry[patch_name] = upstream_default
-                recorded_default = upstream_default
-            if recorded_default != upstream_default:
-                state_entry[patch_name] = upstream_default
+            flip_changed, handled = _follow_upstream_default(
+                options, state_entry, patch_name, upstream_default, app_key
+            )
+            if flip_changed:
                 changed = True
-                if upstream_default and not entry.get("options"):
-                    print(
-                        f"    -> Removing patch '{patch_name}' from "
-                        f"'{app_key}' (upstream default changed "
-                        "false -> true; the CLI default now applies)."
-                    )
-                    del options[patch_name]
-                elif entry.get("enabled") is not upstream_default:
-                    entry["enabled"] = upstream_default
-                    state = "true" if upstream_default else "false"
-                    print(
-                        f"    -> Following upstream default change for "
-                        f"'{patch_name}' in '{app_key}' (enabled: {state})."
-                    )
+            if handled:
                 continue
         if (
             compatible_patches[patch_name] is True
@@ -673,8 +656,6 @@ def _sync_app_patches(
 
     for patch_name, default_val in sorted(compatible_patches.items()):
         upstream_opts = patch_options.get(patch_name) or {}
-        if state_entry is not None:
-            state_entry.setdefault(patch_name, bool(default_val))
         if patch_name not in options:
             if default_val is False or upstream_opts:
                 entry = {"enabled": bool(default_val)}
@@ -686,8 +667,12 @@ def _sync_app_patches(
                     f" (enabled: {state})."
                 )
                 options[patch_name] = entry
+                if state_entry is not None:
+                    state_entry[patch_name] = bool(default_val)
                 changed = True
             continue
+        if state_entry is not None:
+            state_entry.setdefault(patch_name, bool(default_val))
         local_opts = options[patch_name].get("options")
         if not isinstance(local_opts, dict):
             local_opts = {}
@@ -701,7 +686,52 @@ def _sync_app_patches(
                 f" in '{app_key}': {names}."
             )
             changed = True
+
+    if tracking:
+        pruned_state = {
+            name: val for name, val in state_entry.items() if name in options
+        }
+        if pruned_state:
+            defaults_state[state_key] = pruned_state
+        else:
+            defaults_state.pop(state_key, None)
     return changed
+
+
+def _follow_upstream_default(
+    options, state_entry, patch_name, upstream_default, app_key
+):
+    """Tracks one options_override patch's upstream default and follows flips."""
+    recorded_default = state_entry.get(patch_name)
+    if not isinstance(recorded_default, bool):
+        # First sight: start tracking without touching the entry, so
+        # pre-existing manual toggles are preserved.
+        state_entry[patch_name] = upstream_default
+        return False, False
+    if recorded_default == upstream_default:
+        return False, False
+
+    entry = options[patch_name]
+    if upstream_default and not entry.get("options"):
+        print(
+            f"    -> Removing patch '{patch_name}' from "
+            f"'{app_key}' (upstream default changed "
+            "false -> true; the CLI default now applies)."
+        )
+        del options[patch_name]
+        state_entry.pop(patch_name, None)
+        return True, True
+
+    state_entry[patch_name] = upstream_default
+    if entry.get("enabled") is not upstream_default:
+        entry["enabled"] = upstream_default
+        state = "true" if upstream_default else "false"
+        print(
+            f"    -> Following upstream default change for "
+            f"'{patch_name}' in '{app_key}' (enabled: {state})."
+        )
+        return True, True
+    return False, True
 
 
 def _update_app_version(app_key, app_cfg, pkg_info):
@@ -931,11 +961,19 @@ def _process_existing_apps(
             continue
         concrete_version = bool(str(latest.get("version") or "").strip())
         print(f"    -> Adding new app '{new_key}' for {pkg_name} (enabled default: {concrete_version}).")
-        app_configs[new_key] = _build_new_app_config(pkg_info)
+        new_cfg = _build_new_app_config(pkg_info)
+        app_configs[new_key] = new_cfg
         if defaults_state is not None and eco_name:
-            state_entry = defaults_state.setdefault(f"{eco_name}/{pkg_name}", {})
-            for patch_name, patch_default in (pkg_info.get("patches") or {}).items():
-                state_entry.setdefault(patch_name, bool(patch_default))
+            raw_patches = pkg_info.get("patches") or {}
+            tracked = {
+                patch_name: bool(raw_patches[patch_name])
+                for patch_name in (new_cfg.get("options_override") or {})
+                if patch_name in raw_patches
+            }
+            if tracked:
+                defaults_state[f"{eco_name}/{pkg_name}"] = tracked
+            else:
+                defaults_state.pop(f"{eco_name}/{pkg_name}", None)
         added_apps[new_key] = concrete_version
         changed = True
 
@@ -985,7 +1023,7 @@ def _write_upstream_defaults(path, state):
     """Atomically writes the tracked upstream-defaults state file."""
     tmp_path = f"{path}.tmp"
     try:
-        with open(tmp_path, "w", encoding="utf-8") as file_obj:
+        with open(tmp_path, "w", encoding="utf-8", newline="\n") as file_obj:
             json.dump(state, file_obj, indent=2, sort_keys=True, ensure_ascii=False)
             file_obj.write("\n")
         os.replace(tmp_path, path)

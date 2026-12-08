@@ -618,7 +618,7 @@ def test_sync_app_patches_removes_entry_on_default_flip_to_true():
     )
     assert changed is True
     assert "Widget patch" not in app["options_override"]
-    assert state["eco/com.example.app"] == {"Widget patch": True}
+    assert "eco/com.example.app" not in state
 
 
 def test_sync_app_patches_follows_upstream_default_flips():
