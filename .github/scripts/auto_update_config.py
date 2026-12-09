@@ -1779,22 +1779,23 @@ def main():
             "without an explicit source list."
         )
         sys.exit(1)
-    fetched_ecosystems = []
-    for config_path, info in ecosystems.items():
-        stable_data = _process_ecosystem(config_path, info)
-        if stable_data is not None:
-            fetched_ecosystems.append((config_path, stable_data, info))
 
     defaults_path = _upstream_defaults_path()
     defaults_state = _load_upstream_defaults(defaults_path)
     original_defaults = copy.deepcopy(defaults_state)
 
+    # Fetch and update one ecosystem at a time so each upstream
+    # payload is released before the next fetch; holding every
+    # ecosystem's patches list in memory at once is unnecessary.
     any_change = False
     failed_ecosystems: list[str] = []
-    for config_path, stable_data, info in fetched_ecosystems:
+    for config_path, info in ecosystems.items():
         ignore_pkgs = info.get("ignore_packages", [])
         ignore_pts = info.get("ignore_patches", [])
         try:
+            stable_data = _process_ecosystem(config_path, info)
+            if stable_data is None:
+                continue
             changed, removed_apps, added_apps = update_config(
                 config_path,
                 stable_data,

@@ -23,6 +23,7 @@ try {
 }
 catch {
     # No interactive console (redirected output); nothing to clear.
+    Write-Verbose "Clear-Host unavailable in the current host; continuing."
 }
 
 Write-Host "=========================================" -ForegroundColor Cyan

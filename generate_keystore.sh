@@ -61,7 +61,7 @@ validate_dn() {
     local name="$1"
     local value="$2"
     case "$value" in
-        *','*|*'+'*|*'='*|*'\'*|*'"'*|'<'*|'>'*|*';'*)
+        *','*|*'+'*|*'='*|*\\*|*'"'*|'<'*|'>'*|*';'*)
             echo -e "${RED}Error: '$name' contains unsupported characters ( , + = \\ \" < > ; ).${NC}" >&2
             exit 1
             ;;

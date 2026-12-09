@@ -453,7 +453,7 @@ def test_resolve_target_tracks_uses_gitea_fallback_when_github_fails(monkeypatch
     assert len(errors) == 1
 
 
-def test_publish_changelog_rejects_traversal_paths(monkeypatch, tmp_path):
+def test_stage_changelog_file_rejects_traversal_paths(monkeypatch, tmp_path):
     """Traversal sequences in changelog paths are refused before staging."""
     api = _MockHfApi([])
     _patch_fake_hf(monkeypatch, api)
@@ -466,27 +466,30 @@ def test_publish_changelog_rejects_traversal_paths(monkeypatch, tmp_path):
     )
     # Traversal in the remote path is refused outright: no local
     # staging file and nothing uploaded, for either separator style.
-    assert pub.publish_changelog("../evil.md", "x", "msg") is False
-    assert pub.publish_changelog("..\\evil-win.md", "x", "msg") is False
-    assert pub.publish_changelog("/abs.md", "x", "msg") is False
-    assert pub.publish_changelog("..", "x", "msg") is False
+    assert pub._stage_changelog_file("../evil.md", "x") is None
+    assert pub._stage_changelog_file("..\\evil-win.md", "x") is None
+    assert pub._stage_changelog_file("/abs.md", "x") is None
+    assert pub._stage_changelog_file("..", "x") is None
+    assert pub.publish_changelogs([("../evil.md", "x")]) == 1
     assert not (tmp_path / "evil.md").exists()
     assert not (tmp_path / "evil-win.md").exists()
-    # A legitimate nested repo path still uploads, flattened locally.
-    assert (
-        pub.publish_changelog("Patches/sample/changelogs-stable.md", "x", "msg")
-        is True
+    assert not api.uploaded_files
+    assert not api.commits
+    # A legitimate nested repo path stages flattened locally.
+    staged = pub._stage_changelog_file(
+        "Patches/sample/changelogs-stable.md", "x"
     )
+    assert staged is not None
     assert (
         tmp_path / "changelogs" / "Patches__sample__changelogs-stable.md"
     ).exists()
-    assert api.uploaded_files == ["Patches/sample/changelogs-stable.md"]
+    assert Path(staged).read_text(encoding="utf-8") == "x"
 
 
-def test_publish_changelog_skips_present_remote_when_requested(
+def test_changelog_needs_update_compares_remote_content(
     monkeypatch, tmp_path
 ):
-    """Identical remote changelogs are skipped; edited notes refresh."""
+    """Identical remote changelogs need no update; edited notes do."""
     remote_file = tmp_path / "remote-changelog.md"
     remote_file.write_text("same-content", encoding="utf-8")
     api = _MockHfApi(["Patches/sample/changelogs-stable.md"])
@@ -503,37 +506,24 @@ def test_publish_changelog_skips_present_remote_when_requested(
     )
     assert pub.prepare() is True
     assert (
-        pub.publish_changelog(
-            "Patches/sample/changelogs-stable.md",
-            "same-content",
-            "msg",
-            skip_if_present=True,
+        pub.changelog_needs_update(
+            "Patches/sample/changelogs-stable.md", "same-content"
         )
+        is False
+    )
+    # Edited upstream notes for the same tag still refresh the mirror.
+    assert (
+        pub.changelog_needs_update(
+            "Patches/sample/changelogs-stable.md", "edited-content"
+        )
+        is True
+    )
+    # Missing remote files always need an upload.
+    assert (
+        pub.changelog_needs_update("Patches/other/changelogs-stable.md", "x")
         is True
     )
     assert not api.uploaded_files
-    # Edited upstream notes for the same tag still refresh the mirror.
-    assert (
-        pub.publish_changelog(
-            "Patches/sample/changelogs-stable.md",
-            "edited-content",
-            "msg",
-            skip_if_present=True,
-        )
-        is True
-    )
-    assert api.uploaded_files == ["Patches/sample/changelogs-stable.md"]
-    # Without the flag (freshly uploaded track) it always updates.
-    assert (
-        pub.publish_changelog(
-            "Patches/sample/changelogs-stable.md", "same-content", "msg"
-        )
-        is True
-    )
-    assert api.uploaded_files == [
-        "Patches/sample/changelogs-stable.md",
-        "Patches/sample/changelogs-stable.md",
-    ]
 
 
 def test_publish_changelogs_batches_into_one_commit(monkeypatch, tmp_path):

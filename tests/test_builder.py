@@ -1943,6 +1943,41 @@ def test_build_log_block_reports_provenance(tmp_path):
     assert "key=secret" not in block
 
 
+def test_aggregate_exports_streams_log_blocks_in_order(tmp_path):
+    """Aggregated log joins per-app blocks with single newline separators."""
+    staging = tmp_path / "Staging"
+    staging.mkdir()
+    entries = []
+    for name in ("alpha", "beta"):
+        (staging / f"{name}.log").write_text(f"log-{name}\n", encoding="utf-8")
+        (staging / f"{name}.options").write_text(
+            json.dumps({"patches": {name: {"enabled": True}}}),
+            encoding="utf-8",
+        )
+        entries.append(
+            {
+                "name": name,
+                "package": f"com.example.{name}",
+                "version": "1.0.0",
+                "arch": "arm64-v8a",
+                "status": "success",
+            }
+        )
+    state = {
+        "attempted": entries,
+        "staging_dir": str(staging),
+        "out_dir": str(tmp_path),
+    }
+    args = SimpleNamespace(ecosystem="eco")
+    MAIN._aggregate_exports(args, state)
+    expected = "\n".join(MAIN._build_log_block(e, state) for e in entries)
+    assert (tmp_path / "eco_log.txt").read_text(encoding="utf-8") == expected
+    merged = json.loads(
+        (tmp_path / "eco_options.json").read_text(encoding="utf-8")
+    )
+    assert set(merged) == {"alpha", "beta"}
+
+
 def test_format_download_source_preserves_play_store_id():
     """Google Play links keep their package id while tokens are dropped."""
     entry = {

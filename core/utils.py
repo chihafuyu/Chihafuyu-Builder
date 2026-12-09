@@ -491,9 +491,8 @@ def _extract_xapk(
     fd_num, t_path = tempfile.mkstemp(prefix=".xapk-", suffix=".apk", dir=out_dir)
     try:
         # fdopen first so fd_num is always consumed even if zip_obj.open fails.
-        with os.fdopen(fd_num, "wb") as target:
-            with zip_obj.open(member) as source:
-                shutil.copyfileobj(source, target, length=CHUNK_SIZE)
+        with os.fdopen(fd_num, "wb") as target, zip_obj.open(member) as source:
+            shutil.copyfileobj(source, target, length=CHUNK_SIZE)
     except Exception:
         os.remove(t_path)
         raise

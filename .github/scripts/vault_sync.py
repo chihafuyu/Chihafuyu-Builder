@@ -27,7 +27,7 @@ import tomllib
 import zipfile
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -142,7 +142,7 @@ class PendingUpload:
 
 def _utc_now() -> str:
     """Returns an ISO-8601 UTC timestamp without microseconds."""
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _parse_custom_versions(raw: str) -> dict[str, str]:
