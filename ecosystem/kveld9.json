@@ -5,7 +5,7 @@
                 "package": "com.brave.browser",
                 "search_term": "Brave Browser",
                 "stable": [
-                    "1.100.59"
+                    "1.100.62"
                 ],
                 "beta": [],
                 "strip": true,
@@ -33,6 +33,21 @@
                         "options": {
                             "hideTopSites": false
                         }
+                    },
+                    "Brave Privacy Permissions": {
+                        "enabled": true,
+                        "options": {
+                            "stripAiCoreBinding": false,
+                            "stripLocation": false,
+                            "stripBluetooth": false,
+                            "stripCamera": false,
+                            "stripMicrophone": false,
+                            "stripBiometric": false,
+                            "stripPackageVisibility": false,
+                            "stripStorage": false,
+                            "stripInstallPackages": false,
+                            "stripPeripheralInput": false
+                        }
                     }
                 }
             },
@@ -40,7 +55,7 @@
                 "package": "com.google.android.inputmethod.latin",
                 "search_term": "Gboard Lite",
                 "stable": [
-                    "18.8.0.1022711984-lite_beta-arm64-v8a"
+                    "18.8.3.1022711984-lite_beta-arm64-v8a"
                 ],
                 "beta": [],
                 "strip": true,
@@ -71,7 +86,7 @@
                 "package": "com.zhiliaoapp.musically",
                 "search_term": "TikTok Global",
                 "stable": [
-                    "47.9.3"
+                    "48.1.3"
                 ],
                 "beta": [],
                 "strip": true,
@@ -120,9 +135,6 @@
                     "Hide Inbox Story Tray": {
                         "enabled": false
                     },
-                    "Playback & Display Governor": {
-                        "enabled": false
-                    },
                     "Remember Clear Display": {
                         "enabled": false
                     },
@@ -153,7 +165,8 @@
                             "stripWakeLock": false,
                             "stripMiscHardware": false,
                             "stripPushDelivery": false,
-                            "stripBilling": false
+                            "stripBilling": false,
+                            "stripLocalNetwork": false
                         }
                     },
                     "Use System Font": {
@@ -174,7 +187,6 @@
                     "Block Popups & Prompts": {
                         "enabled": true,
                         "options": {
-                            "suppressPostDownloadDialog": false,
                             "skipContentWarnings": false
                         }
                     },
@@ -229,7 +241,10 @@
                             "suppressPostDownloadDialog": false
                         }
                     },
-                    "Feed Content & Bloat Filter": {
+                    "Cap Playback Quality": {
+                        "enabled": false
+                    },
+                    "Hide Feed Clutter": {
                         "enabled": true,
                         "options": {
                             "blockLiveStreams": false,
@@ -242,7 +257,7 @@
                 "package": "com.tiktok.lite.go",
                 "search_term": "TikTok Lite",
                 "stable": [
-                    "47.6.51"
+                    "48.0.52"
                 ],
                 "beta": [],
                 "strip": true,
@@ -252,9 +267,6 @@
                         "enabled": false
                     },
                     "Disable QUIC": {
-                        "enabled": false
-                    },
-                    "Playback & Display Governor": {
                         "enabled": false
                     },
                     "Remember Clear Display": {
@@ -284,25 +296,12 @@
                             "stripWakeLock": false,
                             "stripMiscHardware": false,
                             "stripPushDelivery": false,
-                            "stripBilling": false
+                            "stripBilling": false,
+                            "stripLocalNetwork": false
                         }
                     },
                     "Hide AI-Generated Content": {
                         "enabled": false
-                    },
-                    "Block Popups & Prompts": {
-                        "enabled": true,
-                        "options": {
-                            "suppressPostDownloadDialog": false,
-                            "skipContentWarnings": false
-                        }
-                    },
-                    "Feed Content & Bloat Filter": {
-                        "enabled": true,
-                        "options": {
-                            "blockLiveStreams": false,
-                            "hidePhotoPosts": false
-                        }
                     },
                     "Declutter Navigation Bar": {
                         "enabled": true,
@@ -315,12 +314,27 @@
                         }
                     },
                     "Declutter Video Interface": {
-                        "enabled": false,
+                        "enabled": true,
                         "options": {
                             "hideCommentButton": false,
                             "hideSaveButton": false,
-                            "hideMusicCover": false,
-                            "hideFullscreenButton": false
+                            "hideMusicCover": false
+                        }
+                    },
+                    "Cap Playback Quality": {
+                        "enabled": false
+                    },
+                    "Download Without Watermark": {
+                        "enabled": true,
+                        "options": {
+                            "suppressPostDownloadDialog": false
+                        }
+                    },
+                    "Hide Feed Clutter": {
+                        "enabled": true,
+                        "options": {
+                            "blockLiveStreams": false,
+                            "hidePhotoPosts": false
                         }
                     }
                 },

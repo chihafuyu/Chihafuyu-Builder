@@ -211,7 +211,7 @@
                 "package": "com.github.android",
                 "search_term": "GitHub",
                 "stable": [
-                    "1.286.0"
+                    "1.287.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -219,10 +219,10 @@
                 "options_override": {},
                 "force_bundle": true,
                 "version_codes": {
-                    "arm64-v8a": "957",
-                    "armeabi-v7a": "957",
-                    "x86_64": "957",
-                    "x86": "957"
+                    "arm64-v8a": "958",
+                    "armeabi-v7a": "958",
+                    "x86_64": "958",
+                    "x86": "958"
                 }
             },
             "goodreads": {
@@ -412,6 +412,23 @@
                     "armeabi-v7a": "4030",
                     "x86_64": "4030",
                     "x86": "4030"
+                }
+            },
+            "rbtv": {
+                "package": "com.rblive.app",
+                "search_term": "RBTV+",
+                "stable": [
+                    "3.0.324"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "324",
+                    "armeabi-v7a": "324",
+                    "x86_64": "324",
+                    "x86": "324"
                 }
             },
             "smart-life": {

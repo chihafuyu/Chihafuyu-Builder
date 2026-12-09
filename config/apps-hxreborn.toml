@@ -8,11 +8,14 @@
 "aliexpress" = false
 "all-in-one-calculator" = true
 "all-video-player-app" = false
+"afterlight" = true
 "air-explorer" = true
+"airbrush" = true
 "albo" = false
 "aloa" = false
 "alpinequest" = false
 "anytracker" = true
+"apk-extractor-xapk-installer" = true
 "apna-tunnel-lite" = false
 "arc-player" = false
 "arduinodroid" = true
@@ -35,6 +38,7 @@
 "blossom-blast-saga" = true
 "blurwall" = true
 "botim" = false
+"brain-out" = true
 "calcnote" = true
 "candy-crush-saga" = true
 "candy-crush-soda-saga" = true
@@ -106,6 +110,7 @@
 "magic-earth" = true
 "magic-poser" = false
 "mangatime" = false
+"margins" = true
 "may-beautiful-bullet-journal" = false
 "mbc-shahid" = false
 "medal" = false
@@ -135,11 +140,13 @@
 "notein" = false
 "notesnook" = true
 "ok" = false
+"oldroll" = true
 "one-sec" = false
 "one4home-launcher" = false
 "opal" = false
 "oto-music" = true
 "outlook" = false
+"overpeak" = true
 "patreon" = false
 "pcapdroid" = true
 "pepper" = false
@@ -188,6 +195,7 @@
 "rubber-bands" = false
 "serializd" = false
 "sheytoon" = false
+"shotsy-glp-1-tracker" = true
 "showly" = false
 "shttps-marketless" = false
 "spike-stats-valorant-tracker" = false
@@ -197,6 +205,7 @@
 "sygic" = false
 "symfonium" = true
 "terabox" = true
+"the-wonder-weeks-baby-leaps" = true
 "torrent" = true
 "tradingview" = false
 "trainline" = false
@@ -230,3 +239,5 @@
 "yi-iot" = false
 "yuka" = false
 "zarchiver" = true
+"zero-cleaner-clear-cache" = true
+"zfont-3-emoji-font-changer" = true

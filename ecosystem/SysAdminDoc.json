@@ -697,6 +697,54 @@
                             "system_emoji": false,
                             "imported_font": false
                         }
+                    },
+                    "Confirm feed interactions": {
+                        "enabled": true,
+                        "options": {
+                            "confirm_follow": false,
+                            "confirm_like": false,
+                            "confirm_comment_like": false
+                        }
+                    },
+                    "Disable telemetry": {
+                        "enabled": false,
+                        "options": {
+                            "disable_analytics": false
+                        }
+                    },
+                    "Double-tap controls": {
+                        "enabled": true,
+                        "options": {
+                            "double_tap_split_zones": false
+                        }
+                    },
+                    "Hide CAPTCHA popups": {
+                        "enabled": false,
+                        "options": {
+                            "hide_browsing_captcha_popups": false
+                        }
+                    },
+                    "Hide the risk control CAPTCHA": {
+                        "enabled": false
+                    },
+                    "Keep unsent messages": {
+                        "enabled": false,
+                        "options": {
+                            "keep_unsent_messages": false
+                        }
+                    },
+                    "Long-press controls": {
+                        "enabled": true,
+                        "options": {
+                            "long_press_sides_only": false,
+                            "edge_seek": false
+                        }
+                    },
+                    "Stop video looping": {
+                        "enabled": true,
+                        "options": {
+                            "stop_video_looping": false
+                        }
                     }
                 },
                 "version_codes": {
@@ -1127,7 +1175,8 @@
                             "confirm_comment_like": false,
                             "confirm_story_like": false,
                             "confirm_quick_repost": false,
-                            "count_likes_follows": false
+                            "count_likes_follows": false,
+                            "ask_before_actions": false
                         }
                     },
                     "Copy bio and IDs": {
@@ -1426,7 +1475,8 @@
                             "keep_chat_place": false,
                             "hide_inbox_contacts": false,
                             "hide_inbox_thoughts": false,
-                            "hide_inbox_email_banner": false
+                            "hide_inbox_email_banner": false,
+                            "hide_story_upload_card": false
                         }
                     },
                     "Hide inbox stories": {
@@ -1534,7 +1584,8 @@
                             "pages_under_bottom_bar": false,
                             "glass_sheets": false,
                             "hide_quick_comment_bar": false,
-                            "glass_edge_light": false
+                            "glass_edge_light": false,
+                            "glass_bar_motion": false
                         }
                     },
                     "Hold-and-slide 2x lock": {
@@ -2359,7 +2410,8 @@
                             "hide_feed_report_button": false,
                             "hide_location_labels": false,
                             "hide_creation_tags": false,
-                            "hide_live_entrance": false
+                            "hide_live_entrance": false,
+                            "glass_bar_motion": false
                         }
                     }
                 },
