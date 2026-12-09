@@ -184,6 +184,23 @@
                 },
                 "force_bundle": true
             },
+            "fctv33": {
+                "package": "com.fctv77.app",
+                "search_term": "fctv33",
+                "stable": [
+                    "3.0.324"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "324",
+                    "armeabi-v7a": "324",
+                    "x86_64": "324",
+                    "x86": "324"
+                }
+            },
             "mx-player": {
                 "package": "com.mxtech.videoplayer.ad",
                 "search_term": "MX Player",

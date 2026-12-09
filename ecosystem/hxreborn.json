@@ -55,6 +55,28 @@
                     "x86": "2009600"
                 }
             },
+            "afterlight": {
+                "package": "com.fueled.afterlight",
+                "search_term": "Afterlight",
+                "stable": [
+                    "1.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "GmsCore support": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "18000",
+                    "armeabi-v7a": "18000",
+                    "x86_64": "18000",
+                    "x86": "18000"
+                },
+                "force_bundle": true
+            },
             "air-explorer": {
                 "package": "com.mobile.airexplorer",
                 "search_term": "Air Explorer",
@@ -70,6 +92,24 @@
                     "armeabi-v7a": "21",
                     "x86_64": "21",
                     "x86": "21"
+                },
+                "force_bundle": true
+            },
+            "airbrush": {
+                "package": "com.magicv.airbrush",
+                "search_term": "Airbrush",
+                "stable": [
+                    "8.22.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "108220000",
+                    "armeabi-v7a": "108220000",
+                    "x86_64": "108220000",
+                    "x86": "108220000"
                 },
                 "force_bundle": true
             },
@@ -210,6 +250,24 @@
                     "armeabi-v7a": "388",
                     "x86_64": "388",
                     "x86": "388"
+                },
+                "force_bundle": true
+            },
+            "apk-extractor-xapk-installer": {
+                "package": "com.sugarapps.apkextractor",
+                "search_term": "APK Extractor & XAPK Installer",
+                "stable": [
+                    "6.3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "22",
+                    "armeabi-v7a": "22",
+                    "x86_64": "22",
+                    "x86": "22"
                 },
                 "force_bundle": true
             },
@@ -629,6 +687,24 @@
                     "armeabi-v7a": "7177",
                     "x86_64": "7177",
                     "x86": "7177"
+                },
+                "force_bundle": true
+            },
+            "brain-out": {
+                "package": "com.mind.quiz.brain.out",
+                "search_term": "Brain Out",
+                "stable": [
+                    "3.5.3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "3050301",
+                    "armeabi-v7a": "3050301",
+                    "x86_64": "3050301",
+                    "x86": "3050301"
                 },
                 "force_bundle": true
             },
@@ -1984,6 +2060,24 @@
                 },
                 "force_bundle": true
             },
+            "margins": {
+                "package": "app.margins.margins",
+                "search_term": "Margins",
+                "stable": [
+                    "2026.11.12"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "142",
+                    "armeabi-v7a": "142",
+                    "x86_64": "142",
+                    "x86": "142"
+                },
+                "force_bundle": true
+            },
             "may-beautiful-bullet-journal": {
                 "package": "com.azeravn.bulletjournal",
                 "search_term": "May: Beautiful Bullet Journal",
@@ -2538,6 +2632,24 @@
                 },
                 "force_bundle": true
             },
+            "oldroll": {
+                "package": "com.accordion.analogcam",
+                "search_term": "OldRoll",
+                "stable": [
+                    "6.9.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "241",
+                    "armeabi-v7a": "241",
+                    "x86_64": "241",
+                    "x86": "241"
+                },
+                "force_bundle": true
+            },
             "one-sec": {
                 "package": "wtf.riedel.onesec",
                 "search_term": "one sec",
@@ -2624,6 +2736,24 @@
                     "armeabi-v7a": "72645119",
                     "x86_64": "72645119",
                     "x86": "72645119"
+                },
+                "force_bundle": true
+            },
+            "overpeak": {
+                "package": "com.rusergames.overpeak",
+                "search_term": "OverPeak",
+                "stable": [
+                    "0.71"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "5",
+                    "armeabi-v7a": "5",
+                    "x86_64": "5",
+                    "x86": "5"
                 },
                 "force_bundle": true
             },
@@ -3642,6 +3772,24 @@
                 },
                 "force_bundle": true
             },
+            "shotsy-glp-1-tracker": {
+                "package": "com.shotsy.app",
+                "search_term": "Shotsy - GLP-1 Tracker",
+                "stable": [
+                    "2.9.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "152",
+                    "armeabi-v7a": "152",
+                    "x86_64": "152",
+                    "x86": "152"
+                },
+                "force_bundle": true
+            },
             "showly": {
                 "package": "com.michaldrabik.showly2",
                 "search_term": "Showly",
@@ -3829,6 +3977,24 @@
                     "armeabi-v7a": "712",
                     "x86_64": "712",
                     "x86": "712"
+                },
+                "force_bundle": true
+            },
+            "the-wonder-weeks-baby-leaps": {
+                "package": "org.twisevictory.apps.ex",
+                "search_term": "The Wonder Weeks - Baby Leaps",
+                "stable": [
+                    "14.0.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "1629",
+                    "armeabi-v7a": "1629",
+                    "x86_64": "1629",
+                    "x86": "1629"
                 },
                 "force_bundle": true
             },
@@ -4456,6 +4622,42 @@
                     "x86_64": "101035",
                     "x86": "101035"
                 }
+            },
+            "zero-cleaner-clear-cache": {
+                "package": "com.redsoft.zerocleaner",
+                "search_term": "Zero Cleaner: clear cache",
+                "stable": [
+                    "26.11.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "49",
+                    "armeabi-v7a": "49",
+                    "x86_64": "49",
+                    "x86": "49"
+                },
+                "force_bundle": true
+            },
+            "zfont-3-emoji-font-changer": {
+                "package": "com.htetznaing.zfont2",
+                "search_term": "zFont 3 - Emoji & Font Changer",
+                "stable": [
+                    "3.9.2.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "93",
+                    "armeabi-v7a": "93",
+                    "x86_64": "93",
+                    "x86": "93"
+                },
+                "force_bundle": true
             }
         }
     }
