@@ -1021,10 +1021,12 @@ def _aggregate_exports(args: Any, state: dict) -> None:
     eco = _safe_filename(args.ecosystem)
     out_dir = state["out_dir"]
 
-    log_blocks = [_build_log_block(e, state) for e in state["attempted"]]
     agg_log = os.path.join(out_dir, f"{eco}_log.txt")
     with open(agg_log, "w", encoding="utf-8") as f_obj:
-        f_obj.write("\n".join(log_blocks))
+        for index, entry in enumerate(state["attempted"]):
+            if index:
+                f_obj.write("\n")
+            f_obj.write(_build_log_block(entry, state))
 
     merged = {
         e["name"]: _read_staged_options(e["name"], state)

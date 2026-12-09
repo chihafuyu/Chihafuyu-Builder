@@ -23,7 +23,7 @@ import tempfile
 import time
 import zipfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -187,7 +187,7 @@ _GITEA_FETCH = _load_gitea_helper()
 
 def _utc_now() -> str:
     """Returns an ISO-8601 UTC timestamp with second precision."""
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _parse_csv(raw_value: str) -> list[str]:
@@ -1262,48 +1262,6 @@ class ArtifactPublisher:
                 "(already in dataset)."
             )
             return False
-        return True
-
-    def publish_changelog(
-        self,
-        path_in_repo: str,
-        content: str,
-        commit_message: str,
-        *,
-        skip_if_present: bool = False,
-    ) -> bool:
-        """Uploads one generated markdown changelog file.
-
-        Changelogs are deliberately not manifest-tracked: pruning only
-        deletes manifest artifacts, so a changelog always reflects the
-        latest mirrored release even after older assets are pruned.
-        With ``skip_if_present``, an identical remote file is left
-        untouched (used for already-synced tracks to avoid a commit
-        per track on every run). Returns False when the path is
-        invalid, uploads are inactive, or the upload fails.
-        """
-        if not self.active:
-            return False
-        if skip_if_present and not self.changelog_needs_update(
-            path_in_repo, content
-        ):
-            return True
-        local_path = self._stage_changelog_file(path_in_repo, content)
-        if local_path is None:
-            return False
-        try:
-            self._get_api().upload_file(
-                path_or_fileobj=local_path,
-                path_in_repo=path_in_repo,
-                repo_id=self.repo,
-                repo_type="dataset",
-                commit_message=commit_message,
-            )
-        except Exception as err:
-            print(f"[ERROR] {self.repo}: failed to upload {path_in_repo}: {err}")
-            return False
-        self._remote_files.add(path_in_repo)
-        print(f"[INFO] Updated {self.repo}/{path_in_repo}")
         return True
 
     def publish_changelogs(self, uploads: list[tuple[str, str]]) -> int:
