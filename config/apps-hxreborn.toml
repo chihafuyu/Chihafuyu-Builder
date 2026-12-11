@@ -15,6 +15,7 @@
 "aloa" = false
 "alpinequest" = false
 "anytracker" = true
+"apk-extractor" = true
 "apk-extractor-xapk-installer" = true
 "apna-tunnel-lite" = false
 "arc-player" = false
@@ -90,6 +91,7 @@
 "hypic" = false
 "ilovepdf" = true
 "imo" = false
+"imo-hd" = true
 "infinite-painter" = false
 "internet-speed-meter-lite" = true
 "iototoy" = false
@@ -107,6 +109,7 @@
 "led-blinker" = false
 "liftoff" = false
 "lingodeer" = false
+"localsend" = true
 "magic-earth" = true
 "magic-poser" = false
 "mangatime" = false

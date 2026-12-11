@@ -97,7 +97,7 @@
                 "package": "com.dundunstudio.autoplay",
                 "search_term": "DoDo Music",
                 "stable": [
-                    "2.0.24"
+                    "2.0.27"
                 ],
                 "beta": [],
                 "strip": true,
@@ -108,10 +108,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "263",
-                    "armeabi-v7a": "263",
-                    "x86_64": "263",
-                    "x86": "263"
+                    "arm64-v8a": "266",
+                    "armeabi-v7a": "266",
+                    "x86_64": "266",
+                    "x86": "266"
                 },
                 "force_bundle": true
             },
@@ -282,17 +282,17 @@
                 "package": "com.atlassian.android.jira.core",
                 "search_term": "Jira",
                 "stable": [
-                    "2026.23.6"
+                    "2026.23.7"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "202616107",
-                    "armeabi-v7a": "202616107",
-                    "x86_64": "202616107",
-                    "x86": "202616107"
+                    "arm64-v8a": "202616111",
+                    "armeabi-v7a": "202616111",
+                    "x86_64": "202616111",
+                    "x86": "202616111"
                 },
                 "force_bundle": true
             },
@@ -322,7 +322,7 @@
                 "package": "com.linkedin.android",
                 "search_term": "LinkedIn",
                 "stable": [
-                    "4.1.1281"
+                    "4.1.1282.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -346,10 +346,10 @@
                 },
                 "force_bundle": true,
                 "version_codes": {
-                    "arm64-v8a": "218900",
-                    "armeabi-v7a": "218900",
-                    "x86_64": "218900",
-                    "x86": "218900"
+                    "arm64-v8a": "219001",
+                    "armeabi-v7a": "219001",
+                    "x86_64": "219001",
+                    "x86": "219001"
                 }
             },
             "mazii-japanese-dictionary": {
@@ -378,7 +378,7 @@
                 "package": "com.bitsmedia.android.muslimpro",
                 "search_term": "Muslim Pro",
                 "stable": [
-                    "17.12"
+                    "17.12.3"
                 ],
                 "beta": [],
                 "strip": true,
@@ -389,10 +389,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "1712000501",
-                    "armeabi-v7a": "1712000501",
-                    "x86_64": "1712000501",
-                    "x86": "1712000501"
+                    "arm64-v8a": "1712030101",
+                    "armeabi-v7a": "1712030101",
+                    "x86_64": "1712030101",
+                    "x86": "1712030101"
                 },
                 "force_bundle": true
             },
@@ -497,7 +497,7 @@
                 "package": "mobi.eup.jpnews",
                 "search_term": "Todaii: Learn Japanese N5-N1",
                 "stable": [
-                    "5.6.1"
+                    "5.6.2"
                 ],
                 "beta": [],
                 "strip": true,
@@ -508,10 +508,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "100014434",
-                    "armeabi-v7a": "100014434",
-                    "x86_64": "100014434",
-                    "x86": "100014434"
+                    "arm64-v8a": "100014435",
+                    "armeabi-v7a": "100014435",
+                    "x86_64": "100014435",
+                    "x86": "100014435"
                 },
                 "force_bundle": true
             },
@@ -541,7 +541,7 @@
                 "package": "com.tuya.smart",
                 "search_term": "Tuya Smart",
                 "stable": [
-                    "7.13.3"
+                    "7.14.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -552,10 +552,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "877",
-                    "armeabi-v7a": "877",
-                    "x86_64": "877",
-                    "x86": "877"
+                    "arm64-v8a": "881",
+                    "armeabi-v7a": "881",
+                    "x86_64": "881",
+                    "x86": "881"
                 },
                 "force_bundle": true
             },
@@ -563,7 +563,7 @@
                 "package": "com.neopawstudio.warunglife",
                 "search_term": "Warung Life Simulator",
                 "stable": [
-                    "1.3"
+                    "1.4.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -574,10 +574,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "52",
-                    "armeabi-v7a": "52",
-                    "x86_64": "52",
-                    "x86": "52"
+                    "arm64-v8a": "60",
+                    "armeabi-v7a": "60",
+                    "x86_64": "60",
+                    "x86": "60"
                 },
                 "force_bundle": true
             },
@@ -585,17 +585,17 @@
                 "package": "com.windyty.android",
                 "search_term": "Windy",
                 "stable": [
-                    "51.4.4"
+                    "51.5.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "5104042",
-                    "armeabi-v7a": "5104042",
-                    "x86_64": "5104042",
-                    "x86": "5104042"
+                    "arm64-v8a": "5105000",
+                    "armeabi-v7a": "5105000",
+                    "x86_64": "5105000",
+                    "x86": "5105000"
                 },
                 "force_bundle": true
             }

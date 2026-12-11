@@ -5,7 +5,7 @@
                 "package": "ginlemon.iconpackstudio",
                 "search_term": "Icon Pack Studio",
                 "stable": [
-                    "2.5 build 005"
+                    "2.5 build 007 Unrestricted"
                 ],
                 "beta": [],
                 "strip": true,
@@ -40,7 +40,11 @@
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {}
+                "options_override": {
+                    "Auto-lock home screen editing": {
+                        "enabled": false
+                    }
+                }
             },
             "wallpaper-studio": {
                 "package": "net.smartlauncher.wallpaperstudio",

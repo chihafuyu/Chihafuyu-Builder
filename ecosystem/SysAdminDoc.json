@@ -808,7 +808,7 @@
                 "package": "org.telegram.messenger",
                 "search_term": "Telegram",
                 "stable": [
-                    "13.4.4"
+                    "13.4.6"
                 ],
                 "beta": [],
                 "strip": true,
@@ -828,18 +828,18 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "74071"
+                    "arm64-v8a": "74211"
                 }
             },
             "telegram-web": {
                 "package": "org.telegram.messenger.web",
                 "search_term": "Telegram Web",
                 "stable": [
-                    "13.4.4"
+                    "13.4.6"
                 ],
                 "beta": [],
                 "version_codes": {
-                    "arm64-v8a": "74079"
+                    "arm64-v8a": "74219"
                 },
                 "strip": true,
                 "archive_id": "ZeNiX",
@@ -862,7 +862,7 @@
                 "package": "com.instagram.barcelona",
                 "search_term": "Threads",
                 "stable": [
-                    "457.0.0.57.74"
+                    "458.0.0.54.164"
                 ],
                 "beta": [],
                 "strip": true,
@@ -893,7 +893,7 @@
                 "package": "com.zhiliaoapp.musically",
                 "search_term": "TikTok",
                 "stable": [
-                    "48.1.3"
+                    "48.2.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -1944,12 +1944,6 @@
                             "hide_check_your_sources": false
                         }
                     },
-                    "Skip passkey sign-in": {
-                        "enabled": true,
-                        "options": {
-                            "skip_passkey_sign_in": false
-                        }
-                    },
                     "Skip the splash ad": {
                         "enabled": true,
                         "options": {
@@ -2118,10 +2112,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2024801030",
-                    "armeabi-v7a": "2024801030",
-                    "x86": "2024801030",
-                    "x86_64": "2024801030"
+                    "arm64-v8a": "2024802010",
+                    "armeabi-v7a": "2024802010",
+                    "x86": "2024802010",
+                    "x86_64": "2024802010"
                 }
             },
             "tiktok-lite": {
@@ -2426,14 +2420,14 @@
                 "package": "com.tumblr",
                 "search_term": "Tumblr",
                 "stable": [
-                    "47.4.1.100"
+                    "47.5.0.107"
                 ],
                 "beta": [],
                 "version_codes": {
-                    "arm64-v8a": "1470401100",
-                    "armeabi-v7a": "1470401100",
-                    "x86": "1470401100",
-                    "x86_64": "1470401100"
+                    "arm64-v8a": "1470500107",
+                    "armeabi-v7a": "1470500107",
+                    "x86": "1470500107",
+                    "x86_64": "1470500107"
                 },
                 "strip": true,
                 "force_bundle": true,

@@ -12,6 +12,16 @@
     "Auto-mute / deafen on voice join": false,
     "Auto-spoiler media uploads": false,
     "Banners in Do Not Disturb": false,
+    "Better channel menu": false,
+    "Better chat composer": false,
+    "Better media viewer": false,
+    "Better message menu": false,
+    "Better server menu": false,
+    "Better settings quick jump": false,
+    "Better user profile card": false,
+    "Better voice control bar": false,
+    "Built-in image editor": false,
+    "Built-in link shortener": false,
     "Bulk delete messages": false,
     "Bypass NSFW and spoiler gates": false,
     "Bypass client slowmode lock": false,
@@ -23,7 +33,9 @@
     "Complete Quests automatically": false,
     "Complete badges automatically": false,
     "Confirm before calling": false,
+    "Confirm before joining servers": false,
     "Confirm before reacting": false,
+    "Confirm before sending stickers": false,
     "Copy Spotify track & cover art": false,
     "Copy profile info & connections": false,
     "Custom Rich Presence": false,
@@ -33,6 +45,8 @@
     "Custom status presets": false,
     "Delete without a trace": false,
     "Direct friend invite links": false,
+    "Disable auto-emoji conversion": false,
+    "Disable swipe-to-reply": false,
     "Double-tap to reply": false,
     "Edit messages on this phone": false,
     "Edit servers locally": false,
@@ -73,6 +87,7 @@
     "Platform spoof": false,
     "Prevent voice note cancel": false,
     "Preview servers without joining": false,
+    "Quest rewards claim badge": false,
     "Quick text macros & timestamps": false,
     "Quick text transforms": false,
     "Quote & forward anywhere": false,
@@ -201,6 +216,9 @@
   },
   "MrCool-888/com.openbubbles.messaging": {
     "Classic reply menu": false
+  },
+  "MrCool-888/ginlemon.flowerfree": {
+    "Auto-lock home screen editing": false
   },
   "PathxmOp/com.chess": {
     "Clone Chess.com": false
@@ -457,7 +475,6 @@
     "Show the progress bar": true,
     "Skip content warnings": true,
     "Skip first-launch setup": false,
-    "Skip passkey sign-in": true,
     "Skip the splash ad": true,
     "Skip update checks": true,
     "Smaller text sizes": true,
@@ -518,17 +535,55 @@
     "Use registered Maps API key": false,
     "Use registered Telegram API credentials": false
   },
+  "Wagg13Patch/com.anthropic.claude": {
+    "GmsCore support (microG)": false
+  },
+  "Wagg13Patch/com.badoo.mobile": {
+    "Disable ad network SDKs": false,
+    "Hide read receipts": false,
+    "Hide typing indicator": false,
+    "Minimal permissions": false
+  },
+  "Wagg13Patch/com.blackmagicdesign.android.blackmagiccam": {
+    "Custom video bitrate": false
+  },
+  "Wagg13Patch/com.ea.game.pvzfree_row": {
+    "Custom sun value": false
+  },
   "Wagg13Patch/com.guochao.faceshow": {
-    "Block app open reports": false
+    "Dark mode": false
   },
   "Wagg13Patch/com.instagram.android": {
-    "Story mention indicator": false
+    "Archive current story": false,
+    "Save Instants to gallery": false,
+    "Story like history": false,
+    "Story mention indicator": false,
+    "Watch history": false
+  },
+  "Wagg13Patch/com.miui.notes": {
+    "Install alongside original (com.miui.notes.morphe)": false,
+    "Xiaomi account login": false,
+    "Xiaomi cloud sync": false
+  },
+  "Wagg13Patch/com.picsart.studio": {
+    "Enable dark mode": true
   },
   "Wagg13Patch/com.tinder": {
-    "Spoof signature": true,
     "Tinder Disable Consent Prompt": false,
     "Tinder Disable Paywall Flow": false,
     "Tinder Disable Watch-an-Ad Sheet": false
+  },
+  "Wagg13Patch/ir.ilmili.telegraph": {
+    "Voice to music": false
+  },
+  "Wagg13Patch/ru.zdevs.zarchiver": {
+    "Disable app backup": false
+  },
+  "Wagg13Patch/video.downloader.videodownloader": {
+    "Video Downloader Disable downloader from download menu": false,
+    "Video Downloader Popup blocker": false,
+    "Video Downloader Remove from default browser list": false,
+    "Video Downloader Skip splash screen": false
   },
   "aidan/com.adobe.scan.android": {
     "Remove Useless/Promotional Items": false,
@@ -836,6 +891,9 @@
   },
   "byehi98/com.crazygames.crazygamesapp": {
     "Google login via MicroG-RE": true
+  },
+  "byehi98/com.nekki.shadowfight": {
+    "[Experimental] Play Games via MicroG-RE": false
   },
   "byehi98/com.nekki.vector": {
     "Extract native libs (emulator)": false
@@ -1231,7 +1289,6 @@
     "Show the progress bar": true,
     "Skip content warnings": true,
     "Skip first-launch setup": false,
-    "Skip passkey sign-in": true,
     "Skip the splash ad": true,
     "Skip update checks": true,
     "Smaller text sizes": true,
@@ -1417,7 +1474,9 @@
     "Spoof signature for Google sign-in": false
   },
   "hxreborn/ai.perplexity.app.android": {
-    "GmsCore support": false
+    "GmsCore support": false,
+    "Hide search mode and model buttons": false,
+    "Hide voice buttons": false
   },
   "hxreborn/ch.protonvpn.android": {
     "Floating navigation bar": false
@@ -1427,6 +1486,7 @@
   },
   "hxreborn/com.alibaba.aliexpresshd": {
     "Collect daily coins": true,
+    "Floating navigation bar": false,
     "Use daily spin": true
   },
   "hxreborn/com.androholic.wallpapersdepthpix": {
@@ -1487,6 +1547,9 @@
     "GmsCore support": false
   },
   "hxreborn/com.imo.android.imoim": {
+    "GmsCore support": false
+  },
+  "hxreborn/com.imo.android.imoimhd": {
     "GmsCore support": false
   },
   "hxreborn/com.lernr.app": {
@@ -1605,6 +1668,10 @@
   },
   "hxreborn/io.yuka.android": {
     "Sign-in token": false
+  },
+  "hxreborn/org.localsend.localsend_app": {
+    "Keep screen on during transfers": false,
+    "Overwrite files with same name": false
   },
   "hxreborn/se.pepperdeals": {
     "Compact deal cards": false,
@@ -1829,10 +1896,20 @@
   },
   "mich111discord/com.whatsapp": {
     "App icon": false,
+    "Black AMOLED theme (Experimental)": false,
+    "Black AMOLED theme (resources)": false,
+    "Enable scheduled messages (Experimental)": false,
+    "Freeze last seen (Experimental)": false,
+    "HD media (Experimental)": false,
     "Mods settings entry": false,
     "Mods settings resources": false,
+    "Raise linked devices limit (Experimental)": false,
     "Remove Meta AI": true,
+    "Spoof shared location (Experimental)": false,
     "Typing indicator": false
+  },
+  "mich111discord/de.knowunity.app": {
+    "Unlock Premium": true
   },
   "mich111discord/photo.editor.polarr": {
     "Unlock Premium (Experimental)": false
@@ -1908,6 +1985,9 @@
     "Bypass SSL pinning": false
   },
   "toidicakhia/com.ezviz": {
+    "Bypass SSL pinning": false
+  },
+  "toidicakhia/com.halo.wifikey.wifilocating": {
     "Bypass SSL pinning": false
   },
   "toidicakhia/com.locket.Locket": {

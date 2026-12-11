@@ -54,6 +54,11 @@ name: 🐉 Toidicakhia Ecosystem Patcher
         required: true
         type: boolean
         default: true
+      app_wifi_master:
+        description: 'Patch wifi-master'
+        required: true
+        type: boolean
+        default: true
       architecture:
         description: 'Target Architecture'
         required: true
@@ -139,6 +144,7 @@ jobs:
       APP_UNIVERSAL_COPY: ${{ inputs.app_universal_copy }}
       APP_VTVGO: ${{ inputs.app_vtvgo }}
       APP_WEDJ: ${{ inputs.app_wedj }}
+      APP_WIFI_MASTER: ${{ inputs.app_wifi_master }}
     steps:
       - id: build-list
         run: |
@@ -173,6 +179,9 @@ jobs:
           fi
           if [[ "$APP_WEDJ" == "true" ]]; then
             LIST="$LIST,wedj"
+          fi
+          if [[ "$APP_WIFI_MASTER" == "true" ]]; then
+            LIST="$LIST,wifi-master"
           fi
           LIST="${LIST#,}"
           if [[ -z "$LIST" ]]; then
