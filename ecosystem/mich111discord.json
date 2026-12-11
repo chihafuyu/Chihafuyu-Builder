@@ -5,7 +5,7 @@
                 "package": "com.adobe.lrmobile",
                 "search_term": "Adobe Lightroom",
                 "stable": [
-                    "12.0.02"
+                    "12.0.11"
                 ],
                 "beta": [
                     "12.0.0"
@@ -243,6 +243,26 @@
                 "archive_id": "ZeNiX",
                 "options_override": {}
             },
+            "knowunity": {
+                "package": "de.knowunity.app",
+                "search_term": "Knowunity",
+                "stable": [
+                    "6.49.6"
+                ],
+                "beta": [
+                    "6.49.5"
+                ],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Unlock Premium": {
+                        "enabled": true,
+                        "options": {
+                            "unlockMax": false
+                        }
+                    }
+                }
+            },
             "magovideo": {
                 "package": "mobi.charmer.magovideo",
                 "search_term": "MagoVideo",
@@ -277,6 +297,19 @@
                         "enabled": false
                     }
                 }
+            },
+            "mouse-jiggler": {
+                "package": "be.mm.mouse_jiggler",
+                "search_term": "Mouse Jiggler",
+                "stable": [
+                    "1.0.94"
+                ],
+                "beta": [
+                    "1.0.93"
+                ],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
             },
             "music-pitcher-radio": {
                 "package": "com.appums.music_pitcher_radio",
@@ -457,9 +490,11 @@
                 "package": "org.telegram.messenger",
                 "search_term": "Telegram",
                 "stable": [
-                    "12.10.1"
+                    "13.4.6"
                 ],
-                "beta": [],
+                "beta": [
+                    "13.4.5"
+                ],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {}
@@ -534,7 +569,7 @@
                 "package": "com.whatsapp",
                 "search_term": "WhatsApp",
                 "stable": [
-                    "2.26.47.82"
+                    "2.26.48.72"
                 ],
                 "beta": [
                     "2.26.46.0"
@@ -558,6 +593,27 @@
                         "enabled": false
                     },
                     "Mods settings resources": {
+                        "enabled": false
+                    },
+                    "Black AMOLED theme (Experimental)": {
+                        "enabled": false
+                    },
+                    "Black AMOLED theme (resources)": {
+                        "enabled": false
+                    },
+                    "Enable scheduled messages (Experimental)": {
+                        "enabled": false
+                    },
+                    "Freeze last seen (Experimental)": {
+                        "enabled": false
+                    },
+                    "HD media (Experimental)": {
+                        "enabled": false
+                    },
+                    "Raise linked devices limit (Experimental)": {
+                        "enabled": false
+                    },
+                    "Spoof shared location (Experimental)": {
                         "enabled": false
                     }
                 }

@@ -29,7 +29,7 @@
                 "package": "org.telegram.messenger",
                 "search_term": "Telegram",
                 "stable": [
-                    "13.4.4"
+                    "13.4.6"
                 ],
                 "beta": [],
                 "strip": true,
@@ -49,18 +49,18 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "74071"
+                    "arm64-v8a": "74211"
                 }
             },
             "telegram-web": {
                 "package": "org.telegram.messenger.web",
                 "search_term": "Telegram Web",
                 "stable": [
-                    "13.4.4"
+                    "13.4.6"
                 ],
                 "beta": [],
                 "version_codes": {
-                    "arm64-v8a": "74079"
+                    "arm64-v8a": "74219"
                 },
                 "strip": true,
                 "archive_id": "ZeNiX",

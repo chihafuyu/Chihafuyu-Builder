@@ -1,6 +1,115 @@
 {
     "Wagg13Patch": {
         "apps": {
+            "amnis": {
+                "package": "com.amnis",
+                "search_term": "Amnis",
+                "stable": [
+                    "1.0.18"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "9010018"
+                },
+                "force_bundle": true
+            },
+            "auto-transfer": {
+                "package": "net.noople.autotransfer.lite",
+                "search_term": "Auto Transfer",
+                "stable": [
+                    "4.11.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "100",
+                    "armeabi-v7a": "100",
+                    "x86_64": "100",
+                    "x86": "100"
+                },
+                "force_bundle": true
+            },
+            "auto-transfer-phone-to-sd-card": {
+                "package": "com.sparkapps.autotransfer.ks",
+                "search_term": "Auto Transfer: Phone To SD Card",
+                "stable": [
+                    "1.73"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "73"
+                },
+                "force_bundle": true
+            },
+            "background-eraser": {
+                "package": "com.handycloset.android.eraser",
+                "search_term": "Background Eraser",
+                "stable": [
+                    "36.0.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "37",
+                    "armeabi-v7a": "37",
+                    "x86_64": "37",
+                    "x86": "37"
+                },
+                "force_bundle": true
+            },
+            "background-eraser-remove-bg": {
+                "package": "photoeditor.cutout.backgrounderaser",
+                "search_term": "Background Eraser - Remove BG",
+                "stable": [
+                    "2.381.110"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "110000"
+                },
+                "force_bundle": true
+            },
+            "badoo": {
+                "package": "com.badoo.mobile",
+                "search_term": "Badoo",
+                "stable": [
+                    "5.494.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable ad network SDKs": {
+                        "enabled": false
+                    },
+                    "Hide read receipts": {
+                        "enabled": false
+                    },
+                    "Hide typing indicator": {
+                        "enabled": false
+                    },
+                    "Minimal permissions": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "armeabi-v7a": "5845"
+                },
+                "force_bundle": true
+            },
             "bisbi": {
                 "package": "com.nouxi.bisbi",
                 "search_term": "Bisbi",
@@ -12,6 +121,28 @@
                 "archive_id": "ZeNiX",
                 "options_override": {}
             },
+            "blackmagic-camera": {
+                "package": "com.blackmagicdesign.android.blackmagiccam",
+                "search_term": "Blackmagic Camera",
+                "stable": [
+                    "3.5.2.0029"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Custom video bitrate": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "26111003",
+                    "armeabi-v7a": "26111003",
+                    "x86_64": "26111003",
+                    "x86": "26111003"
+                },
+                "force_bundle": true
+            },
             "buzzcast": {
                 "package": "com.guochao.faceshow",
                 "search_term": "BuzzCast",
@@ -22,9 +153,45 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Block app open reports": {
+                    "Dark mode": {
                         "enabled": false
                     }
+                }
+            },
+            "claude": {
+                "package": "com.anthropic.claude",
+                "search_term": "Claude",
+                "stable": [
+                    "1.261120.19"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "GmsCore support (microG)": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "26112019"
+                },
+                "force_bundle": true
+            },
+            "colornote": {
+                "package": "com.socialnmobile.dictapps.notepad.color.note",
+                "search_term": "ColorNote",
+                "stable": [
+                    "4.9.4"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "2104940",
+                    "armeabi-v7a": "2104940",
+                    "x86_64": "2104940",
+                    "x86": "2104940"
                 }
             },
             "com-instaprime-android": {
@@ -53,7 +220,7 @@
                 "package": "com.pinterest",
                 "search_term": "com.pinterest",
                 "stable": [
-                    "14.45.0"
+                    "14.46.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -71,6 +238,73 @@
                 "archive_id": "ZeNiX",
                 "options_override": {}
             },
+            "cpu-z": {
+                "package": "com.cpuid.cpu_z",
+                "search_term": "CPU-Z",
+                "stable": [
+                    "1.60"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "60",
+                    "armeabi-v7a": "60",
+                    "x86_64": "60",
+                    "x86": "60"
+                }
+            },
+            "fake-gps-location": {
+                "package": "com.blogspot.newapphorizons.fakegps",
+                "search_term": "Fake GPS Location",
+                "stable": [
+                    "5.9.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "98",
+                    "armeabi-v7a": "98",
+                    "x86_64": "98",
+                    "x86": "98"
+                }
+            },
+            "glassify": {
+                "package": "com.mahmoudzadah.glassifywidgets",
+                "search_term": "Glassify",
+                "stable": [
+                    "1.6.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "316"
+                },
+                "force_bundle": true
+            },
+            "hyperos-downloader": {
+                "package": "en.hyperosdownloader",
+                "search_term": "HyperOS Downloader",
+                "stable": [
+                    "6.1.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "196",
+                    "armeabi-v7a": "196",
+                    "x86_64": "196",
+                    "x86": "196"
+                },
+                "force_bundle": true
+            },
             "icsee": {
                 "package": "com.xm.csee",
                 "search_term": "iCSee",
@@ -86,21 +320,33 @@
                 },
                 "force_bundle": true
             },
+            "igames-ps2": {
+                "package": "app.igames.ps2",
+                "search_term": "IGAMES+PS2",
+                "stable": [
+                    "2.2.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
             "image-date-fixer": {
                 "package": "eu.duong.imagedatefixer",
                 "search_term": "Image & Video Date Fixer",
                 "stable": [
-                    "3.10.1"
+                    "3.11.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "31000010",
-                    "armeabi-v7a": "31000010",
-                    "x86_64": "31000010",
-                    "x86": "31000010"
+                    "arm64-v8a": "31100000",
+                    "armeabi-v7a": "31100000",
+                    "x86_64": "31100000",
+                    "x86": "31100000"
                 },
                 "force_bundle": true
             },
@@ -115,6 +361,18 @@
                 "archive_id": "ZeNiX",
                 "options_override": {
                     "Story mention indicator": {
+                        "enabled": false
+                    },
+                    "Archive current story": {
+                        "enabled": false
+                    },
+                    "Save Instants to gallery": {
+                        "enabled": false
+                    },
+                    "Story like history": {
+                        "enabled": false
+                    },
+                    "Watch history": {
                         "enabled": false
                     }
                 },
@@ -137,16 +395,71 @@
                     "arm64-v8a": "45201468"
                 }
             },
-            "native-camera": {
-                "package": "com.rawcam.app",
-                "search_term": "Native Camera",
+            "mediafire": {
+                "package": "com.mediafire.android",
+                "search_term": "MediaFire",
                 "stable": [
-                    "1.4.4"
+                    "5.9.18"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
+            "morphe-manager": {
+                "package": "app.morphe.manager",
+                "search_term": "Morphe Manager",
+                "stable": [
+                    "2.10.2"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {}
+            },
+            "native-camera": {
+                "package": "com.rawcam.app",
+                "search_term": "Native Camera",
+                "stable": [
+                    "1.4.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "ometv": {
+                "package": "omegle.tv",
+                "search_term": "OmeTV",
+                "stable": [
+                    "605116"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "605116",
+                    "armeabi-v7a": "605116",
+                    "x86_64": "605116",
+                    "x86": "605116"
+                }
+            },
+            "photo-search": {
+                "package": "com.bigqsys.photosearch.searchbyimage2020",
+                "search_term": "Photo Search",
+                "stable": [
+                    "2.1.50"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "50"
+                },
+                "force_bundle": true
             },
             "picsart": {
                 "package": "com.picsart.studio",
@@ -157,18 +470,194 @@
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {}
+                "options_override": {
+                    "Enable dark mode": {
+                        "enabled": true,
+                        "options": {
+                            "picsartFollowSystemTheme": false
+                        }
+                    }
+                }
             },
-            "telegraph-graph-messenger": {
-                "package": "ir.ilmili.telegraph",
-                "search_term": "Telegraph (Graph Messenger)",
+            "pixel-launcher": {
+                "package": "com.google.android.apps.nexuslauncher",
+                "search_term": "Pixel Launcher",
                 "stable": [
-                    "13.0.2.0"
+                    "16"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "907",
+                    "armeabi-v7a": "907",
+                    "x86_64": "907",
+                    "x86": "907"
+                }
+            },
+            "plants-vs-zombies-free": {
+                "package": "com.ea.game.pvzfree_row",
+                "search_term": "Plants vs. Zombies FREE",
+                "stable": [
+                    "3.19.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Custom sun value": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "3190"
+                },
+                "force_bundle": true
+            },
+            "preview-for-instagram-feed": {
+                "package": "io.onelightapps.inpreview",
+                "search_term": "Preview for Instagram Feed",
+                "stable": [
+                    "2.12.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "406"
+                },
+                "force_bundle": true
+            },
+            "privary-secure-photo-vault": {
+                "package": "com.fourchars.privary",
+                "search_term": "PRIVARY Secure Photo Vault",
+                "stable": [
+                    "3.3.6 Lancelot"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {}
+            },
+            "rastreador-correios-rastreio-black": {
+                "package": "com.devplank.rastreiocorreios",
+                "search_term": "Rastreador Correios (Rastreio Black)",
+                "stable": [
+                    "1.8.21"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "127",
+                    "armeabi-v7a": "127",
+                    "x86_64": "127",
+                    "x86": "127"
+                }
+            },
+            "rastreio-correios-lardev": {
+                "package": "br.com.lardev.android.rastreiocorreios",
+                "search_term": "Rastreio Correios (Lardev)",
+                "stable": [
+                    "3.0.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "84",
+                    "armeabi-v7a": "84",
+                    "x86_64": "84",
+                    "x86": "84"
+                }
+            },
+            "snaptube": {
+                "package": "com.snaptube.premium",
+                "search_term": "Snaptube",
+                "stable": [
+                    "7.63.0.76330810"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "76330810",
+                    "armeabi-v7a": "76330810",
+                    "x86_64": "76330810",
+                    "x86": "76330810"
+                }
+            },
+            "sticker-ly": {
+                "package": "com.snowcorp.stickerly.android",
+                "search_term": "Sticker.ly",
+                "stable": [
+                    "3.40.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "1034001"
+                },
+                "force_bundle": true
+            },
+            "stickermaker-wasticker": {
+                "package": "customstickermaker.whatsappstickers.personalstickersforwhatsapp",
+                "search_term": "StickerMaker - WASticker",
+                "stable": [
+                    "1.30.80"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "80002"
+                },
+                "force_bundle": true
+            },
+            "tdm": {
+                "package": "com.tdm.manager",
+                "search_term": "TDM",
+                "stable": [
+                    "2.2.4"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "61"
+                },
+                "force_bundle": true
+            },
+            "telegraph-graph-messenger": {
+                "package": "ir.ilmili.telegraph",
+                "search_term": "Telegraph (Graph Messenger)",
+                "stable": [
+                    "13.2.2.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Voice to music": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "73051",
+                    "armeabi-v7a": "73051",
+                    "x86_64": "73051",
+                    "x86": "73051"
+                },
+                "force_bundle": true
             },
             "tinder": {
                 "package": "com.tinder",
@@ -181,9 +670,6 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {
-                    "Spoof signature": {
-                        "enabled": false
-                    },
                     "Tinder Disable Consent Prompt": {
                         "enabled": false
                     },
@@ -193,6 +679,113 @@
                     "Tinder Disable Watch-an-Ad Sheet": {
                         "enabled": false
                     }
+                }
+            },
+            "torrent-stream": {
+                "package": "com.inceptionapps.torrentstream",
+                "search_term": "Torrent Stream",
+                "stable": [
+                    "2.0.4"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "13",
+                    "armeabi-v7a": "13",
+                    "x86_64": "13",
+                    "x86": "13"
+                }
+            },
+            "video-downloader": {
+                "package": "video.downloader.videodownloader",
+                "search_term": "Video Downloader",
+                "stable": [
+                    "2.7.9"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Video Downloader Disable downloader from download menu": {
+                        "enabled": false
+                    },
+                    "Video Downloader Popup blocker": {
+                        "enabled": false
+                    },
+                    "Video Downloader Remove from default browser list": {
+                        "enabled": false
+                    },
+                    "Video Downloader Skip splash screen": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "armeabi-v7a": "179",
+                    "arm64-v8a": "179"
+                },
+                "force_bundle": true
+            },
+            "xiaomi-notes": {
+                "package": "com.miui.notes",
+                "search_term": "Xiaomi Notes",
+                "stable": [
+                    "3.3.2.3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Install alongside original (com.miui.notes.morphe)": {
+                        "enabled": false
+                    },
+                    "Xiaomi account login": {
+                        "enabled": false
+                    },
+                    "Xiaomi cloud sync": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "3323"
+                },
+                "force_bundle": true
+            },
+            "yoosee": {
+                "package": "com.yoosee",
+                "search_term": "Yoosee",
+                "stable": [
+                    "6.47.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "6464"
+                },
+                "force_bundle": true
+            },
+            "zarchiver": {
+                "package": "ru.zdevs.zarchiver",
+                "search_term": "ZArchiver",
+                "stable": [
+                    "1.0.10"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable app backup": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "101035",
+                    "armeabi-v7a": "101035",
+                    "x86_64": "101035",
+                    "x86": "101035"
                 }
             }
         }

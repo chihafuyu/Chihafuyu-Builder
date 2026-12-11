@@ -331,6 +331,51 @@
                     },
                     "Voice channel status editor": {
                         "enabled": false
+                    },
+                    "Better channel menu": {
+                        "enabled": false
+                    },
+                    "Better chat composer": {
+                        "enabled": false
+                    },
+                    "Better media viewer": {
+                        "enabled": false
+                    },
+                    "Better message menu": {
+                        "enabled": false
+                    },
+                    "Better server menu": {
+                        "enabled": false
+                    },
+                    "Better settings quick jump": {
+                        "enabled": false
+                    },
+                    "Better user profile card": {
+                        "enabled": false
+                    },
+                    "Better voice control bar": {
+                        "enabled": false
+                    },
+                    "Built-in image editor": {
+                        "enabled": false
+                    },
+                    "Built-in link shortener": {
+                        "enabled": false
+                    },
+                    "Confirm before joining servers": {
+                        "enabled": false
+                    },
+                    "Confirm before sending stickers": {
+                        "enabled": false
+                    },
+                    "Disable auto-emoji conversion": {
+                        "enabled": false
+                    },
+                    "Disable swipe-to-reply": {
+                        "enabled": false
+                    },
+                    "Quest rewards claim badge": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
