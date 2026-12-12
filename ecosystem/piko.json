@@ -5,11 +5,11 @@
                 "package": "com.instagram.android",
                 "search_term": "Instagram",
                 "stable": [
-                    "456.0.0.53.78"
+                    "458.0.0.58.163"
                 ],
                 "beta": [],
                 "version_codes": {
-                    "arm64-v8a": "386214534"
+                    "arm64-v8a": "386421780"
                 },
                 "strip": true,
                 "force_arch": "arm64-v8a",
@@ -46,7 +46,7 @@
                 "package": "com.twitter.android",
                 "search_term": "X",
                 "stable": [
-                    "12.48.1-prod.01"
+                    "12.50.0-prod.01"
                 ],
                 "beta": [],
                 "apkm_android": "12l+",
