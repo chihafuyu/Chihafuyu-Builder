@@ -8,7 +8,7 @@
 "coverscreen-os" = false
 "detikcom" = true
 "dodo-music" = false
-"dopaminetv" = true
+"dopaminetv" = false
 "facer" = false
 "flipside" = false
 "fomo-indonesia" = true
@@ -16,7 +16,7 @@
 "github" = false
 "goodreads" = true
 "idn" = true
-"ion-tv" = true
+"ion-tv" = false
 "jira" = false
 "kompas" = true
 "linkedin" = true

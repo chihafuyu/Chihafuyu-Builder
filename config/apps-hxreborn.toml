@@ -10,19 +10,19 @@
 "all-video-player-app" = false
 "afterlight" = true
 "air-explorer" = true
-"airbrush" = true
+"airbrush" = false
 "albo" = false
 "aloa" = false
 "alpinequest" = false
 "anytracker" = true
-"apk-extractor" = true
-"apk-extractor-xapk-installer" = true
+"apk-extractor" = false
+"apk-extractor-xapk-installer" = false
 "apna-tunnel-lite" = false
 "arc-player" = false
 "arduinodroid" = true
 "athan" = true
 "atlomaps" = false
-"atv-launcher" = true
+"atv-launcher" = false
 "atvtools" = false
 "audible" = false
 "audiobook-unlimited-for-kindle" = false
@@ -37,7 +37,7 @@
 "biwenger" = false
 "blockit" = false
 "blossom-blast-saga" = true
-"blurwall" = true
+"blurwall" = false
 "botim" = false
 "brain-out" = true
 "calcnote" = true
@@ -68,7 +68,7 @@
 "echo-equalizer" = false
 "echogram" = false
 "etsy" = false
-"exiftool-for-photo-and-video" = true
+"exiftool-for-photo-and-video" = false
 "fast-stl-viewer" = false
 "fddb" = false
 "film-ish" = true
@@ -91,7 +91,7 @@
 "hypic" = false
 "ilovepdf" = true
 "imo" = false
-"imo-hd" = true
+"imo-hd" = false
 "infinite-painter" = false
 "internet-speed-meter-lite" = true
 "iototoy" = false
@@ -109,11 +109,11 @@
 "led-blinker" = false
 "liftoff" = false
 "lingodeer" = false
-"localsend" = true
+"localsend" = false
 "magic-earth" = true
 "magic-poser" = false
 "mangatime" = false
-"margins" = true
+"margins" = false
 "may-beautiful-bullet-journal" = false
 "mbc-shahid" = false
 "medal" = false
@@ -129,7 +129,7 @@
 "musixmatch" = true
 "muviz-widgets" = false
 "my-apk" = false
-"mydealz" = true
+"mydealz" = false
 "mymoveset" = false
 "myscript-math" = false
 "myscript-notes" = false
@@ -143,7 +143,7 @@
 "notein" = false
 "notesnook" = true
 "ok" = false
-"oldroll" = true
+"oldroll" = false
 "one-sec" = false
 "one4home-launcher" = false
 "opal" = false
@@ -174,9 +174,9 @@
 "proton-lumo" = false
 "proton-mail" = false
 "proton-pass" = false
-"proton-pass-f-droid" = true
+"proton-pass-f-droid" = false
 "proton-vpn" = true
-"proton-vpn-f-droid" = true
+"proton-vpn-f-droid" = false
 "psiphon" = true
 "public" = false
 "pydroid-3" = true
@@ -189,7 +189,7 @@
 "rateglance" = false
 "readera" = true
 "realme-link" = false
-"redreader" = true
+"redreader" = false
 "redreader-alpha" = false
 "resprite" = false
 "ridmik-keyboard" = false
@@ -198,7 +198,7 @@
 "rubber-bands" = false
 "serializd" = false
 "sheytoon" = false
-"shotsy-glp-1-tracker" = true
+"shotsy-glp-1-tracker" = false
 "showly" = false
 "shttps-marketless" = false
 "spike-stats-valorant-tracker" = false
@@ -208,7 +208,7 @@
 "sygic" = false
 "symfonium" = true
 "terabox" = true
-"the-wonder-weeks-baby-leaps" = true
+"the-wonder-weeks-baby-leaps" = false
 "torrent" = true
 "tradingview" = false
 "trainline" = false
@@ -221,7 +221,7 @@
 "usa-vpn" = false
 "viber" = false
 "video-editor" = false
-"video-mp3-converter" = true
+"video-mp3-converter" = false
 "vllo" = false
 "vocat-my-own-vocabulary" = false
 "vpn-india" = false
@@ -242,5 +242,5 @@
 "yi-iot" = false
 "yuka" = false
 "zarchiver" = true
-"zero-cleaner-clear-cache" = true
+"zero-cleaner-clear-cache" = false
 "zfont-3-emoji-font-changer" = true

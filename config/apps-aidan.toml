@@ -10,11 +10,11 @@
 "canvas-student" = false
 "credit-karma" = false
 "fizz" = false
-"flow-free" = true
+"flow-free" = false
 "geocaching" = false
 "navigate360-student" = false
 "nhl" = false
 "pro-metronome" = false
 "sezzle" = false
 "sidelineswap" = false
-"threes-freeplay" = true
+"threes-freeplay" = false

@@ -4,16 +4,16 @@
 [apps]
 "1weather" = true
 "calm" = true
-"chess-com" = true
+"chess-com" = false
 "duolingo" = true
 "foldersync" = true
 "notesnook" = true
 "nova-launcher" = true
 "nyt-games" = true
-"nzb360" = true
+"nzb360" = false
 "projectivy-launcher" = true
 "sleep-as-android" = true
 "snorelab" = true
 "solid-explorer" = true
-"sparkle-tv" = true
+"sparkle-tv" = false
 "trakt" = true
