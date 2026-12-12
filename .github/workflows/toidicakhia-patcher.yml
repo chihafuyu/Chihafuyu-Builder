@@ -49,6 +49,11 @@ name: 🐉 Toidicakhia Ecosystem Patcher
         required: true
         type: boolean
         default: false
+      app_w3schools:
+        description: 'Patch w3schools'
+        required: true
+        type: boolean
+        default: true
       app_wedj:
         description: 'Patch wedj'
         required: true
@@ -143,6 +148,7 @@ jobs:
       APP_TERABOX: ${{ inputs.app_terabox }}
       APP_UNIVERSAL_COPY: ${{ inputs.app_universal_copy }}
       APP_VTVGO: ${{ inputs.app_vtvgo }}
+      APP_W3SCHOOLS: ${{ inputs.app_w3schools }}
       APP_WEDJ: ${{ inputs.app_wedj }}
       APP_WIFI_MASTER: ${{ inputs.app_wifi_master }}
     steps:
@@ -176,6 +182,9 @@ jobs:
           fi
           if [[ "$APP_VTVGO" == "true" ]]; then
             LIST="$LIST,vtvgo"
+          fi
+          if [[ "$APP_W3SCHOOLS" == "true" ]]; then
+            LIST="$LIST,w3schools"
           fi
           if [[ "$APP_WEDJ" == "true" ]]; then
             LIST="$LIST,wedj"

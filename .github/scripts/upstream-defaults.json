@@ -1,6 +1,8 @@
 {
   "Akash-Sriram/com.google.android.apps.photos": {
-    "Custom branding": false
+    "Auto-download AI models": false,
+    "Custom branding": false,
+    "External storage & USB media scanner": true
   },
   "Bettercord/com.discord": {
     "Account switcher": false,
@@ -632,7 +634,8 @@
   },
   "ajstrick81/com.amazon.amazonvideo.livingroom": {
     "Clone Prime Video": false,
-    "Override certificate pinning": false
+    "Override certificate pinning": false,
+    "Prime Video live commercial-break slate": false
   },
   "ajstrick81/com.disney.disneyplus": {
     "Suppress Household Prompt": false
@@ -2001,6 +2004,31 @@
     "Keep unsent messages": false,
     "Unsend any message": false,
     "Widget refresh interval": false
+  },
+  "toidicakhia/com.w3schools.app.prod": {
+    "AMOLED dark theme": false,
+    "Allow screen rotation": false,
+    "Clean top bar": false,
+    "Code syntax theme": false,
+    "Custom font": false,
+    "Custom text size": false,
+    "Customize navigation bar": false,
+    "Default start tab": false,
+    "Disable Play Store auto-updates": false,
+    "Disable push notification prompts": false,
+    "Enable developer tools": false,
+    "Enable pinch-to-zoom": false,
+    "Fast startup": false,
+    "High refresh rate": false,
+    "Instant dialogue": false,
+    "Keep screen awake": false,
+    "MicroG-RE support": false,
+    "Mute Code Duel music": false,
+    "Quiz study helper": false,
+    "Reduce motion": false,
+    "Skip completion screens": false,
+    "Skip onboarding tours": false,
+    "Unlock Lynx Advent calendar": false
   },
   "toidicakhia/vn.vtv.vtvgo": {
     "Remove calendar permissions": false,

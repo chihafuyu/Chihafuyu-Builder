@@ -238,17 +238,17 @@
                 "package": "pl.solidexplorer2",
                 "search_term": "Solid Explorer",
                 "stable": [
-                    "3.6.5"
+                    "3.7.0b"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "306051",
-                    "armeabi-v7a": "306051",
-                    "x86_64": "306051",
-                    "x86": "306051"
+                    "arm64-v8a": "307003",
+                    "armeabi-v7a": "307003",
+                    "x86_64": "307003",
+                    "x86": "307003"
                 },
                 "force_bundle": true
             },
