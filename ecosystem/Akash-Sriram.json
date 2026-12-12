@@ -5,10 +5,10 @@
                 "package": "com.google.android.apps.photos",
                 "search_term": "Google Photos",
                 "stable": [
-                    "8.0.0.1011730683"
+                    "8.3.0.1032258758"
                 ],
                 "beta": [
-                    "8.3.0.1032258758"
+                    "8.4.0.1038368332"
                 ],
                 "strip": true,
                 "force_bundle": false,
@@ -16,6 +16,18 @@
                 "options_override": {
                     "Custom branding": {
                         "enabled": false
+                    },
+                    "Auto-download AI models": {
+                        "enabled": false,
+                        "options": {
+                            "bypass-auto-download": false
+                        }
+                    },
+                    "External storage & USB media scanner": {
+                        "enabled": true,
+                        "options": {
+                            "alwaysMirrorMediaStore": false
+                        }
                     }
                 }
             }

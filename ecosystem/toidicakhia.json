@@ -213,6 +213,95 @@
                 },
                 "force_bundle": true
             },
+            "w3schools": {
+                "package": "com.w3schools.app.prod",
+                "search_term": "W3Schools",
+                "stable": [
+                    "1.0.11"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "AMOLED dark theme": {
+                        "enabled": false
+                    },
+                    "Allow screen rotation": {
+                        "enabled": false
+                    },
+                    "Clean top bar": {
+                        "enabled": false,
+                        "options": {
+                            "hideXp": false,
+                            "hideEnergy": false
+                        }
+                    },
+                    "Code syntax theme": {
+                        "enabled": false
+                    },
+                    "Custom font": {
+                        "enabled": false
+                    },
+                    "Custom text size": {
+                        "enabled": false
+                    },
+                    "Customize navigation bar": {
+                        "enabled": false
+                    },
+                    "Default start tab": {
+                        "enabled": false
+                    },
+                    "Disable Play Store auto-updates": {
+                        "enabled": false
+                    },
+                    "Disable push notification prompts": {
+                        "enabled": false
+                    },
+                    "Enable developer tools": {
+                        "enabled": false,
+                        "options": {
+                            "mapDebugOverlay": false
+                        }
+                    },
+                    "Enable pinch-to-zoom": {
+                        "enabled": false
+                    },
+                    "Fast startup": {
+                        "enabled": false
+                    },
+                    "High refresh rate": {
+                        "enabled": false
+                    },
+                    "Instant dialogue": {
+                        "enabled": false
+                    },
+                    "Keep screen awake": {
+                        "enabled": false
+                    },
+                    "MicroG-RE support": {
+                        "enabled": false
+                    },
+                    "Mute Code Duel music": {
+                        "enabled": false
+                    },
+                    "Quiz study helper": {
+                        "enabled": false
+                    },
+                    "Reduce motion": {
+                        "enabled": false
+                    },
+                    "Skip completion screens": {
+                        "enabled": false
+                    },
+                    "Skip onboarding tours": {
+                        "enabled": false
+                    },
+                    "Unlock Lynx Advent calendar": {
+                        "enabled": false
+                    }
+                },
+                "force_bundle": true
+            },
             "wedj": {
                 "package": "com.pioneerdj.WeDJ",
                 "search_term": "WeDJ",

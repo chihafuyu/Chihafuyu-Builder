@@ -215,6 +215,9 @@
                     },
                     "Override certificate pinning": {
                         "enabled": false
+                    },
+                    "Prime Video live commercial-break slate": {
+                        "enabled": false
                     }
                 }
             },
