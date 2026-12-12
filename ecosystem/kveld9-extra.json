@@ -150,7 +150,7 @@
                 "package": "eu.darken.sdmse",
                 "search_term": "SD Maid SE",
                 "stable": [
-                    "2.2.3-rc0"
+                    "2.3.0-rc0"
                 ],
                 "beta": [],
                 "strip": true,

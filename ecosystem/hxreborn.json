@@ -139,7 +139,7 @@
                 "package": "com.alibaba.aliexpresshd",
                 "search_term": "AliExpress",
                 "stable": [
-                    "8.180.1"
+                    "8.180.6"
                 ],
                 "beta": [],
                 "strip": true,
@@ -156,10 +156,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "80005998",
-                    "armeabi-v7a": "80005998",
-                    "x86_64": "80005998",
-                    "x86": "80005998"
+                    "arm64-v8a": "80006006",
+                    "armeabi-v7a": "80006006",
+                    "x86_64": "80006006",
+                    "x86": "80006006"
                 },
                 "force_bundle": true
             },
@@ -343,6 +343,24 @@
                     "armeabi-v7a": "9807",
                     "x86_64": "9807",
                     "x86": "9807"
+                },
+                "force_bundle": true
+            },
+            "at-theme-studio": {
+                "package": "com.at.studio",
+                "search_term": "AT Theme Studio",
+                "stable": [
+                    "1.2.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "13",
+                    "armeabi-v7a": "13",
+                    "x86_64": "13",
+                    "x86": "13"
                 },
                 "force_bundle": true
             },
@@ -927,17 +945,17 @@
                 "package": "com.classdojo.android",
                 "search_term": "ClassDojo",
                 "stable": [
-                    "9.16.0"
+                    "9.18.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "260091600",
-                    "armeabi-v7a": "260091600",
-                    "x86_64": "260091600",
-                    "x86": "260091600"
+                    "arm64-v8a": "260091800",
+                    "armeabi-v7a": "260091800",
+                    "x86_64": "260091800",
+                    "x86": "260091800"
                 },
                 "force_bundle": true
             },
@@ -963,17 +981,17 @@
                 "package": "jp.co.celsys.clipstudiopaint.googleplay",
                 "search_term": "Clip Studio Paint",
                 "stable": [
-                    "5.2.0"
+                    "5.2.1"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "261125160",
-                    "armeabi-v7a": "261125160",
-                    "x86_64": "261125160",
-                    "x86": "261125160"
+                    "arm64-v8a": "261202150",
+                    "armeabi-v7a": "261202150",
+                    "x86_64": "261202150",
+                    "x86": "261202150"
                 },
                 "force_bundle": true
             },
@@ -1149,17 +1167,17 @@
                 "package": "com.telug.keyboard.for.android",
                 "search_term": "Desh Telugu Keyboard",
                 "stable": [
-                    "17.7.5"
+                    "17.7.6"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "11775",
-                    "armeabi-v7a": "11775",
-                    "x86_64": "11775",
-                    "x86": "11775"
+                    "arm64-v8a": "11776",
+                    "armeabi-v7a": "11776",
+                    "x86_64": "11776",
+                    "x86": "11776"
                 },
                 "force_bundle": true
             },
@@ -1302,17 +1320,17 @@
                 "package": "com.performance.meshview",
                 "search_term": "Fast STL Viewer",
                 "stable": [
-                    "2.95"
+                    "3.01"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "349",
-                    "armeabi-v7a": "349",
-                    "x86_64": "349",
-                    "x86": "349"
+                    "arm64-v8a": "361",
+                    "armeabi-v7a": "361",
+                    "x86_64": "361",
+                    "x86": "361"
                 }
             },
             "fddb": {
@@ -1448,17 +1466,17 @@
                 "package": "to.freedom.android2",
                 "search_term": "Freedom",
                 "stable": [
-                    "7.20.0"
+                    "7.21.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "9641",
-                    "armeabi-v7a": "9641",
-                    "x86_64": "9641",
-                    "x86": "9641"
+                    "arm64-v8a": "9645",
+                    "armeabi-v7a": "9645",
+                    "x86_64": "9645",
+                    "x86": "9645"
                 },
                 "force_bundle": true
             },
@@ -1787,17 +1805,17 @@
                 "package": "com.hardcodedjoy.iototoy",
                 "search_term": "IoToToy",
                 "stable": [
-                    "1.1.0"
+                    "1.1.1"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "11",
-                    "armeabi-v7a": "11",
-                    "x86_64": "11",
-                    "x86": "11"
+                    "arm64-v8a": "12",
+                    "armeabi-v7a": "12",
+                    "x86_64": "12",
+                    "x86": "12"
                 },
                 "force_bundle": true
             },
@@ -2652,7 +2670,7 @@
                 "package": "com.orion.notein.global",
                 "search_term": "Notein",
                 "stable": [
-                    "v2.1.67.0"
+                    "v2.1.80.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -2663,10 +2681,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "419",
-                    "armeabi-v7a": "419",
-                    "x86_64": "419",
-                    "x86": "419"
+                    "arm64-v8a": "423",
+                    "armeabi-v7a": "423",
+                    "x86_64": "423",
+                    "x86": "423"
                 },
                 "force_bundle": true
             },
@@ -2793,17 +2811,17 @@
                 "package": "com.microsoft.office.outlook",
                 "search_term": "Outlook",
                 "stable": [
-                    "5.2645.1"
+                    "5.2647.1"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "72645119",
-                    "armeabi-v7a": "72645119",
-                    "x86_64": "72645119",
-                    "x86": "72645119"
+                    "arm64-v8a": "72647119",
+                    "armeabi-v7a": "72647119",
+                    "x86_64": "72647119",
+                    "x86": "72647119"
                 },
                 "force_bundle": true
             },
@@ -2829,7 +2847,7 @@
                 "package": "com.patreon.android",
                 "search_term": "Patreon",
                 "stable": [
-                    "126.48.0.15"
+                    "126.49.0.14"
                 ],
                 "beta": [],
                 "strip": true,
@@ -2847,10 +2865,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "248015",
-                    "armeabi-v7a": "248015",
-                    "x86_64": "248015",
-                    "x86": "248015"
+                    "arm64-v8a": "249014",
+                    "armeabi-v7a": "249014",
+                    "x86_64": "249014",
+                    "x86": "249014"
                 },
                 "force_bundle": true
             },
@@ -3054,7 +3072,7 @@
                 "package": "ai.perplexity.app.android",
                 "search_term": "Perplexity",
                 "stable": [
-                    "2.106.1"
+                    "2.107.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -3071,10 +3089,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "260683",
-                    "armeabi-v7a": "260683",
-                    "x86_64": "260683",
-                    "x86": "260683"
+                    "arm64-v8a": "260688",
+                    "armeabi-v7a": "260688",
+                    "x86_64": "260688",
+                    "x86": "260688"
                 },
                 "force_bundle": true
             },
@@ -3491,7 +3509,7 @@
                 "package": "com.cardfeed.video_public",
                 "search_term": "Public",
                 "stable": [
-                    "3.4.2"
+                    "3.4.5"
                 ],
                 "beta": [],
                 "strip": true,
@@ -3502,10 +3520,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "9070842",
-                    "armeabi-v7a": "9070842",
-                    "x86_64": "9070842",
-                    "x86": "9070842"
+                    "arm64-v8a": "9070845",
+                    "armeabi-v7a": "9070845",
+                    "x86_64": "9070845",
+                    "x86": "9070845"
                 },
                 "force_bundle": true
             },
@@ -3618,17 +3636,17 @@
                 "package": "io.raindrop.raindropio",
                 "search_term": "Raindrop.io",
                 "stable": [
-                    "4.8.1"
+                    "4.8.3"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "8699018",
-                    "armeabi-v7a": "8699018",
-                    "x86_64": "8699018",
-                    "x86": "8699018"
+                    "arm64-v8a": "8699020",
+                    "armeabi-v7a": "8699020",
+                    "x86_64": "8699020",
+                    "x86": "8699020"
                 },
                 "force_bundle": true
             },
@@ -4269,7 +4287,7 @@
                 "package": "com.viber.voip",
                 "search_term": "Viber",
                 "stable": [
-                    "29.6.0.0"
+                    "29.8.1.0"
                 ],
                 "beta": [
                     "29.6.0.0"
@@ -4294,10 +4312,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "1290600",
-                    "armeabi-v7a": "1290600",
-                    "x86_64": "1290600",
-                    "x86": "1290600"
+                    "arm64-v8a": "1290801",
+                    "armeabi-v7a": "1290801",
+                    "x86_64": "1290801",
+                    "x86": "1290801"
                 },
                 "force_bundle": true
             },
