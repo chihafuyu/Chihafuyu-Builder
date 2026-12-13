@@ -1176,7 +1176,7 @@ def test_pinned_filenames_covers_every_ecosystems_versions(tmp_path):
         {"shared": True},
         {"shared": _app("com.example.shared", ["3.3.0"])},
     )
-    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is True
     for version in ("3.5.0", "3.3.0"):
         for extension in VAULT.ARTIFACT_EXTENSIONS:
@@ -1213,7 +1213,7 @@ def test_publisher_never_prunes_fleet_pinned_versions(tmp_path, monkeypatch):
             },
         },
     )
-    protected, complete = VAULT._pinned_filenames(tmp_path)
+    protected, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is True
     publisher = _fake_publisher(
         monkeypatch,
@@ -1251,7 +1251,7 @@ def test_pinned_filenames_protects_both_selection_tracks(tmp_path):
             )
         },
     )
-    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is True
     assert "com.example.shared_3.5.0.apk" in pinned
     assert "com.example.shared_3.6.0-beta.1.apk" in pinned
@@ -1270,7 +1270,7 @@ def test_pinned_filenames_reports_incomplete_on_broken_config(tmp_path):
     (tmp_path / "config" / "apps-broken.toml").write_text(
         "[apps]\napp = true\n", encoding="utf-8"
     )
-    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is False
     assert "com.example.shared_3.5.0.apk" in pinned
 
@@ -1286,7 +1286,7 @@ def test_pinned_filenames_marks_unsafe_config_names_incomplete(tmp_path):
     (tmp_path / "config" / "apps-bad name.toml").write_text(
         "[apps]\napp = true\n", encoding="utf-8"
     )
-    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is False
     assert "com.example.shared_3.5.0.apk" in pinned
 
@@ -1303,7 +1303,7 @@ def test_pinned_filenames_incomplete_on_malformed_app_entries(tmp_path):
             "badpkg": _app("not a package!", ["2.0.0"]),
         },
     )
-    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is False
     assert "com.example.good_1.0.0.apk" in pinned
 
@@ -1317,7 +1317,7 @@ def test_pinned_filenames_incomplete_on_directory_toggle(tmp_path):
         {"shared": _app("com.example.shared", ["3.5.0"])},
     )
     (tmp_path / "config" / "apps-weird.toml").mkdir()
-    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is False
     assert "com.example.shared_3.5.0.apk" in pinned
 
@@ -1325,9 +1325,38 @@ def test_pinned_filenames_incomplete_on_directory_toggle(tmp_path):
 def test_pinned_filenames_incomplete_without_any_toggles(tmp_path):
     """No toggle files at all cannot prove nothing is pinned."""
     (tmp_path / "config").mkdir(parents=True, exist_ok=True)
-    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is False
     assert pinned == set()
+
+
+def test_pinned_filenames_any_pin_stays_complete_but_versionless_fails(
+    tmp_path,
+):
+    """Explicit Any stays complete; empty/missing versions fail closed."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"anyapp": True, "good": True},
+        {
+            "anyapp": _app("com.example.any", ["Any"]),
+            "good": _app("com.example.good", ["1.0.0"]),
+        },
+    )
+    pinned, stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is True
+    assert stem_count == 1
+    assert "com.example.good_1.0.0.apk" in pinned
+
+    _write_ecosystem(
+        tmp_path,
+        "eco-b",
+        {"versionless": True},
+        {"versionless": _app("com.example.versionless", [])},
+    )
+    pinned, stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert stem_count == 1
 
 
 def test_run_disables_pruning_when_pin_scan_incomplete(

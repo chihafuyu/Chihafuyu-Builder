@@ -538,8 +538,8 @@ def _build_plans(
     return unique_plans, errors, matched_tokens
 
 
-def _pinned_filenames(repo_root: Path) -> tuple[set[str], bool]:
-    """Returns (filenames, complete) for versions pinned fleet-wide.
+def _pinned_filenames(repo_root: Path) -> tuple[set[str], int, bool]:
+    """Returns (filenames, distinct_stem_count, complete) for fleet pins.
 
     The same package is tracked at different versions by different
     ecosystems, and every source vault dataset is shared. Pruning
@@ -552,21 +552,32 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], bool]:
     current run's selection would leave the other track's pinned
     builds deletable. ``complete`` is False when any ecosystem config
     failed to load, any enabled app entry is malformed or has an
-    invalid package, the scan itself raises, or no toggle files
-    exist; callers must treat an incomplete scan as fail-closed
-    (disable pruning) rather than deleting based on a partial
-    protection set.
+    invalid package, the scan itself raises, an enabled app has no
+    resolvable version track at all, or no toggle files exist;
+    callers must treat an incomplete scan as fail-closed (disable
+    pruning) rather than deleting based on a partial protection set.
+    Apps pinned only to ``Any`` are deliberately versionless (never
+    vaulted, so nothing of theirs can be pruned) and stay complete.
     """
     pinned: set[str] = set()
+    distinct_stems: set[str] = set()
     complete = True
-    toml_paths = sorted((repo_root / "config").glob("apps-*.toml"))
+    try:
+        toml_paths = sorted((repo_root / "config").glob("apps-*.toml"))
+    except OSError as err:
+        print(
+            f"[WARN] Could not list config toggles for pin scan "
+            f"({type(err).__name__}: {err}); pruning protection is "
+            "incomplete."
+        )
+        return pinned, 0, False
     if not toml_paths:
         # An empty scan cannot prove nothing is pinned; fail closed.
         print(
             "[WARN] No config/apps-*.toml files found for pin scan; "
             "pruning protection is incomplete."
         )
-        return pinned, False
+        return pinned, 0, False
     for toml_path in toml_paths:
         ecosystem = toml_path.name[len("apps-") : -len(".toml")]
         if not ECOSYSTEM_NAME_RE.fullmatch(ecosystem):
@@ -615,6 +626,28 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], bool]:
                     if (resolved := _resolve_version(app_data, track, ""))
                     and resolved[1]
                 }
+                if not version_names:
+                    # _resolve_version returns None rather than raising
+                    # for Any/missing/malformed version fields. An
+                    # explicit Any pin is deliberately versionless
+                    # (never vaulted), so it stays complete; anything
+                    # else enabled cannot prove what it pins, so fail
+                    # closed like any other malformed entry.
+                    stable_raw = _first_version_value(app_data.get("stable"))
+                    beta_raw = _first_version_value(app_data.get("beta"))
+                    deliberate_any = all(
+                        value and value.casefold() == "any"
+                        for value in (stable_raw, beta_raw)
+                        if value
+                    ) and (stable_raw or beta_raw)
+                    if not deliberate_any:
+                        complete = False
+                        print(
+                            f"[WARN] Skipping app {ecosystem}/{app_key} "
+                            "with no resolvable stable/beta version for "
+                            "pin scan; pruning protection is incomplete."
+                        )
+                    continue
                 stems = [
                     vault_filename(package, version_name, "")
                     for version_name in version_names
@@ -630,10 +663,11 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], bool]:
                     f"{err}); pruning protection is incomplete."
                 )
                 continue
-            for stem in stems:
-                for extension in ARTIFACT_EXTENSIONS:
-                    pinned.add(f"{stem}{extension}")
-    return pinned, complete
+            pinned.update(
+                {f"{stem}{ext}" for stem in stems for ext in ARTIFACT_EXTENSIONS}
+            )
+            distinct_stems.update(stems)
+    return pinned, len(distinct_stems), complete
 
 
 def _sanitize_source_url(url: str) -> str:
@@ -1831,7 +1865,9 @@ def run(args: argparse.Namespace) -> int:
     pinned_filenames: set[str] = set()
     pins_complete = True
     if args.prune_old_versions:
-        pinned_filenames, pins_complete = _pinned_filenames(repo_root)
+        pinned_filenames, pinned_stem_count, pins_complete = (
+            _pinned_filenames(repo_root)
+        )
         if not pins_complete:
             print(
                 "[WARN] Fleet pin scan was incomplete; disabling "
@@ -1839,14 +1875,8 @@ def run(args: argparse.Namespace) -> int:
                 "deleted based on a partial protection set."
             )
         if pinned_filenames:
-            distinct_stems = {
-                name.removesuffix(extension)
-                for name in pinned_filenames
-                for extension in ARTIFACT_EXTENSIONS
-                if name.endswith(extension)
-            }
             print(
-                f"[INFO] Protecting {len(distinct_stems)} pinned "
+                f"[INFO] Protecting {pinned_stem_count} pinned "
                 "(package, version) pair(s) across all ecosystems "
                 f"({len(pinned_filenames)} filename(s) including "
                 "extensions) from pruning."
