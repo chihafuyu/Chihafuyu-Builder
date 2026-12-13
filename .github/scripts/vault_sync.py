@@ -15,6 +15,7 @@ patched-output uploads in ``.github/scripts/hf_upload.py``.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import os
@@ -301,11 +302,22 @@ def _resolve_ecosystems(repo_root: Path, raw: str) -> list[str]:
     for name in requested:
         exact = available.get(name.casefold())
         if not exact:
-            valid_names = ", ".join(sorted(available.values()))
+            close = difflib.get_close_matches(
+                name.casefold(), sorted(available), n=1, cutoff=0.6
+            )
+            suggestions = (
+                f" Did you mean {available[close[0]]!r}?" if close else ""
+            )
+            if available:
+                guidance = (
+                    f"valid ecosystems are: "
+                    f"{', '.join(sorted(available.values()))} "
+                    "(names are case-insensitive; check for typos)"
+                )
+            else:
+                guidance = "no ecosystems are available"
             raise ConfigError(
-                f"unknown ecosystem {name!r}; valid ecosystems are: "
-                f"{valid_names} (names are case-insensitive; check "
-                "for typos, e.g. 'legendsciber' not 'legendscriber')"
+                f"unknown ecosystem {name!r}; {guidance}.{suggestions}"
             )
         if exact not in resolved:
             resolved.append(exact)
@@ -526,40 +538,64 @@ def _build_plans(
     return unique_plans, errors, matched_tokens
 
 
-def _pinned_filenames(repo_root: Path, selection: str) -> set[str]:
-    """Returns vault filenames pinned by enabled apps in EVERY ecosystem.
+def _pinned_filenames(
+    repo_root: Path, selection: str
+) -> tuple[set[str], bool]:
+    """Returns (filenames, complete) for versions pinned fleet-wide.
 
     The same package is tracked at different versions by different
     ecosystems, and every source vault dataset is shared. Pruning
     must never delete a version that any enabled app still pins,
     even when that ecosystem is outside the current run -- otherwise
     scoped runs ping-pong-delete each other's pinned versions.
-    TOML errors are tolerated by simply using the entries that load.
+
+    Both supported selections (stable and beta) are always protected:
+    workflows run each mode independently, so protecting only the
+    current run's selection would leave the other track's pinned
+    builds deletable. ``complete`` is False when any ecosystem config
+    failed to load; callers must treat an incomplete scan as fail-
+    closed (disable pruning) rather than deleting based on a partial
+    protection set.
     """
     pinned: set[str] = set()
+    complete = True
     for toml_path in sorted((repo_root / "config").glob("apps-*.toml")):
         ecosystem = toml_path.name[len("apps-") : -len(".toml")]
         if not ECOSYSTEM_NAME_RE.fullmatch(ecosystem):
+            complete = False
+            print(
+                f"[WARN] Ignoring unsafe app config name for pin scan: "
+                f"{toml_path.name!r}"
+            )
             continue
         try:
-            _enabled_apps, apps = _load_ecosystem(repo_root, ecosystem)
-        except ConfigError:
+            enabled_apps, apps = _load_ecosystem(repo_root, ecosystem)
+        except ConfigError as err:
+            complete = False
+            print(
+                f"[WARN] Could not load ecosystem {ecosystem!r} for "
+                f"pin scan ({err}); pruning protection is incomplete."
+            )
             continue
-        for app_key in _enabled_apps:
+        for app_key in enabled_apps:
             app_data = apps.get(app_key)
             if not isinstance(app_data, dict):
                 continue
             package = str(app_data.get("package") or "").strip()
             if not PACKAGE_RE.fullmatch(package):
                 continue
-            version = _resolve_version(app_data, selection, "")
-            if version is None:
-                continue
-            _raw, version_name = version
-            stem = vault_filename(package, version_name, "")
-            for extension in ARTIFACT_EXTENSIONS:
-                pinned.add(f"{stem}{extension}")
-    return pinned
+            versions: set[str] = set()
+            for track in ("stable", "beta"):
+                resolved = _resolve_version(app_data, track, "")
+                if resolved is not None:
+                    _raw, version_name = resolved
+                    if version_name:
+                        versions.add(version_name)
+            for version_name in versions:
+                stem = vault_filename(package, version_name, "")
+                for extension in ARTIFACT_EXTENSIONS:
+                    pinned.add(f"{stem}{extension}")
+    return pinned, complete
 
 
 def _sanitize_source_url(url: str) -> str:
@@ -1754,12 +1790,25 @@ def run(args: argparse.Namespace) -> int:
     except ConfigError as err:
         return _config_failure(out_dir, str(err), plan_errors)
 
-    pinned_filenames = _pinned_filenames(repo_root, args.version_selection)
-    if pinned_filenames:
+    pinned_filenames, pins_complete = _pinned_filenames(
+        repo_root, args.version_selection
+    )
+    prune_enabled = bool(args.prune_old_versions and pins_complete)
+    if args.prune_old_versions and not pins_complete:
         print(
-            f"[INFO] Protecting {len(pinned_filenames)} "
-            "fleet-pinned vault filename(s) from pruning across all "
-            "ecosystems."
+            "[WARN] Fleet pin scan was incomplete; disabling pruning "
+            "for this run so no pinned version can be deleted based "
+            "on a partial protection set."
+        )
+    if pinned_filenames:
+        distinct_stems = {
+            os.path.splitext(name)[0] for name in pinned_filenames
+        }
+        print(
+            f"[INFO] Protecting {len(distinct_stems)} pinned "
+            "(package, version) pair(s) across all ecosystems "
+            f"({len(pinned_filenames)} filename(s) including "
+            "extensions) from pruning."
         )
     planned_filenames = {
         f"{plan.filename_stem}{extension}"
@@ -1771,7 +1820,7 @@ def run(args: argparse.Namespace) -> int:
         enabled=upload_enabled,
         keep_files=args.keep_files,
         out_dir=out_dir,
-        prune_old_versions=args.prune_old_versions,
+        prune_old_versions=prune_enabled,
         protected_filenames=planned_filenames,
     )
 
