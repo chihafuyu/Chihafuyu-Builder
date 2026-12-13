@@ -15,6 +15,7 @@ patched-output uploads in ``.github/scripts/hf_upload.py``.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import os
@@ -295,13 +296,29 @@ def _resolve_ecosystems(repo_root: Path, raw: str) -> list[str]:
     if not requested or any(part.casefold() == "all" for part in requested):
         if not available:
             raise ConfigError("no config/apps-*.toml files were found")
-        return sorted(available.values())
+        return sorted(available.values(), key=str.casefold)
 
     resolved = []
     for name in requested:
         exact = available.get(name.casefold())
         if not exact:
-            raise ConfigError(f"unknown ecosystem {name!r}")
+            close = difflib.get_close_matches(
+                name.casefold(), sorted(available), n=1, cutoff=0.6
+            )
+            suggestions = (
+                f" Did you mean {available[close[0]]!r}?" if close else ""
+            )
+            if available:
+                guidance = (
+                    f"valid ecosystems are: "
+                    f"{', '.join(sorted(available.values(), key=str.casefold))} "
+                    "(names are case-insensitive; check for typos)"
+                )
+            else:
+                guidance = "no ecosystems are available"
+            raise ConfigError(
+                f"unknown ecosystem {name!r}; {guidance}.{suggestions}"
+            )
         if exact not in resolved:
             resolved.append(exact)
     return resolved
@@ -519,6 +536,158 @@ def _build_plans(
         unique_plans.append(plan)
 
     return unique_plans, errors, matched_tokens
+
+
+def _pinned_filenames(repo_root: Path) -> tuple[set[str], int, bool]:
+    """Returns (filenames, distinct_stem_count, complete) for fleet pins.
+
+    The same package is tracked at different versions by different
+    ecosystems, and every source vault dataset is shared. Pruning
+    must never delete a version that any enabled app still pins,
+    even when that ecosystem is outside the current run -- otherwise
+    scoped runs ping-pong-delete each other's pinned versions.
+
+    Both supported selections (stable and beta) are always protected:
+    workflows run each mode independently, so protecting only the
+    current run's selection would leave the other track's pinned
+    builds deletable. ``complete`` is False when any ecosystem config
+    failed to load, any enabled app entry is malformed or has an
+    invalid package, the scan itself raises, an enabled app has no
+    resolvable version track at all, or no toggle files exist;
+    callers must treat an incomplete scan as fail-closed (disable
+    pruning) rather than deleting based on a partial protection set.
+    Apps pinned only to ``Any`` are deliberately versionless (never
+    vaulted, so nothing of theirs can be pruned) and stay complete.
+    """
+    pinned: set[str] = set()
+    distinct_stems: set[str] = set()
+    complete = True
+    try:
+        toml_paths = sorted((repo_root / "config").glob("apps-*.toml"))
+    except OSError as err:
+        print(
+            f"[WARN] Could not list config toggles for pin scan "
+            f"({type(err).__name__}: {err}); pruning protection is "
+            "incomplete."
+        )
+        return pinned, 0, False
+    if not toml_paths:
+        # An empty scan cannot prove nothing is pinned; fail closed.
+        print(
+            "[WARN] No config/apps-*.toml files found for pin scan; "
+            "pruning protection is incomplete."
+        )
+        return pinned, 0, False
+    for toml_path in toml_paths:
+        ecosystem = toml_path.name[len("apps-") : -len(".toml")]
+        if not ECOSYSTEM_NAME_RE.fullmatch(ecosystem):
+            complete = False
+            print(
+                f"[WARN] Ignoring unsafe app config name for pin scan: "
+                f"{toml_path.name!r}"
+            )
+            continue
+        try:
+            enabled_apps, apps = _load_ecosystem(repo_root, ecosystem)
+        except Exception as err:  # pylint: disable=broad-exception-caught
+            # _load_ecosystem normally raises ConfigError, but raw
+            # OSError (e.g. a directory named apps-<eco>.toml) must
+            # also fail closed instead of aborting the whole run.
+            complete = False
+            print(
+                f"[WARN] Could not load ecosystem {ecosystem!r} for "
+                f"pin scan ({type(err).__name__}: {err}); pruning "
+                "protection is incomplete."
+            )
+            continue
+        for app_key in enabled_apps:
+            app_data = apps.get(app_key)
+            if not isinstance(app_data, dict):
+                complete = False
+                print(
+                    f"[WARN] Skipping malformed app entry "
+                    f"{ecosystem}/{app_key} for pin scan; pruning "
+                    "protection is incomplete."
+                )
+                continue
+            package = str(app_data.get("package") or "").strip()
+            if not PACKAGE_RE.fullmatch(package):
+                complete = False
+                print(
+                    f"[WARN] Skipping app {ecosystem}/{app_key} with "
+                    f"invalid package {package!r} for pin scan; "
+                    "pruning protection is incomplete."
+                )
+                continue
+            try:
+                version_names: set[str] = set()
+                saw_any_pin = False
+                saw_invalid_track = False
+                for track in ("stable", "beta"):
+                    # Mirror _resolve_version per track WITHOUT its
+                    # beta->stable fallback: read this track's raw
+                    # value directly so a malformed sibling cannot
+                    # hide behind a healthy track. Three cases:
+                    # absent (helper None: missing/empty list) and
+                    # explicit Any pins are deliberately versionless
+                    # (never vaulted) and stay complete; a present but
+                    # blank value cannot prove what the app pins, so
+                    # fail closed while keeping sibling stems.
+                    raw_value = _first_version_value(app_data.get(track))
+                    if raw_value is None:
+                        continue
+                    if raw_value.casefold() == "any":
+                        saw_any_pin = True
+                        continue
+                    if not raw_value:
+                        # Do not break: a healthy sibling track must
+                        # still contribute its stem symmetrically.
+                        complete = False
+                        saw_invalid_track = True
+                        print(
+                            f"[WARN] App {ecosystem}/{app_key} has an "
+                            f"unresolvable {track} version for pin "
+                            "scan; pruning protection is incomplete."
+                        )
+                        continue
+                    version_names.add(raw_value.replace(" ", "_"))
+                if (
+                    not version_names
+                    and not saw_any_pin
+                    and not saw_invalid_track
+                ):
+                    # Enabled but pins nothing resolvable and never
+                    # declared Any: cannot prove what it pins.
+                    complete = False
+                    print(
+                        f"[WARN] App {ecosystem}/{app_key} has no "
+                        "resolvable stable/beta version for pin scan; "
+                        "pruning protection is incomplete."
+                    )
+                stems = (
+                    [
+                        vault_filename(package, version_name, "")
+                        for version_name in version_names
+                    ]
+                    if version_names
+                    else []
+                )
+            except Exception as err:  # pylint: disable=broad-exception-caught
+                # Malformed metadata in one app must not abort the
+                # scan (and thus the run); treat it like an unloadable
+                # ecosystem and let the caller fail closed on pruning.
+                complete = False
+                print(
+                    f"[WARN] Could not resolve pinned versions for "
+                    f"{ecosystem}/{app_key} ({type(err).__name__}: "
+                    f"{err}); pruning protection is incomplete."
+                )
+                continue
+            pinned.update(
+                {f"{stem}{ext}" for stem in stems for ext in ARTIFACT_EXTENSIONS}
+            )
+            distinct_stems.update(stems)
+    return pinned, len(distinct_stems), complete
 
 
 def _sanitize_source_url(url: str) -> str:
@@ -1713,17 +1882,37 @@ def run(args: argparse.Namespace) -> int:
     except ConfigError as err:
         return _config_failure(out_dir, str(err), plan_errors)
 
+    pinned_filenames: set[str] = set()
+    pins_complete = True
+    if args.prune_old_versions:
+        pinned_filenames, pinned_stem_count, pins_complete = (
+            _pinned_filenames(repo_root)
+        )
+        if not pins_complete:
+            print(
+                "[WARN] Fleet pin scan was incomplete; disabling "
+                "pruning for this run so no pinned version can be "
+                "deleted based on a partial protection set."
+            )
+        if pins_complete and pinned_filenames:
+            print(
+                f"[INFO] Protecting {pinned_stem_count} pinned "
+                "(package, version) pair(s) across all ecosystems "
+                f"({len(pinned_filenames)} filename(s) including "
+                "extensions) from pruning."
+            )
+    prune_enabled = bool(args.prune_old_versions and pins_complete)
     planned_filenames = {
         f"{plan.filename_stem}{extension}"
         for plan in plans
         for extension in ARTIFACT_EXTENSIONS
-    }
+    } | pinned_filenames
     publisher = VaultPublisher(
         token=token,
         enabled=upload_enabled,
         keep_files=args.keep_files,
         out_dir=out_dir,
-        prune_old_versions=args.prune_old_versions,
+        prune_old_versions=prune_enabled,
         protected_filenames=planned_filenames,
     )
 

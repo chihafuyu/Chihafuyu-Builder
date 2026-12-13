@@ -372,6 +372,35 @@ def test_build_plans_dedupes_shared_package_and_prefers_bundle(tmp_path):
     assert plans[0].app_data["force_bundle"] is True
 
 
+def test_unknown_ecosystem_lists_valid_names(tmp_path):
+    """Unknown-ecosystem errors list valid names to speed up debugging."""
+    _write_ecosystem(
+        tmp_path,
+        "legendsciber",
+        {"app": True},
+        {"app": _app("com.example.app", ["1.0.0"])},
+    )
+    _write_ecosystem(
+        tmp_path,
+        "hxreborn",
+        {"app": True},
+        {"app": _app("com.example.other", ["1.0.0"])},
+    )
+
+    with pytest.raises(VAULT.ConfigError) as exc_info:
+        VAULT._resolve_ecosystems(tmp_path, "legendscriber")
+    message = str(exc_info.value)
+    assert "unknown ecosystem 'legendscriber'" in message
+    assert "valid ecosystems are: hxreborn, legendsciber" in message
+    assert "case-insensitive" in message
+    assert "Did you mean 'legendsciber'?" in message
+
+    # Correct spelling (any case) still resolves.
+    assert VAULT._resolve_ecosystems(tmp_path, "LegendSciber") == [
+        "legendsciber"
+    ]
+
+
 def test_run_blank_apps_follows_enabled_toml(tmp_path):
     """An empty workflow app filter means every true TOML entry, nothing else."""
     _write_ecosystem(
@@ -1128,6 +1157,307 @@ def test_publisher_can_protect_other_selected_versions(tmp_path, monkeypatch):
 
     assert "com.example.app_1.0.0.apk" in api.files
     assert not api.deleted
+
+
+def test_pinned_filenames_covers_every_ecosystems_versions(tmp_path):
+    """Fleet scan pins each enabled app's version across ecosystems."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True, "off": False},
+        {
+            "shared": _app("com.example.shared", ["3.5.0"]),
+            "off": _app("com.example.off", ["9.9.9"]),
+        },
+    )
+    _write_ecosystem(
+        tmp_path,
+        "eco-b",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.3.0"])},
+    )
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is True
+    for version in ("3.5.0", "3.3.0"):
+        for extension in VAULT.ARTIFACT_EXTENSIONS:
+            assert f"com.example.shared_{version}{extension}" in pinned
+    # Disabled apps pin nothing.
+    assert not any("com.example.off" in name for name in pinned)
+
+
+def test_publisher_never_prunes_fleet_pinned_versions(tmp_path, monkeypatch):
+    """A scoped run protects versions pinned outside its ecosystems."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    _write_ecosystem(
+        tmp_path,
+        "eco-b",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.3.0"])},
+    )
+    api = _manifest_api(
+        tmp_path,
+        monkeypatch,
+        {
+            "com.example.shared_3.3.0.apk": {
+                "package": "com.example.shared",
+                "version": "3.3.0",
+            },
+            "com.example.shared_3.0.0.apk": {
+                "package": "com.example.shared",
+                "version": "3.0.0",
+            },
+        },
+    )
+    protected, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is True
+    publisher = _fake_publisher(
+        monkeypatch,
+        api,
+        tmp_path,
+        prune=True,
+        protected=protected,
+    )
+    assert publisher.prepare("owner/vault")
+    record = _record(
+        tmp_path,
+        "com.example.shared_3.5.0.apk",
+        metadata={"package": "com.example.shared", "version": "3.5.0"},
+    )
+    publisher.publish("owner/vault", [record])
+    # 3.3.0 is still pinned by eco-b and survives; only the truly
+    # unpinned 3.0.0 build is pruned.
+    assert "com.example.shared_3.3.0.apk" in api.files
+    assert "com.example.shared_3.5.0.apk" in api.files
+    assert "com.example.shared_3.0.0.apk" not in api.files
+    assert publisher.pruned_versions(
+        "owner/vault", record.filename
+    ) == {"com.example.shared_3.0.0.apk"}
+
+
+def test_pinned_filenames_protects_both_selection_tracks(tmp_path):
+    """Stable-only and beta-track pins survive regardless of run mode."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {
+            "shared": _app(
+                "com.example.shared", ["3.5.0"], beta=["3.6.0-beta.1"]
+            )
+        },
+    )
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is True
+    assert "com.example.shared_3.5.0.apk" in pinned
+    assert "com.example.shared_3.6.0-beta.1.apk" in pinned
+
+
+def test_pinned_filenames_reports_incomplete_on_broken_config(tmp_path):
+    """A malformed unrelated ecosystem marks the scan incomplete."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    broken = tmp_path / "ecosystem" / "broken.json"
+    broken.write_text("{not json", encoding="utf-8")
+    (tmp_path / "config" / "apps-broken.toml").write_text(
+        "[apps]\napp = true\n", encoding="utf-8"
+    )
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.shared_3.5.0.apk" in pinned
+
+
+def test_pinned_filenames_marks_unsafe_config_names_incomplete(tmp_path):
+    """Unsafe apps-*.toml filenames also mark the scan incomplete."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    (tmp_path / "config" / "apps-bad name.toml").write_text(
+        "[apps]\napp = true\n", encoding="utf-8"
+    )
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.shared_3.5.0.apk" in pinned
+
+
+def test_pinned_filenames_incomplete_on_malformed_app_entries(tmp_path):
+    """Non-dict entries and invalid packages also fail the scan closed."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"good": True, "scalar": True, "badpkg": True},
+        {
+            "good": _app("com.example.good", ["1.0.0"]),
+            "scalar": "not-a-dict",
+            "badpkg": _app("not a package!", ["2.0.0"]),
+        },
+    )
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.good_1.0.0.apk" in pinned
+
+
+def test_pinned_filenames_incomplete_on_directory_toggle(tmp_path):
+    """A directory named apps-*.toml fails closed, never aborts the scan."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    (tmp_path / "config" / "apps-weird.toml").mkdir()
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.shared_3.5.0.apk" in pinned
+
+
+def test_pinned_filenames_incomplete_without_any_toggles(tmp_path):
+    """No toggle files at all cannot prove nothing is pinned."""
+    (tmp_path / "config").mkdir(parents=True, exist_ok=True)
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert pinned == set()
+
+
+def test_pinned_filenames_any_pin_stays_complete_but_versionless_fails(
+    tmp_path,
+):
+    """Explicit Any stays complete; empty/missing versions fail closed."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"anyapp": True, "good": True},
+        {
+            "anyapp": _app("com.example.any", ["Any"]),
+            "good": _app("com.example.good", ["1.0.0"]),
+        },
+    )
+    pinned, stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is True
+    assert stem_count == 1
+    assert "com.example.good_1.0.0.apk" in pinned
+
+    _write_ecosystem(
+        tmp_path,
+        "eco-b",
+        {"versionless": True},
+        {"versionless": _app("com.example.versionless", [])},
+    )
+    pinned, stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert stem_count == 1
+
+
+def test_pinned_filenames_malformed_sibling_track_fails_closed(tmp_path):
+    """A healthy stable track must not mask a malformed beta track."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {
+            "shared": _app(
+                "com.example.shared", ["3.5.0"], beta=[""]
+            )
+        },
+    )
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.shared_3.5.0.apk" in pinned
+
+
+def test_pinned_filenames_malformed_stable_preserves_beta_pin(tmp_path):
+    """A malformed stable track must not discard a healthy beta pin."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {
+            "shared": _app(
+                "com.example.shared", [""], beta=["3.6.0-beta.1"]
+            )
+        },
+    )
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.shared_3.6.0-beta.1.apk" in pinned
+
+
+def test_pinned_filenames_absent_beta_track_stays_complete(tmp_path):
+    """No beta field at all (common) is not malformedness."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    pinned, stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is True
+    assert stem_count == 1
+    assert "com.example.shared_3.5.0.apk" in pinned
+
+
+def test_run_disables_pruning_when_pin_scan_incomplete(
+    tmp_path, monkeypatch
+):
+    """run() fails closed: broken unrelated config disables pruning."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    (tmp_path / "ecosystem" / "broken.json").write_text(
+        "{not json", encoding="utf-8"
+    )
+    (tmp_path / "config" / "apps-broken.toml").write_text(
+        "[apps]\napp = true\n", encoding="utf-8"
+    )
+    captured = {}
+
+    class _CapturingPublisher:
+        """Records constructor kwargs instead of talking to HF."""
+
+        pruned_count = 0
+
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+            self.active = False
+
+        def flush_manifests(self):
+            """No-op stand-in for the real manifest flush."""
+
+    monkeypatch.setattr(VAULT, "VaultPublisher", _CapturingPublisher)
+    monkeypatch.setattr(
+        VAULT, "_resolve_runtime", lambda _args: ("token", True, False)
+    )
+    monkeypatch.setattr(
+        VAULT,
+        "_process_plan",
+        lambda **_kw: ({"status": "failed", "reason": "stub"}, None),
+    )
+    out_dir = tmp_path / "out"
+    args = VAULT.parse_arguments([
+        "--ecosystems", "eco-a",
+        "--apps", "all",
+        "--prune-old-versions",
+        "--delay-seconds", "0",
+        "--repo-root", str(tmp_path),
+        "--output-dir", str(out_dir),
+    ])
+    assert VAULT.run(args) == 1
+    assert captured["prune_old_versions"] is False
+    assert "com.example.shared_3.5.0.apk" in captured["protected_filenames"]
 
 
 def test_publisher_protects_versions_uploaded_in_same_batch(
