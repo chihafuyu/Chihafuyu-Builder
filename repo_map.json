@@ -5,9 +5,6 @@
     "ajstrick81": {
         "repo_url": "ajstrick81/morphe-androidtv-patches"
     },
-    "Akash-Sriram": {
-        "repo_url": "Akash-Sriram/morphe-google-photos"
-    },
     "amfakh": {
         "repo_url": "amfakh/fakh-patches"
     },
@@ -106,6 +103,9 @@
     },
     "jasonwu1994": {
         "repo_url": "jasonwu1994/Gboard-patches"
+    },
+    "kasimeka": {
+        "repo_url": "kasimeka/morphe-patches"
     },
     "JordanWoodson": {
         "repo_url": "jordanwoodson/lurk-morphe-patches"

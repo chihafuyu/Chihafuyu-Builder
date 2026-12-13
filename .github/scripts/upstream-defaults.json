@@ -1,9 +1,4 @@
 {
-  "Akash-Sriram/com.google.android.apps.photos": {
-    "Auto-download AI models": false,
-    "Custom branding": false,
-    "External storage & USB media scanner": true
-  },
   "Bettercord/com.discord": {
     "Account switcher": false,
     "Alert when you're removed": false,

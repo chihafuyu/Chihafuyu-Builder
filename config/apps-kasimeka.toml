@@ -2,4 +2,5 @@
 # Change to `true` to patch, `false` to skip.
 
 [apps]
+"busuu" = true
 "google-photos" = true

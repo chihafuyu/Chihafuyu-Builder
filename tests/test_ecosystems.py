@@ -178,6 +178,70 @@ def test_fyfix_ecosystems_match_patches_list_wiring():
     assert 'custom_patch_filename: "fyfixcom-fyfix-custom.mpp"' in fyfix_workflow
 
 
+def test_kasimeka_replaces_archived_akash_sriram():
+    """kasimeka replaces the archived Akash-Sriram ecosystem wholesale.
+
+    The archived repo's files are gone (config, TOML, workflow,
+    repo_map, and upstream-defaults state), the new ecosystem mirrors
+    its patches-list, and the workflow keeps Akash-Sriram's camera
+    emoji and universal-arch default.
+    """
+    repo_map = json.loads(
+        (REPO_ROOT / "repo_map.json").read_text(encoding="utf-8")
+    )
+    assert "Akash-Sriram" not in repo_map
+    assert repo_map["kasimeka"]["repo_url"] == "kasimeka/morphe-patches"
+    for relative in (
+        "ecosystem/Akash-Sriram.json",
+        "config/apps-Akash-Sriram.toml",
+        ".github/workflows/Akash-Sriram-patcher.yml",
+    ):
+        assert not (REPO_ROOT / relative).exists(), relative
+    state = json.loads(
+        (REPO_ROOT / ".github/scripts/upstream-defaults.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert not any(key.startswith("Akash-Sriram/") for key in state)
+
+    apps = json.loads(
+        (REPO_ROOT / "ecosystem/kasimeka.json").read_text(encoding="utf-8")
+    )["kasimeka"]["apps"]
+    assert apps["busuu"]["package"] == "com.busuu.android.enc"
+    assert apps["busuu"]["stable"] == ["32.44.1(1717099)"]
+    assert apps["google-photos"]["package"] == (
+        "com.google.android.apps.photos"
+    )
+    assert apps["google-photos"]["stable"] == ["8.3.0.1032258758"]
+    assert apps["google-photos"]["options_override"] == {
+        "Custom branding": {"enabled": False},
+        "Timeline folder filter": {"enabled": False},
+    }
+    for entry in (
+        entry
+        for app in apps.values()
+        for entry in app.get("options_override", {}).values()
+    ):
+        assert "_upstream_default" not in entry
+
+    toml_apps = tomllib.loads(
+        (REPO_ROOT / "config/apps-kasimeka.toml").read_text(encoding="utf-8")
+    )["apps"]
+    assert set(toml_apps) == set(apps)
+    workflow = (
+        REPO_ROOT / ".github/workflows/kasimeka-patcher.yml"
+    ).read_text(encoding="utf-8")
+    assert workflow.startswith("---\nname: 📸 kasimeka Ecosystem Patcher")
+    assert "app_busuu:" in workflow
+    assert "app_google_photos:" in workflow
+    assert 'LIST="$LIST,busuu"' in workflow
+    assert 'LIST="$LIST,google-photos"' in workflow
+    assert "default: 'universal'" in workflow
+    assert 'ecosystem: "kasimeka"' in workflow
+    assert 'repo_url: "kasimeka/morphe-patches"' in workflow
+    assert 'custom_patch_filename: "kasimeka-custom.mpp"' in workflow
+
+
 def test_parse_experimental_url_expands_dev_branch():
     """The experimental branch expands against the primary repo URL."""
     assert AUTO_CONFIG._parse_experimental_url({
