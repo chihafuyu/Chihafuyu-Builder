@@ -296,7 +296,7 @@ def _resolve_ecosystems(repo_root: Path, raw: str) -> list[str]:
     if not requested or any(part.casefold() == "all" for part in requested):
         if not available:
             raise ConfigError("no config/apps-*.toml files were found")
-        return sorted(available.values())
+        return sorted(available.values(), key=str.casefold)
 
     resolved = []
     for name in requested:
@@ -311,7 +311,7 @@ def _resolve_ecosystems(repo_root: Path, raw: str) -> list[str]:
             if available:
                 guidance = (
                     f"valid ecosystems are: "
-                    f"{', '.join(sorted(available.values()))} "
+                    f"{', '.join(sorted(available.values(), key=str.casefold))} "
                     "(names are case-insensitive; check for typos)"
                 )
             else:
@@ -622,6 +622,7 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], int, bool]:
             try:
                 version_names: set[str] = set()
                 saw_any_pin = False
+                saw_invalid_track = False
                 for track in ("stable", "beta"):
                     # Mirror _resolve_version per track WITHOUT its
                     # beta->stable fallback: read this track's raw
@@ -639,15 +640,22 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], int, bool]:
                         saw_any_pin = True
                         continue
                     if not raw_value:
+                        # Do not break: a healthy sibling track must
+                        # still contribute its stem symmetrically.
                         complete = False
+                        saw_invalid_track = True
                         print(
                             f"[WARN] App {ecosystem}/{app_key} has an "
                             f"unresolvable {track} version for pin "
                             "scan; pruning protection is incomplete."
                         )
-                        break
+                        continue
                     version_names.add(raw_value.replace(" ", "_"))
-                if not version_names and not saw_any_pin:
+                if (
+                    not version_names
+                    and not saw_any_pin
+                    and not saw_invalid_track
+                ):
                     # Enabled but pins nothing resolvable and never
                     # declared Any: cannot prove what it pins.
                     complete = False
@@ -656,10 +664,14 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], int, bool]:
                         "resolvable stable/beta version for pin scan; "
                         "pruning protection is incomplete."
                     )
-                stems = [
-                    vault_filename(package, version_name, "")
-                    for version_name in version_names
-                ]
+                stems = (
+                    [
+                        vault_filename(package, version_name, "")
+                        for version_name in version_names
+                    ]
+                    if version_names
+                    else []
+                )
             except Exception as err:  # pylint: disable=broad-exception-caught
                 # Malformed metadata in one app must not abort the
                 # scan (and thus the run); treat it like an unloadable

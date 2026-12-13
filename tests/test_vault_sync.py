@@ -1376,6 +1376,23 @@ def test_pinned_filenames_malformed_sibling_track_fails_closed(tmp_path):
     assert "com.example.shared_3.5.0.apk" in pinned
 
 
+def test_pinned_filenames_malformed_stable_preserves_beta_pin(tmp_path):
+    """A malformed stable track must not discard a healthy beta pin."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {
+            "shared": _app(
+                "com.example.shared", [""], beta=["3.6.0-beta.1"]
+            )
+        },
+    )
+    pinned, _stem_count, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.shared_3.6.0-beta.1.apk" in pinned
+
+
 def test_pinned_filenames_absent_beta_track_stays_complete(tmp_path):
     """No beta field at all (common) is not malformedness."""
     _write_ecosystem(
