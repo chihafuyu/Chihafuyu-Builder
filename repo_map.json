@@ -144,7 +144,8 @@
         "repo_url": "Mlkem/Morphe"
     },
     "morphe": {
-        "repo_url": "MorpheApp/morphe-patches"
+        "repo_url": "MorpheApp/morphe-patches",
+        "experimental_branch": "dev"
     },
     "MrCool-888": {
         "repo_url": "MrCool-888/mrcool-patches"

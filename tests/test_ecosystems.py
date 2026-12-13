@@ -5,13 +5,32 @@ and repo_map entries agree for ecosystems whose identity was
 corrected or added by hand.
 """
 
+# Test modules legitimately exercise private helpers; the production code
+# keeps the protected-access check enabled.
+# pylint: disable=protected-access
+
 from __future__ import annotations
 
+import importlib.util
 import json
 import tomllib
 from pathlib import Path
+import sys
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+def _load_module(name, relative_path):
+    """Loads a repository module by file path, avoiding static imports."""
+    spec = importlib.util.spec_from_file_location(name, REPO_ROOT / relative_path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+AUTO_CONFIG = _load_module(
+    "builder_auto_update_config_eco", ".github/scripts/auto_update_config.py"
+)
 
 
 def test_awtmods_adguard_uses_android_name_not_vpn_label():
@@ -157,3 +176,99 @@ def test_fyfix_ecosystems_match_patches_list_wiring():
     assert "apps_to_patch:" in fyfix_workflow
     assert 'ECO_NAME: "fyfixCOM-fyfix"' in fyfix_workflow
     assert 'custom_patch_filename: "fyfixcom-fyfix-custom.mpp"' in fyfix_workflow
+
+
+def test_parse_experimental_url_expands_dev_branch():
+    """The experimental branch expands against the primary repo URL."""
+    assert AUTO_CONFIG._parse_experimental_url({
+        "repo_url": "MorpheApp/morphe-patches",
+        "experimental_branch": "dev",
+    }) == (
+        "https://raw.githubusercontent.com/MorpheApp/"
+        "morphe-patches/dev/patches-list.json"
+    )
+    assert AUTO_CONFIG._parse_experimental_url(
+        {"repo_url": "MorpheApp/morphe-patches"}
+    ) is None
+    assert AUTO_CONFIG._parse_experimental_url({}) is None
+
+
+def _exp_patch(pkg, version, experimental=True):
+    """Builds a minimal patch carrying one target for merge tests."""
+    return {
+        "name": "Example patch",
+        "default": True,
+        "compatiblePackages": [{
+            "packageName": pkg,
+            "name": "Example",
+            "targets": [
+                {"version": version, "isExperimental": experimental}
+            ],
+        }],
+    }
+
+
+def test_merge_experimental_targets_only_raises_beta():
+    """Dev experimental raises the beta pin; stable/patches untouched."""
+    primary = {
+        "patches": [
+            _exp_patch("com.example.app", "1.0.0", experimental=False),
+            _exp_patch("com.example.app", "2.0.0", experimental=True),
+        ]
+    }
+    pkgs = AUTO_CONFIG._extract_pkg_data(primary)
+    info = pkgs["com.example.app"]
+    assert info["latest_target"]["version"] == "1.0.0"
+    assert info["latest_experimental"]["version"] == "2.0.0"
+    primary_patches_before = dict(info["patches"])
+
+    dev_data = {
+        "patches": [
+            _exp_patch("com.example.app", "3.0.0", experimental=True),
+            _exp_patch("com.example.other", "9.9.9", experimental=True),
+        ]
+    }
+    raised = AUTO_CONFIG._merge_experimental_targets(pkgs, dev_data)
+    assert raised == 1
+    assert info["latest_experimental"]["version"] == "3.0.0"
+    assert info["latest_target"]["version"] == "1.0.0"
+    assert info["patches"] == primary_patches_before
+    assert "com.example.other" not in pkgs
+
+    # A lower dev experimental never regresses the primary beta.
+    older_dev = {"patches": [_exp_patch("com.example.app", "2.5.0")]}
+    assert AUTO_CONFIG._merge_experimental_targets(pkgs, older_dev) == 0
+    assert info["latest_experimental"]["version"] == "3.0.0"
+
+
+def test_process_ecosystem_attaches_experimental_payload(
+    monkeypatch, tmp_path
+):
+    """A declared experimental branch is fetched and carried along."""
+    config_path = tmp_path / "morphe.json"
+    config_path.write_text("{}", encoding="utf-8")
+    primary = (
+        "https://raw.githubusercontent.com/MorpheApp/"
+        "morphe-patches/main/patches-list.json"
+    )
+    experimental = (
+        "https://raw.githubusercontent.com/MorpheApp/"
+        "morphe-patches/dev/patches-list.json"
+    )
+    calls = []
+
+    def fake_fetch(url, **_kwargs):
+        calls.append(url)
+        return {"patches": []}
+
+    monkeypatch.setattr(AUTO_CONFIG, "fetch_patches_list", fake_fetch)
+    info = {
+        "url": primary,
+        "fallback_urls": [],
+        "experimental_url": experimental,
+        "release_patches": False,
+    }
+    result = AUTO_CONFIG._process_ecosystem(str(config_path), info)
+    assert result is not None
+    assert result["_experimental_data"] == {"patches": []}
+    assert calls == [primary, experimental]

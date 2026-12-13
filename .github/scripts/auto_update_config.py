@@ -155,6 +155,21 @@ def _repo_raw_url(repo_url, branch, file_path):
     return f"{repo_url}/raw/branch/{branch}/{file_path}"
 
 
+def _parse_experimental_url(info):
+    """Returns the expanded experimental-branch URL, or None.
+
+    ``experimental_branch`` in repo_map declares a sibling branch of
+    the primary repo whose experimental targets feed the beta pin
+    only; the primary branch still owns stable/patches sync.
+    """
+    repo_url = str(info.get("repo_url") or "").strip()
+    branch = str(info.get("experimental_branch") or "").strip().strip("/")
+    if not repo_url or not branch:
+        return None
+    file_path = info.get("file_path", "patches-list.json")
+    return _repo_raw_url(repo_url, branch, file_path) or None
+
+
 def _parse_fallback_urls(info):
     """Returns validated, expanded mirror URLs for an ecosystem source."""
     raw_urls = info.get("fallback_urls") or []
@@ -224,6 +239,7 @@ def load_ecosystems():
                     ecosystems[abs_path] = {
                         "url": url,
                         "fallback_urls": _parse_fallback_urls(info),
+                        "experimental_url": _parse_experimental_url(info),
                         "release_patches": is_rel,
                         "target_package": tgt_pkg,
                         "target_name": tgt_name,
@@ -1561,6 +1577,7 @@ def update_config(
     ignore_packages=None,
     ignore_patches=None,
     defaults_state=None,
+    experimental_data=None,
 ):
     """Update a single config file based on patches-list data."""
     if stable_data is None:
@@ -1586,6 +1603,13 @@ def update_config(
         config[root_key]["apps"] = app_configs
 
     stable_pkgs = _extract_pkg_data(stable_data, ignore_patches)
+    if experimental_data is not None:
+        raised = _merge_experimental_targets(stable_pkgs, experimental_data)
+        if raised:
+            print(
+                f"    -> Experimental branch raised beta targets for "
+                f"{raised} package(s)."
+            )
     skip_patches = stable_data.get("is_plain_list", False)
 
     changed, removed_apps, added_apps = _process_existing_apps(
@@ -1616,6 +1640,52 @@ def _is_patches_payload(data):
     return isinstance(data, dict) and isinstance(data.get("patches"), list)
 
 
+def _experimental_targets_by_package(patches_data):
+    """Maps package -> highest experimental target in one payload."""
+    best = {}
+    for patch in patches_data.get("patches") or []:
+        if not isinstance(patch, dict):
+            continue
+        for pkg in _parse_patch_packages(patch):
+            if not isinstance(pkg, dict):
+                continue
+            pkg_name = pkg.get("packageName")
+            if not pkg_name:
+                continue
+            for target in pkg.get("targets") or []:
+                if not isinstance(target, dict):
+                    continue
+                if not target.get("isExperimental", target.get("experimental", False)):
+                    continue
+                current = best.get(pkg_name)
+                if current is None or _get_target_sort_key(target) > _get_target_sort_key(current):
+                    best[pkg_name] = target
+    return best
+
+
+def _merge_experimental_targets(primary_pkgs, experiment_data):
+    """Raises each primary package's experimental target from dev data.
+
+    Only ``latest_experimental`` is replaced, and only when the dev
+    target sorts higher than the primary's. Stable targets, patch
+    sync data, and dev-only packages are left untouched, so an
+    experimental branch can never widen what the primary syncs or
+    regress a beta pin. ``primary_pkgs`` is mutated in place; the
+    number of packages actually raised is returned.
+    """
+    experiment_best = _experimental_targets_by_package(experiment_data)
+    raised = 0
+    for pkg_name, pkg_info in primary_pkgs.items():
+        dev_target = experiment_best.get(pkg_name)
+        if dev_target is None:
+            continue
+        current = pkg_info.get("latest_experimental") or {}
+        if not current or _get_target_sort_key(dev_target) > _get_target_sort_key(current):
+            pkg_info["latest_experimental"] = dev_target
+            raised += 1
+    return raised
+
+
 def _process_ecosystem(config_path, ecosystem_info):
     """Process a single ecosystem and return the fetched data.
 
@@ -1643,6 +1713,32 @@ def _process_ecosystem(config_path, ecosystem_info):
             target_name=ecosystem_info.get("target_name"),
         )
         if _is_patches_payload(stable_data):
+            experimental_url = ecosystem_info.get("experimental_url")
+            if experimental_url:
+                print(
+                    f"  -> Fetching experimental targets from "
+                    f"{experimental_url}..."
+                )
+                try:
+                    experimental_data = fetch_patches_list(
+                        experimental_url,
+                        release_patches=False,
+                        target_package=None,
+                        target_name=None,
+                    )
+                except Exception as err:  # pylint: disable=broad-exception-caught
+                    print(
+                        f"  -> Experimental fetch failed ({err}); "
+                        "continuing with primary beta targets only."
+                    )
+                    experimental_data = None
+                if _is_patches_payload(experimental_data):
+                    stable_data = dict(stable_data)
+                    stable_data["_experimental_data"] = experimental_data
+                elif experimental_data is not None:
+                    print(
+                        "  -> Invalid experimental payload; ignoring it."
+                    )
             return stable_data
         if stable_data is not None:
             print(f"  -> Invalid upstream payload from {url}; ignoring.")
@@ -1796,12 +1892,14 @@ def main():
             stable_data = _process_ecosystem(config_path, info)
             if stable_data is None:
                 continue
+            experimental_data = stable_data.pop("_experimental_data", None)
             changed, removed_apps, added_apps = update_config(
                 config_path,
                 stable_data,
                 ignore_pkgs,
                 ignore_pts,
                 defaults_state=defaults_state,
+                experimental_data=experimental_data,
             )
 
             eco_name = os.path.splitext(os.path.basename(config_path))[0]
