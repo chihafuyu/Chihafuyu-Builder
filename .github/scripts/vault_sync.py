@@ -620,34 +620,42 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], int, bool]:
                 )
                 continue
             try:
-                version_names = {
-                    resolved[1]
-                    for track in ("stable", "beta")
-                    if (resolved := _resolve_version(app_data, track, ""))
-                    and resolved[1]
-                }
-                if not version_names:
-                    # _resolve_version returns None rather than raising
-                    # for Any/missing/malformed version fields. An
-                    # explicit Any pin is deliberately versionless
-                    # (never vaulted), so it stays complete; anything
-                    # else enabled cannot prove what it pins, so fail
-                    # closed like any other malformed entry.
-                    stable_raw = _first_version_value(app_data.get("stable"))
-                    beta_raw = _first_version_value(app_data.get("beta"))
-                    deliberate_any = all(
-                        value and value.casefold() == "any"
-                        for value in (stable_raw, beta_raw)
-                        if value
-                    ) and (stable_raw or beta_raw)
-                    if not deliberate_any:
+                version_names: set[str] = set()
+                saw_any_pin = False
+                for track in ("stable", "beta"):
+                    # Mirror _resolve_version per track WITHOUT its
+                    # beta->stable fallback: read this track's raw
+                    # value directly so a malformed sibling cannot
+                    # hide behind a healthy track. Three cases:
+                    # absent (helper None: missing/empty list) and
+                    # explicit Any pins are deliberately versionless
+                    # (never vaulted) and stay complete; a present but
+                    # blank value cannot prove what the app pins, so
+                    # fail closed while keeping sibling stems.
+                    raw_value = _first_version_value(app_data.get(track))
+                    if raw_value is None:
+                        continue
+                    if raw_value.casefold() == "any":
+                        saw_any_pin = True
+                        continue
+                    if not raw_value:
                         complete = False
                         print(
-                            f"[WARN] Skipping app {ecosystem}/{app_key} "
-                            "with no resolvable stable/beta version for "
-                            "pin scan; pruning protection is incomplete."
+                            f"[WARN] App {ecosystem}/{app_key} has an "
+                            f"unresolvable {track} version for pin "
+                            "scan; pruning protection is incomplete."
                         )
-                    continue
+                        break
+                    version_names.add(raw_value.replace(" ", "_"))
+                if not version_names and not saw_any_pin:
+                    # Enabled but pins nothing resolvable and never
+                    # declared Any: cannot prove what it pins.
+                    complete = False
+                    print(
+                        f"[WARN] App {ecosystem}/{app_key} has no "
+                        "resolvable stable/beta version for pin scan; "
+                        "pruning protection is incomplete."
+                    )
                 stems = [
                     vault_filename(package, version_name, "")
                     for version_name in version_names
@@ -1874,7 +1882,7 @@ def run(args: argparse.Namespace) -> int:
                 "pruning for this run so no pinned version can be "
                 "deleted based on a partial protection set."
             )
-        if pinned_filenames:
+        if pins_complete and pinned_filenames:
             print(
                 f"[INFO] Protecting {pinned_stem_count} pinned "
                 "(package, version) pair(s) across all ecosystems "
