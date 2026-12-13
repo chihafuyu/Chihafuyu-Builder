@@ -538,9 +538,7 @@ def _build_plans(
     return unique_plans, errors, matched_tokens
 
 
-def _pinned_filenames(
-    repo_root: Path, selection: str
-) -> tuple[set[str], bool]:
+def _pinned_filenames(repo_root: Path) -> tuple[set[str], bool]:
     """Returns (filenames, complete) for versions pinned fleet-wide.
 
     The same package is tracked at different versions by different
@@ -585,14 +583,29 @@ def _pinned_filenames(
             if not PACKAGE_RE.fullmatch(package):
                 continue
             versions: set[str] = set()
-            for track in ("stable", "beta"):
-                resolved = _resolve_version(app_data, track, "")
-                if resolved is not None:
-                    _raw, version_name = resolved
-                    if version_name:
-                        versions.add(version_name)
-            for version_name in versions:
-                stem = vault_filename(package, version_name, "")
+            try:
+                for track in ("stable", "beta"):
+                    resolved = _resolve_version(app_data, track, "")
+                    if resolved is not None:
+                        _raw, version_name = resolved
+                        if version_name:
+                            versions.add(version_name)
+                stems = [
+                    vault_filename(package, version_name, "")
+                    for version_name in versions
+                ]
+            except Exception as err:  # pylint: disable=broad-exception-caught
+                # Malformed metadata in one app must not abort the
+                # scan (and thus the run); treat it like an unloadable
+                # ecosystem and let the caller fail closed on pruning.
+                complete = False
+                print(
+                    f"[WARN] Could not resolve pinned versions for "
+                    f"{ecosystem}/{app_key} ({type(err).__name__}: "
+                    f"{err}); pruning protection is incomplete."
+                )
+                continue
+            for stem in stems:
                 for extension in ARTIFACT_EXTENSIONS:
                     pinned.add(f"{stem}{extension}")
     return pinned, complete
@@ -1790,26 +1803,30 @@ def run(args: argparse.Namespace) -> int:
     except ConfigError as err:
         return _config_failure(out_dir, str(err), plan_errors)
 
-    pinned_filenames, pins_complete = _pinned_filenames(
-        repo_root, args.version_selection
-    )
+    pinned_filenames: set[str] = set()
+    pins_complete = True
+    if args.prune_old_versions:
+        pinned_filenames, pins_complete = _pinned_filenames(repo_root)
+        if not pins_complete:
+            print(
+                "[WARN] Fleet pin scan was incomplete; disabling "
+                "pruning for this run so no pinned version can be "
+                "deleted based on a partial protection set."
+            )
+        if pinned_filenames:
+            distinct_stems = {
+                name[: -len(extension)]
+                for name in pinned_filenames
+                for extension in ARTIFACT_EXTENSIONS
+                if name.endswith(extension)
+            }
+            print(
+                f"[INFO] Protecting {len(distinct_stems)} pinned "
+                "(package, version) pair(s) across all ecosystems "
+                f"({len(pinned_filenames)} filename(s) including "
+                "extensions) from pruning."
+            )
     prune_enabled = bool(args.prune_old_versions and pins_complete)
-    if args.prune_old_versions and not pins_complete:
-        print(
-            "[WARN] Fleet pin scan was incomplete; disabling pruning "
-            "for this run so no pinned version can be deleted based "
-            "on a partial protection set."
-        )
-    if pinned_filenames:
-        distinct_stems = {
-            os.path.splitext(name)[0] for name in pinned_filenames
-        }
-        print(
-            f"[INFO] Protecting {len(distinct_stems)} pinned "
-            "(package, version) pair(s) across all ecosystems "
-            f"({len(pinned_filenames)} filename(s) including "
-            "extensions) from pruning."
-        )
     planned_filenames = {
         f"{plan.filename_stem}{extension}"
         for plan in plans

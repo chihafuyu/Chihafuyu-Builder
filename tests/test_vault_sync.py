@@ -1176,7 +1176,7 @@ def test_pinned_filenames_covers_every_ecosystems_versions(tmp_path):
         {"shared": True},
         {"shared": _app("com.example.shared", ["3.3.0"])},
     )
-    pinned, complete = VAULT._pinned_filenames(tmp_path, "stable")
+    pinned, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is True
     for version in ("3.5.0", "3.3.0"):
         for extension in VAULT.ARTIFACT_EXTENSIONS:
@@ -1213,7 +1213,7 @@ def test_publisher_never_prunes_fleet_pinned_versions(tmp_path, monkeypatch):
             },
         },
     )
-    protected, complete = VAULT._pinned_filenames(tmp_path, "stable")
+    protected, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is True
     publisher = _fake_publisher(
         monkeypatch,
@@ -1251,11 +1251,10 @@ def test_pinned_filenames_protects_both_selection_tracks(tmp_path):
             )
         },
     )
-    for selection in ("stable", "beta"):
-        pinned, complete = VAULT._pinned_filenames(tmp_path, selection)
-        assert complete is True
-        assert "com.example.shared_3.5.0.apk" in pinned
-        assert "com.example.shared_3.6.0-beta.1.apk" in pinned
+    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is True
+    assert "com.example.shared_3.5.0.apk" in pinned
+    assert "com.example.shared_3.6.0-beta.1.apk" in pinned
 
 
 def test_pinned_filenames_reports_incomplete_on_broken_config(tmp_path):
@@ -1271,9 +1270,78 @@ def test_pinned_filenames_reports_incomplete_on_broken_config(tmp_path):
     (tmp_path / "config" / "apps-broken.toml").write_text(
         "[apps]\napp = true\n", encoding="utf-8"
     )
-    pinned, complete = VAULT._pinned_filenames(tmp_path, "stable")
+    pinned, complete = VAULT._pinned_filenames(tmp_path)
     assert complete is False
     assert "com.example.shared_3.5.0.apk" in pinned
+
+
+def test_pinned_filenames_marks_unsafe_config_names_incomplete(tmp_path):
+    """Unsafe apps-*.toml filenames also mark the scan incomplete."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    (tmp_path / "config" / "apps-bad name.toml").write_text(
+        "[apps]\napp = true\n", encoding="utf-8"
+    )
+    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.shared_3.5.0.apk" in pinned
+
+
+def test_run_disables_pruning_when_pin_scan_incomplete(
+    tmp_path, monkeypatch
+):
+    """run() fails closed: broken unrelated config disables pruning."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    (tmp_path / "ecosystem" / "broken.json").write_text(
+        "{not json", encoding="utf-8"
+    )
+    (tmp_path / "config" / "apps-broken.toml").write_text(
+        "[apps]\napp = true\n", encoding="utf-8"
+    )
+    captured = {}
+
+    class _CapturingPublisher:
+        """Records constructor kwargs instead of talking to HF."""
+
+        pruned_count = 0
+
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+            self.active = False
+
+        def flush_manifests(self):
+            """No-op stand-in for the real manifest flush."""
+
+    monkeypatch.setattr(VAULT, "VaultPublisher", _CapturingPublisher)
+    monkeypatch.setattr(
+        VAULT, "_resolve_runtime", lambda _args: ("token", True, False)
+    )
+    monkeypatch.setattr(
+        VAULT,
+        "_process_plan",
+        lambda **_kw: ({"status": "failed", "reason": "stub"}, None),
+    )
+    out_dir = tmp_path / "out"
+    args = VAULT.parse_arguments([
+        "--ecosystems", "eco-a",
+        "--apps", "all",
+        "--prune-old-versions",
+        "--delay-seconds", "0",
+        "--repo-root", str(tmp_path),
+        "--output-dir", str(out_dir),
+    ])
+    assert VAULT.run(args) == 1
+    assert captured["prune_old_versions"] is False
+    assert "com.example.shared_3.5.0.apk" in captured["protected_filenames"]
 
 
 def test_publisher_protects_versions_uploaded_in_same_batch(
