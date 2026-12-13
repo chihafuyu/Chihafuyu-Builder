@@ -301,7 +301,12 @@ def _resolve_ecosystems(repo_root: Path, raw: str) -> list[str]:
     for name in requested:
         exact = available.get(name.casefold())
         if not exact:
-            raise ConfigError(f"unknown ecosystem {name!r}")
+            valid_names = ", ".join(sorted(available.values()))
+            raise ConfigError(
+                f"unknown ecosystem {name!r}; valid ecosystems are: "
+                f"{valid_names} (names are case-insensitive; check "
+                "for typos, e.g. 'legendsciber' not 'legendscriber')"
+            )
         if exact not in resolved:
             resolved.append(exact)
     return resolved

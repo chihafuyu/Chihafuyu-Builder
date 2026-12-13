@@ -372,6 +372,34 @@ def test_build_plans_dedupes_shared_package_and_prefers_bundle(tmp_path):
     assert plans[0].app_data["force_bundle"] is True
 
 
+def test_unknown_ecosystem_lists_valid_names(tmp_path):
+    """Unknown-ecosystem errors list valid names to speed up debugging."""
+    _write_ecosystem(
+        tmp_path,
+        "legendsciber",
+        {"app": True},
+        {"app": _app("com.example.app", ["1.0.0"])},
+    )
+    _write_ecosystem(
+        tmp_path,
+        "hxreborn",
+        {"app": True},
+        {"app": _app("com.example.other", ["1.0.0"])},
+    )
+
+    with pytest.raises(VAULT.ConfigError) as exc_info:
+        VAULT._resolve_ecosystems(tmp_path, "legendscriber")
+    message = str(exc_info.value)
+    assert "unknown ecosystem 'legendscriber'" in message
+    assert "valid ecosystems are: hxreborn, legendsciber" in message
+    assert "case-insensitive" in message
+
+    # Correct spelling (any case) still resolves.
+    assert VAULT._resolve_ecosystems(tmp_path, "LegendSciber") == [
+        "legendsciber"
+    ]
+
+
 def test_run_blank_apps_follows_enabled_toml(tmp_path):
     """An empty workflow app filter means every true TOML entry, nothing else."""
     _write_ecosystem(
