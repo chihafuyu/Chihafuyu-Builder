@@ -5,9 +5,6 @@ and repo_map entries agree for ecosystems whose identity was
 corrected or added by hand.
 """
 
-# Test modules legitimately exercise private helpers; the production code
-# keeps the protected-access check enabled.
-# pylint: disable=protected-access
 
 from __future__ import annotations
 

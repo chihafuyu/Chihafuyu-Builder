@@ -1740,7 +1740,7 @@ def _fetch_experimental_payload(ecosystem_info):
             target_package=ecosystem_info.get("target_package"),
             target_name=ecosystem_info.get("target_name"),
         )
-    except Exception as err:  # pylint: disable=broad-exception-caught
+    except Exception as err:
         print(
             f"  -> Experimental fetch failed ({err}); continuing "
             "with primary beta targets only."
@@ -1963,7 +1963,7 @@ def main():
                 changed=changed,
             ):
                 any_change = True
-        except Exception as err:  # pylint: disable=broad-exception-caught
+        except Exception as err:
             # One broken ecosystem must not abort updates for the rest;
             # the failing config is left untouched (writes are atomic).
             # The failure is still surfaced: the run exits nonzero at

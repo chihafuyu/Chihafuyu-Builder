@@ -589,7 +589,7 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], int, bool]:
             continue
         try:
             enabled_apps, apps = _load_ecosystem(repo_root, ecosystem)
-        except Exception as err:  # pylint: disable=broad-exception-caught
+        except Exception as err:
             # _load_ecosystem normally raises ConfigError, but raw
             # OSError (e.g. a directory named apps-<eco>.toml) must
             # also fail closed instead of aborting the whole run.
@@ -672,7 +672,7 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], int, bool]:
                     if version_names
                     else []
                 )
-            except Exception as err:  # pylint: disable=broad-exception-caught
+            except Exception as err:
                 # Malformed metadata in one app must not abort the
                 # scan (and thus the run); treat it like an unloadable
                 # ecosystem and let the caller fail closed on pruning.
@@ -825,7 +825,7 @@ def _run_verified_scraper(
             label=label,
             scanner_verified=scanner_verified,
         )
-    except Exception as err:  # pylint: disable=broad-exception-caught
+    except Exception as err:
         # A scraper construction or scrape crash must degrade to an
         # ordinary failed attempt so the other source (and the rest of
         # the run) can still proceed instead of aborting the batch.
@@ -856,7 +856,7 @@ def _download_play(
             transient=False,
         )
 
-    from scrapers.tier6_google_play import GooglePlayScraper  # pylint: disable=import-outside-toplevel
+    from scrapers.tier6_google_play import GooglePlayScraper
 
     return _run_verified_scraper(
         GooglePlayScraper,
@@ -874,7 +874,7 @@ def _download_apkmirror(
     plan: ArtifactPlan, work_dir: str, limiter: RateLimiter, arch: str
 ) -> FetchOutcome:
     """Downloads the pinned target version from APKMirror."""
-    from scrapers.tier1_apkmirror import ApkmirrorScraper  # pylint: disable=import-outside-toplevel
+    from scrapers.tier1_apkmirror import ApkmirrorScraper
 
     return _run_verified_scraper(
         ApkmirrorScraper,
