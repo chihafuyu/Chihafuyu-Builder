@@ -166,13 +166,20 @@ def _parse_experimental_url(info):
     branch = str(info.get("experimental_branch") or "").strip().strip("/")
     if not repo_url or not branch:
         return None
-    if any(ch.isspace() for ch in branch) or ".." in branch.split("/"):
+    if (
+        any(ch.isspace() for ch in branch)
+        or ".." in branch.split("/")
+        or any(ch in branch for ch in ("?", "#", "\\", "%"))
+    ):
         print(
             f"  -> Ignoring unsafe experimental_branch {branch!r} "
             "for repository URL expansion."
         )
         return None
-    file_path = info.get("file_path") or "patches-list.json"
+    raw_file_path = info.get("file_path")
+    file_path = (
+        str(raw_file_path).strip() if isinstance(raw_file_path, str) else ""
+    ) or "patches-list.json"
     return _repo_raw_url(repo_url, branch, file_path) or None
 
 
@@ -1670,7 +1677,10 @@ def _experimental_targets_by_package(patches_data, ignore_patches=None):
     """
     ignore_set = set(ignore_patches or [])
     best = {}
-    for patch in patches_data.get("patches") or []:
+    patches = patches_data.get("patches")
+    if not isinstance(patches, list):
+        return best
+    for patch in patches:
         if not isinstance(patch, dict):
             continue
         if patch.get("name") in ignore_set:
@@ -1681,7 +1691,10 @@ def _experimental_targets_by_package(patches_data, ignore_patches=None):
             pkg_name = pkg.get("packageName")
             if not pkg_name:
                 continue
-            for target in pkg.get("targets") or []:
+            targets = pkg.get("targets")
+            if not isinstance(targets, list):
+                continue
+            for target in targets:
                 if not isinstance(target, dict):
                     continue
                 if not str(target.get("version") or "").strip():

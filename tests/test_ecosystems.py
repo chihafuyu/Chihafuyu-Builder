@@ -262,11 +262,28 @@ def test_parse_experimental_url_expands_dev_branch():
         "morphe-patches/dev/patches-list.json"
     )
     # Unsafe branch names are rejected, never interpolated raw.
-    for unsafe in ("dev branch", "../dev", "dev/../main"):
+    for unsafe in (
+        "dev branch",
+        "../dev",
+        "dev/../main",
+        "dev?x=1",
+        "dev#frag",
+        "dev\\x",
+        "dev%2f..",
+    ):
         assert AUTO_CONFIG._parse_experimental_url({
             "repo_url": "MorpheApp/morphe-patches",
             "experimental_branch": unsafe,
         }) is None
+    # A non-string file_path falls back to the default filename.
+    assert AUTO_CONFIG._parse_experimental_url({
+        "repo_url": "MorpheApp/morphe-patches",
+        "experimental_branch": "dev",
+        "file_path": 123,
+    }) == (
+        "https://raw.githubusercontent.com/MorpheApp/"
+        "morphe-patches/dev/patches-list.json"
+    )
 
 
 def _exp_patch(pkg, version, experimental=True):
@@ -373,6 +390,31 @@ def test_merge_experimental_targets_only_raises_beta():
     bare["com.example.app"]["latest_experimental"] = {}
     assert AUTO_CONFIG._merge_experimental_targets(bare, versionless_dev) == 0
     assert bare["com.example.app"]["latest_experimental"] == {}
+
+    # Malformed non-list shapes degrade to no targets, never crash.
+    for malformed in (
+        {"patches": {"name": "x"}},
+        {"patches": "oops"},
+        {
+            "patches": [{
+                "name": "Example patch",
+                "compatiblePackages": [{
+                    "packageName": "com.example.app",
+                    "targets": "oops",
+                }],
+            }]
+        },
+        {
+            "patches": [{
+                "name": "Example patch",
+                "compatiblePackages": [{
+                    "packageName": "com.example.app",
+                    "targets": {"version": "9.9.9", "isExperimental": True},
+                }],
+            }]
+        },
+    ):
+        assert AUTO_CONFIG._experimental_targets_by_package(malformed) == {}
 
 
 def test_process_ecosystem_attaches_experimental_payload(
