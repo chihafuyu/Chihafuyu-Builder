@@ -166,6 +166,12 @@ def _parse_experimental_url(info):
     branch = str(info.get("experimental_branch") or "").strip().strip("/")
     if not repo_url or not branch:
         return None
+    if any(ch.isspace() for ch in branch) or ".." in branch.split("/"):
+        print(
+            f"  -> Ignoring unsafe experimental_branch {branch!r} "
+            "for repository URL expansion."
+        )
+        return None
     file_path = info.get("file_path") or "patches-list.json"
     return _repo_raw_url(repo_url, branch, file_path) or None
 
@@ -1677,6 +1683,10 @@ def _experimental_targets_by_package(patches_data, ignore_patches=None):
                 continue
             for target in pkg.get("targets") or []:
                 if not isinstance(target, dict):
+                    continue
+                if not str(target.get("version") or "").strip():
+                    # A versionless experimental entry cannot pin a
+                    # beta; sorting would silently treat it as lowest.
                     continue
                 if not _target_is_experimental(target):
                     continue

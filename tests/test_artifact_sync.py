@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-# keeps protected-access enabled.
-
 import hashlib
 import importlib.util
 import io

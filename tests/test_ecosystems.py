@@ -261,6 +261,12 @@ def test_parse_experimental_url_expands_dev_branch():
         "https://raw.githubusercontent.com/MorpheApp/"
         "morphe-patches/dev/patches-list.json"
     )
+    # Unsafe branch names are rejected, never interpolated raw.
+    for unsafe in ("dev branch", "../dev", "dev/../main"):
+        assert AUTO_CONFIG._parse_experimental_url({
+            "repo_url": "MorpheApp/morphe-patches",
+            "experimental_branch": unsafe,
+        }) is None
 
 
 def _exp_patch(pkg, version, experimental=True):
@@ -360,6 +366,13 @@ def test_merge_experimental_targets_only_raises_beta():
     }
     assert AUTO_CONFIG._merge_experimental_targets(fresh, above_stable_null) == 1
     assert fresh_info["latest_experimental"]["version"] == "4.0.0"
+
+    # Versionless dev targets are skipped, never assigned as pins.
+    versionless_dev = {"patches": [_exp_patch("com.example.app", "")]}
+    bare = AUTO_CONFIG._extract_pkg_data(primary)
+    bare["com.example.app"]["latest_experimental"] = {}
+    assert AUTO_CONFIG._merge_experimental_targets(bare, versionless_dev) == 0
+    assert bare["com.example.app"]["latest_experimental"] == {}
 
 
 def test_process_ecosystem_attaches_experimental_payload(
