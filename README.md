@@ -57,7 +57,7 @@ Follow the interactive prompts to set your alias, password, and distinguished na
 
 To auto-upload patched APKs to Telegram via a user account (instead of a bot token), you'll need a session string.
 
-1. Ensure **Python 3.12 or newer** is installed (CI runs Python 3.14).
+1. Ensure **Python 3.12 or newer** is installed (CI runs Python 3.15).
 2. Install Kurigram (the maintained Pyrogram fork used by `.github/scripts/tg_upload.py` and `generate_session.py`):
    ```bash
    pip install kurigram

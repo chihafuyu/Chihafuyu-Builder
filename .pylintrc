@@ -1,5 +1,5 @@
 [MAIN]
-py-version = 3.14
+py-version = 3.15
 jobs = 1
 persistent = no
 ignore = .git,.venv,venv,build,dist,__pycache__,node_modules
