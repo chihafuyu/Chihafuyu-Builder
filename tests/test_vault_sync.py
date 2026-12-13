@@ -1130,6 +1130,84 @@ def test_publisher_can_protect_other_selected_versions(tmp_path, monkeypatch):
     assert not api.deleted
 
 
+def test_pinned_filenames_covers_every_ecosystems_versions(tmp_path):
+    """Fleet scan pins each enabled app's version across ecosystems."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True, "off": False},
+        {
+            "shared": _app("com.example.shared", ["3.5.0"]),
+            "off": _app("com.example.off", ["9.9.9"]),
+        },
+    )
+    _write_ecosystem(
+        tmp_path,
+        "eco-b",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.3.0"])},
+    )
+    pinned = VAULT._pinned_filenames(tmp_path, "stable")
+    for version in ("3.5.0", "3.3.0"):
+        for extension in VAULT.ARTIFACT_EXTENSIONS:
+            assert f"com.example.shared_{version}{extension}" in pinned
+    # Disabled apps pin nothing.
+    assert not any("com.example.off" in name for name in pinned)
+
+
+def test_publisher_never_prunes_fleet_pinned_versions(tmp_path, monkeypatch):
+    """A scoped run protects versions pinned outside its ecosystems."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    _write_ecosystem(
+        tmp_path,
+        "eco-b",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.3.0"])},
+    )
+    api = _manifest_api(
+        tmp_path,
+        monkeypatch,
+        {
+            "com.example.shared_3.3.0.apk": {
+                "package": "com.example.shared",
+                "version": "3.3.0",
+            },
+            "com.example.shared_3.0.0.apk": {
+                "package": "com.example.shared",
+                "version": "3.0.0",
+            },
+        },
+    )
+    protected = VAULT._pinned_filenames(tmp_path, "stable")
+    publisher = _fake_publisher(
+        monkeypatch,
+        api,
+        tmp_path,
+        prune=True,
+        protected=protected,
+    )
+    assert publisher.prepare("owner/vault")
+    record = _record(
+        tmp_path,
+        "com.example.shared_3.5.0.apk",
+        metadata={"package": "com.example.shared", "version": "3.5.0"},
+    )
+    publisher.publish("owner/vault", [record])
+    # 3.3.0 is still pinned by eco-b and survives; only the truly
+    # unpinned 3.0.0 build is pruned.
+    assert "com.example.shared_3.3.0.apk" in api.files
+    assert "com.example.shared_3.5.0.apk" in api.files
+    assert "com.example.shared_3.0.0.apk" not in api.files
+    assert publisher.pruned_versions(
+        "owner/vault", record.filename
+    ) == {"com.example.shared_3.0.0.apk"}
+
+
 def test_publisher_protects_versions_uploaded_in_same_batch(
     tmp_path, monkeypatch
 ):

@@ -521,6 +521,42 @@ def _build_plans(
     return unique_plans, errors, matched_tokens
 
 
+def _pinned_filenames(repo_root: Path, selection: str) -> set[str]:
+    """Returns vault filenames pinned by enabled apps in EVERY ecosystem.
+
+    The same package is tracked at different versions by different
+    ecosystems, and every source vault dataset is shared. Pruning
+    must never delete a version that any enabled app still pins,
+    even when that ecosystem is outside the current run -- otherwise
+    scoped runs ping-pong-delete each other's pinned versions.
+    TOML errors are tolerated by simply using the entries that load.
+    """
+    pinned: set[str] = set()
+    for toml_path in sorted((repo_root / "config").glob("apps-*.toml")):
+        ecosystem = toml_path.name[len("apps-") : -len(".toml")]
+        if not ECOSYSTEM_NAME_RE.fullmatch(ecosystem):
+            continue
+        try:
+            _enabled_apps, apps = _load_ecosystem(repo_root, ecosystem)
+        except ConfigError:
+            continue
+        for app_key in _enabled_apps:
+            app_data = apps.get(app_key)
+            if not isinstance(app_data, dict):
+                continue
+            package = str(app_data.get("package") or "").strip()
+            if not PACKAGE_RE.fullmatch(package):
+                continue
+            version = _resolve_version(app_data, selection, "")
+            if version is None:
+                continue
+            _raw, version_name = version
+            stem = vault_filename(package, version_name, "")
+            for extension in ARTIFACT_EXTENSIONS:
+                pinned.add(f"{stem}{extension}")
+    return pinned
+
+
 def _sanitize_source_url(url: str) -> str:
     """Drops signed query parameters from provenance URLs before logging."""
     return sanitize_source_url(url, SOURCE_URL_SAFE_QUERY_KEYS)
@@ -1713,11 +1749,18 @@ def run(args: argparse.Namespace) -> int:
     except ConfigError as err:
         return _config_failure(out_dir, str(err), plan_errors)
 
+    pinned_filenames = _pinned_filenames(repo_root, args.version_selection)
+    if pinned_filenames:
+        print(
+            f"[INFO] Protecting {len(pinned_filenames)} "
+            "fleet-pinned vault filename(s) from pruning across all "
+            "ecosystems."
+        )
     planned_filenames = {
         f"{plan.filename_stem}{extension}"
         for plan in plans
         for extension in ARTIFACT_EXTENSIONS
-    }
+    } | pinned_filenames
     publisher = VaultPublisher(
         token=token,
         enabled=upload_enabled,
