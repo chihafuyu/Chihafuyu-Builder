@@ -166,7 +166,7 @@ def _parse_experimental_url(info):
     branch = str(info.get("experimental_branch") or "").strip().strip("/")
     if not repo_url or not branch:
         return None
-    file_path = info.get("file_path", "patches-list.json")
+    file_path = info.get("file_path") or "patches-list.json"
     return _repo_raw_url(repo_url, branch, file_path) or None
 
 
@@ -1604,7 +1604,9 @@ def update_config(
 
     stable_pkgs = _extract_pkg_data(stable_data, ignore_patches)
     if experimental_data is not None:
-        raised = _merge_experimental_targets(stable_pkgs, experimental_data)
+        raised = _merge_experimental_targets(
+            stable_pkgs, experimental_data, ignore_patches
+        )
         if raised:
             print(
                 f"    -> Experimental branch raised beta targets for "
@@ -1640,11 +1642,32 @@ def _is_patches_payload(data):
     return isinstance(data, dict) and isinstance(data.get("patches"), list)
 
 
-def _experimental_targets_by_package(patches_data):
-    """Maps package -> highest experimental target in one payload."""
+def _target_is_experimental(target):
+    """Returns True only for an explicitly experimental target.
+
+    ``isExperimental`` may be present with a JSON null; in that case
+    fall back to the legacy ``experimental`` key exactly like
+    ``_process_package`` does, instead of treating null as False.
+    """
+    explicit = target.get("isExperimental")
+    if explicit is not None:
+        return bool(explicit)
+    return bool(target.get("experimental", False))
+
+
+def _experimental_targets_by_package(patches_data, ignore_patches=None):
+    """Maps package -> highest experimental target in one payload.
+
+    Patches named in ``ignore_patches`` are skipped, mirroring
+    ``_extract_pkg_data`` so an ignored patch cannot raise a beta
+    pin through the experimental branch either.
+    """
+    ignore_set = set(ignore_patches or [])
     best = {}
     for patch in patches_data.get("patches") or []:
         if not isinstance(patch, dict):
+            continue
+        if patch.get("name") in ignore_set:
             continue
         for pkg in _parse_patch_packages(patch):
             if not isinstance(pkg, dict):
@@ -1655,7 +1678,7 @@ def _experimental_targets_by_package(patches_data):
             for target in pkg.get("targets") or []:
                 if not isinstance(target, dict):
                     continue
-                if not target.get("isExperimental", target.get("experimental", False)):
+                if not _target_is_experimental(target):
                     continue
                 current = best.get(pkg_name)
                 if current is None or _get_target_sort_key(target) > _get_target_sort_key(current):
@@ -1663,35 +1686,86 @@ def _experimental_targets_by_package(patches_data):
     return best
 
 
-def _merge_experimental_targets(primary_pkgs, experiment_data):
+def _merge_experimental_targets(
+    primary_pkgs, experiment_data, ignore_patches=None
+):
     """Raises each primary package's experimental target from dev data.
 
-    Only ``latest_experimental`` is replaced, and only when the dev
-    target sorts higher than the primary's. Stable targets, patch
-    sync data, and dev-only packages are left untouched, so an
-    experimental branch can never widen what the primary syncs or
-    regress a beta pin. ``primary_pkgs`` is mutated in place; the
+    Only ``latest_experimental`` is replaced, and only when it sorts
+    higher than both the primary's experimental target *and* its
+    stable target -- a dev beta older than the primary stable must
+    never pin ``beta`` below ``stable``. Stable targets, patch sync
+    data, ignored patches, and dev-only packages are left untouched,
+    so an experimental branch can never widen what the primary syncs
+    or regress a beta pin. ``primary_pkgs`` is mutated in place; the
     number of packages actually raised is returned.
     """
-    experiment_best = _experimental_targets_by_package(experiment_data)
+    experiment_best = _experimental_targets_by_package(
+        experiment_data, ignore_patches
+    )
     raised = 0
     for pkg_name, pkg_info in primary_pkgs.items():
         dev_target = experiment_best.get(pkg_name)
         if dev_target is None:
             continue
+        dev_key = _get_target_sort_key(dev_target)
         current = pkg_info.get("latest_experimental") or {}
-        if not current or _get_target_sort_key(dev_target) > _get_target_sort_key(current):
-            pkg_info["latest_experimental"] = dev_target
-            raised += 1
+        stable = pkg_info.get("latest_target") or {}
+        if current and dev_key <= _get_target_sort_key(current):
+            continue
+        if stable and dev_key <= _get_target_sort_key(stable):
+            continue
+        pkg_info["latest_experimental"] = dev_target
+        raised += 1
     return raised
 
 
+def _fetch_experimental_payload(ecosystem_info):
+    """Fetches the optional experimental-branch payload, or None.
+
+    Failures (exceptions, network errors returning None, invalid
+    shapes) are logged and degrade to primary-only beta targets;
+    the primary sync is never blocked by the experimental branch.
+    """
+    experimental_url = ecosystem_info.get("experimental_url")
+    if not experimental_url:
+        return None
+    print(
+        f"  -> Fetching experimental targets from {experimental_url}..."
+    )
+    try:
+        experimental_data = fetch_patches_list(
+            experimental_url,
+            release_patches=False,
+            target_package=ecosystem_info.get("target_package"),
+            target_name=ecosystem_info.get("target_name"),
+        )
+    except Exception as err:  # pylint: disable=broad-exception-caught
+        print(
+            f"  -> Experimental fetch failed ({err}); continuing "
+            "with primary beta targets only."
+        )
+        return None
+    if experimental_data is None:
+        print(
+            "  -> Experimental fetch returned no data; continuing "
+            "with primary beta targets only."
+        )
+        return None
+    if not _is_patches_payload(experimental_data):
+        print("  -> Invalid experimental payload; ignoring it.")
+        return None
+    return experimental_data
+
+
 def _process_ecosystem(config_path, ecosystem_info):
-    """Process a single ecosystem and return the fetched data.
+    """Process a single ecosystem and return (stable, experimental).
 
     GitHub accounts can be suspended without notice. Every source may
     declare ``fallback_urls`` mirrors on another forge; they are tried
-    in order when the primary GitHub raw URL fails.
+    in order when the primary GitHub raw URL fails. Returns None when
+    no primary payload could be fetched; the experimental payload is
+    None unless a valid ``experimental_url`` payload was fetched.
     """
     if not os.path.exists(config_path):
         print(f"Skipping '{config_path}': Config file not found in the repository.")
@@ -1713,33 +1787,8 @@ def _process_ecosystem(config_path, ecosystem_info):
             target_name=ecosystem_info.get("target_name"),
         )
         if _is_patches_payload(stable_data):
-            experimental_url = ecosystem_info.get("experimental_url")
-            if experimental_url:
-                print(
-                    f"  -> Fetching experimental targets from "
-                    f"{experimental_url}..."
-                )
-                try:
-                    experimental_data = fetch_patches_list(
-                        experimental_url,
-                        release_patches=False,
-                        target_package=None,
-                        target_name=None,
-                    )
-                except Exception as err:  # pylint: disable=broad-exception-caught
-                    print(
-                        f"  -> Experimental fetch failed ({err}); "
-                        "continuing with primary beta targets only."
-                    )
-                    experimental_data = None
-                if _is_patches_payload(experimental_data):
-                    stable_data = dict(stable_data)
-                    stable_data["_experimental_data"] = experimental_data
-                elif experimental_data is not None:
-                    print(
-                        "  -> Invalid experimental payload; ignoring it."
-                    )
-            return stable_data
+            experimental_data = _fetch_experimental_payload(ecosystem_info)
+            return stable_data, experimental_data
         if stable_data is not None:
             print(f"  -> Invalid upstream payload from {url}; ignoring.")
 
@@ -1889,10 +1938,10 @@ def main():
         ignore_pkgs = info.get("ignore_packages", [])
         ignore_pts = info.get("ignore_patches", [])
         try:
-            stable_data = _process_ecosystem(config_path, info)
-            if stable_data is None:
+            processed = _process_ecosystem(config_path, info)
+            if processed is None:
                 continue
-            experimental_data = stable_data.pop("_experimental_data", None)
+            stable_data, experimental_data = processed
             changed, removed_apps, added_apps = update_config(
                 config_path,
                 stable_data,

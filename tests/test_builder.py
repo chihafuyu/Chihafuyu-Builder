@@ -191,9 +191,10 @@ def test_process_ecosystem_falls_back_to_mirror(monkeypatch, tmp_path):
         "fallback_urls": [fallback],
         "release_patches": False,
     }
-    assert AUTO_CONFIG._process_ecosystem(str(config_path), info) == {
-        "patches": []
-    }
+    assert AUTO_CONFIG._process_ecosystem(str(config_path), info) == (
+        {"patches": []},
+        None,
+    )
     assert calls == [primary, fallback]
 
 
@@ -240,7 +241,7 @@ def test_process_ecosystem_falls_back_on_invalid_payload(monkeypatch, tmp_path):
         "release_patches": False,
     }
     result = AUTO_CONFIG._process_ecosystem(str(config_path), info)
-    assert result == {"patches": [{"name": "Example"}]}
+    assert result == ({"patches": [{"name": "Example"}]}, None)
     assert len(calls) == 2
 
 
@@ -311,7 +312,7 @@ def test_main_continues_when_one_ecosystem_update_crashes(monkeypatch):
         },
     )
     monkeypatch.setattr(
-        AUTO_CONFIG, "_process_ecosystem", lambda *_a: {"patches": []}
+        AUTO_CONFIG, "_process_ecosystem", lambda *_a: ({"patches": []}, None)
     )
     monkeypatch.setattr(AUTO_CONFIG, "update_config", fake_update)
     monkeypatch.setattr(

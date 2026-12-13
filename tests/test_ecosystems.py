@@ -255,6 +255,15 @@ def test_parse_experimental_url_expands_dev_branch():
         {"repo_url": "MorpheApp/morphe-patches"}
     ) is None
     assert AUTO_CONFIG._parse_experimental_url({}) is None
+    # An explicit null file_path falls back to the default filename.
+    assert AUTO_CONFIG._parse_experimental_url({
+        "repo_url": "MorpheApp/morphe-patches",
+        "experimental_branch": "dev",
+        "file_path": None,
+    }) == (
+        "https://raw.githubusercontent.com/MorpheApp/"
+        "morphe-patches/dev/patches-list.json"
+    )
 
 
 def _exp_patch(pkg, version, experimental=True):
@@ -304,6 +313,57 @@ def test_merge_experimental_targets_only_raises_beta():
     assert AUTO_CONFIG._merge_experimental_targets(pkgs, older_dev) == 0
     assert info["latest_experimental"]["version"] == "3.0.0"
 
+    # An ignored patch cannot raise beta through the dev branch.
+    ignored_dev = {"patches": [_exp_patch("com.example.app", "9.9.9")]}
+    assert AUTO_CONFIG._merge_experimental_targets(
+        pkgs, ignored_dev, ignore_patches=["Example patch"]
+    ) == 0
+    assert info["latest_experimental"]["version"] == "3.0.0"
+
+    # A dev beta below the primary stable never pins beta < stable,
+    # and an explicit null isExperimental falls back to "experimental".
+    fresh = AUTO_CONFIG._extract_pkg_data(primary)
+    fresh_info = fresh["com.example.app"]
+    fresh_info["latest_experimental"] = {}
+    below_stable = {
+        "patches": [{
+            "name": "Example patch",
+            "default": True,
+            "compatiblePackages": [{
+                "packageName": "com.example.app",
+                "name": "Example",
+                "targets": [
+                    {
+                        "version": "0.9.0",
+                        "isExperimental": None,
+                        "experimental": True,
+                    }
+                ],
+            }],
+        }]
+    }
+    assert AUTO_CONFIG._merge_experimental_targets(fresh, below_stable) == 0
+    assert fresh_info["latest_experimental"] == {}
+    above_stable_null = {
+        "patches": [{
+            "name": "Example patch",
+            "default": True,
+            "compatiblePackages": [{
+                "packageName": "com.example.app",
+                "name": "Example",
+                "targets": [
+                    {
+                        "version": "4.0.0",
+                        "isExperimental": None,
+                        "experimental": True,
+                    }
+                ],
+            }],
+        }]
+    }
+    assert AUTO_CONFIG._merge_experimental_targets(fresh, above_stable_null) == 1
+    assert fresh_info["latest_experimental"]["version"] == "4.0.0"
+
 
 def test_process_ecosystem_attaches_experimental_payload(
     monkeypatch, tmp_path
@@ -334,5 +394,41 @@ def test_process_ecosystem_attaches_experimental_payload(
     }
     result = AUTO_CONFIG._process_ecosystem(str(config_path), info)
     assert result is not None
-    assert result["_experimental_data"] == {"patches": []}
+    assert result == ({"patches": []}, {"patches": []})
     assert calls == [primary, experimental]
+
+
+def test_process_ecosystem_experimental_failure_keeps_primary(
+    monkeypatch, tmp_path
+):
+    """Experimental fetch errors degrade to primary-only beta data."""
+    config_path = tmp_path / "morphe.json"
+    config_path.write_text("{}", encoding="utf-8")
+    primary = "https://raw.githubusercontent.com/owner/repo/main/patches-list.json"
+    experimental = (
+        "https://raw.githubusercontent.com/owner/repo/dev/patches-list.json"
+    )
+
+    def raising_fetch(url, **_kwargs):
+        if url == experimental:
+            raise RuntimeError("dev branch unavailable")
+        return {"patches": [{"name": "Example"}]}
+
+    monkeypatch.setattr(AUTO_CONFIG, "fetch_patches_list", raising_fetch)
+    info = {
+        "url": primary,
+        "fallback_urls": [],
+        "experimental_url": experimental,
+        "release_patches": False,
+    }
+    result = AUTO_CONFIG._process_ecosystem(str(config_path), info)
+    assert result == ({"patches": [{"name": "Example"}]}, None)
+
+    def invalid_fetch(url, **_kwargs):
+        if url == experimental:
+            return {"message": "Not Found"}
+        return {"patches": []}
+
+    monkeypatch.setattr(AUTO_CONFIG, "fetch_patches_list", invalid_fetch)
+    result = AUTO_CONFIG._process_ecosystem(str(config_path), info)
+    assert result == ({"patches": []}, None)
