@@ -551,13 +551,23 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], bool]:
     workflows run each mode independently, so protecting only the
     current run's selection would leave the other track's pinned
     builds deletable. ``complete`` is False when any ecosystem config
-    failed to load; callers must treat an incomplete scan as fail-
-    closed (disable pruning) rather than deleting based on a partial
+    failed to load, any enabled app entry is malformed or has an
+    invalid package, the scan itself raises, or no toggle files
+    exist; callers must treat an incomplete scan as fail-closed
+    (disable pruning) rather than deleting based on a partial
     protection set.
     """
     pinned: set[str] = set()
     complete = True
-    for toml_path in sorted((repo_root / "config").glob("apps-*.toml")):
+    toml_paths = sorted((repo_root / "config").glob("apps-*.toml"))
+    if not toml_paths:
+        # An empty scan cannot prove nothing is pinned; fail closed.
+        print(
+            "[WARN] No config/apps-*.toml files found for pin scan; "
+            "pruning protection is incomplete."
+        )
+        return pinned, False
+    for toml_path in toml_paths:
         ecosystem = toml_path.name[len("apps-") : -len(".toml")]
         if not ECOSYSTEM_NAME_RE.fullmatch(ecosystem):
             complete = False
@@ -568,31 +578,46 @@ def _pinned_filenames(repo_root: Path) -> tuple[set[str], bool]:
             continue
         try:
             enabled_apps, apps = _load_ecosystem(repo_root, ecosystem)
-        except ConfigError as err:
+        except Exception as err:  # pylint: disable=broad-exception-caught
+            # _load_ecosystem normally raises ConfigError, but raw
+            # OSError (e.g. a directory named apps-<eco>.toml) must
+            # also fail closed instead of aborting the whole run.
             complete = False
             print(
                 f"[WARN] Could not load ecosystem {ecosystem!r} for "
-                f"pin scan ({err}); pruning protection is incomplete."
+                f"pin scan ({type(err).__name__}: {err}); pruning "
+                "protection is incomplete."
             )
             continue
         for app_key in enabled_apps:
             app_data = apps.get(app_key)
             if not isinstance(app_data, dict):
+                complete = False
+                print(
+                    f"[WARN] Skipping malformed app entry "
+                    f"{ecosystem}/{app_key} for pin scan; pruning "
+                    "protection is incomplete."
+                )
                 continue
             package = str(app_data.get("package") or "").strip()
             if not PACKAGE_RE.fullmatch(package):
+                complete = False
+                print(
+                    f"[WARN] Skipping app {ecosystem}/{app_key} with "
+                    f"invalid package {package!r} for pin scan; "
+                    "pruning protection is incomplete."
+                )
                 continue
-            versions: set[str] = set()
             try:
-                for track in ("stable", "beta"):
-                    resolved = _resolve_version(app_data, track, "")
-                    if resolved is not None:
-                        _raw, version_name = resolved
-                        if version_name:
-                            versions.add(version_name)
+                version_names = {
+                    resolved[1]
+                    for track in ("stable", "beta")
+                    if (resolved := _resolve_version(app_data, track, ""))
+                    and resolved[1]
+                }
                 stems = [
                     vault_filename(package, version_name, "")
-                    for version_name in versions
+                    for version_name in version_names
                 ]
             except Exception as err:  # pylint: disable=broad-exception-caught
                 # Malformed metadata in one app must not abort the
@@ -1815,7 +1840,7 @@ def run(args: argparse.Namespace) -> int:
             )
         if pinned_filenames:
             distinct_stems = {
-                name[: -len(extension)]
+                name.removesuffix(extension)
                 for name in pinned_filenames
                 for extension in ARTIFACT_EXTENSIONS
                 if name.endswith(extension)

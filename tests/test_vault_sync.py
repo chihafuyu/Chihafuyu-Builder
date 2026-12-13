@@ -1291,6 +1291,45 @@ def test_pinned_filenames_marks_unsafe_config_names_incomplete(tmp_path):
     assert "com.example.shared_3.5.0.apk" in pinned
 
 
+def test_pinned_filenames_incomplete_on_malformed_app_entries(tmp_path):
+    """Non-dict entries and invalid packages also fail the scan closed."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"good": True, "scalar": True, "badpkg": True},
+        {
+            "good": _app("com.example.good", ["1.0.0"]),
+            "scalar": "not-a-dict",
+            "badpkg": _app("not a package!", ["2.0.0"]),
+        },
+    )
+    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.good_1.0.0.apk" in pinned
+
+
+def test_pinned_filenames_incomplete_on_directory_toggle(tmp_path):
+    """A directory named apps-*.toml fails closed, never aborts the scan."""
+    _write_ecosystem(
+        tmp_path,
+        "eco-a",
+        {"shared": True},
+        {"shared": _app("com.example.shared", ["3.5.0"])},
+    )
+    (tmp_path / "config" / "apps-weird.toml").mkdir()
+    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert "com.example.shared_3.5.0.apk" in pinned
+
+
+def test_pinned_filenames_incomplete_without_any_toggles(tmp_path):
+    """No toggle files at all cannot prove nothing is pinned."""
+    (tmp_path / "config").mkdir(parents=True, exist_ok=True)
+    pinned, complete = VAULT._pinned_filenames(tmp_path)
+    assert complete is False
+    assert pinned == set()
+
+
 def test_run_disables_pruning_when_pin_scan_incomplete(
     tmp_path, monkeypatch
 ):
