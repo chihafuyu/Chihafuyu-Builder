@@ -20,7 +20,7 @@
 "apna-tunnel-lite" = false
 "arc-player" = false
 "arduinodroid" = true
-"at-theme-studio" = true
+"at-theme-studio" = false
 "athan" = true
 "atlomaps" = false
 "atv-launcher" = false
@@ -49,7 +49,7 @@
 "castle-for-tv" = false
 "catzy" = false
 "chess-scanner" = true
-"chipolo" = true
+"chipolo" = false
 "chollometro" = false
 "citra" = false
 "classdojo" = false
