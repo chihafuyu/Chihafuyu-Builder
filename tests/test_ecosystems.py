@@ -318,6 +318,179 @@ def test_parse_experimental_url_expands_dev_branch():
     ]
 
 
+def test_repo_raw_url_rejects_unsafe_components():
+    """Unsafe/non-string branch or file_path values never interpolate raw."""
+    expand = AUTO_CONFIG._repo_raw_url
+    for unsafe_branch in ("dev?x=1", "dev#frag", "../dev", "foo//bar", "a b"):
+        assert expand("owner/repo", unsafe_branch, "patches-list.json") == ""
+    for unsafe_path in ("../x.json", "a?b.json", "a\\b.json", "a%20b.json"):
+        assert expand("owner/repo", "main", unsafe_path) == ""
+    # Non-string repository URLs fail closed instead of crashing.
+    assert expand(123, "main", "patches-list.json") == ""
+    assert expand(True, "main", "patches-list.json") == ""
+    # Non-string branch/file_path fall back to the documented defaults,
+    # never to str()-coerced segments like "True"/"123".
+    assert expand("owner/repo", True, "patches-list.json") == (
+        "https://raw.githubusercontent.com/owner/repo/main/patches-list.json"
+    )
+    assert expand("owner/repo", "main", 123) == (
+        "https://raw.githubusercontent.com/owner/repo/main/patches-list.json"
+    )
+
+
+def test_parse_fallback_urls_rejects_unsafe_branch_and_path():
+    """Mirror expansion shares the primary unsafe-component validation."""
+    mirror = ["https://mirror.example/owner/repo"]
+    assert AUTO_CONFIG._parse_fallback_urls(
+        {"fallback_urls": mirror, "branch": "dev?x=1"}
+    ) == []
+    assert AUTO_CONFIG._parse_fallback_urls(
+        {"fallback_urls": mirror, "file_path": "../x.json"}
+    ) == []
+    assert AUTO_CONFIG._parse_fallback_urls(
+        {"fallback_urls": mirror}, "dev/../main"
+    ) == []
+    # A non-string primary branch falls back to "main", not "123".
+    assert AUTO_CONFIG._parse_fallback_urls(
+        {"fallback_urls": mirror, "branch": 123}
+    ) == [
+        "https://mirror.example/owner/repo/raw/branch/main/patches-list.json"
+    ]
+
+
+def test_parse_repo_info_rejects_unsafe_primary_components():
+    """The primary URL gets the same validation as the experimental one."""
+    parse = AUTO_CONFIG._parse_repo_info
+    assert parse("x", {"repo_url": "owner/repo", "branch": "dev?x=1"}, ".")[1] == ""
+    assert parse(
+        "x", {"repo_url": "owner/repo", "file_path": "../x.json"}, "."
+    )[1] == ""
+    # Non-string repo_url fails closed instead of raising AttributeError.
+    assert parse("x", {"repo_url": 123}, ".") == (
+        None, None, False, None, None, [], []
+    )
+    # Non-string branch defaults to "main" rather than becoming "True".
+    assert parse("x", {"repo_url": "owner/repo", "branch": True}, ".")[1] == (
+        "https://raw.githubusercontent.com/owner/repo/main/patches-list.json"
+    )
+    # A non-list aggregate_repos degrades to no URLs, never char iteration.
+    assert parse("x", {"aggregate_repos": "owner/repo"}, ".")[1] == []
+    assert parse(
+        "x", {"aggregate_repos": ["owner/repo", 5, ""]}, "."
+    )[1] == [
+        "https://raw.githubusercontent.com/owner/repo/main/patches-list.json"
+    ]
+
+
+def test_non_string_versions_are_treated_as_missing():
+    """Numeric/boolean versions are malformed data, never coerced pins."""
+    empty_key = AUTO_CONFIG._get_target_sort_key({"version": ""})
+    for bad_version in (123, 1.5, True):
+        assert AUTO_CONFIG._get_target_sort_key(
+            {"version": bad_version}
+        ) == empty_key
+        assert AUTO_CONFIG._parse_version_key(
+            bad_version
+        ) == AUTO_CONFIG._parse_version_key("")
+    # _update_app_version must neither crash nor pin a coerced version.
+    cfg = {"stable": ["1.0"]}
+    pkg_info = {
+        "latest_target": {"version": 2},
+        "latest_experimental": {"version": True},
+    }
+    assert AUTO_CONFIG._update_app_version("app", cfg, pkg_info) is False
+    assert cfg == {"stable": ["1.0"]}
+    # A valid stable still updates while a boolean beta is ignored.
+    cfg = {"stable": ["1.0"]}
+    pkg_info = {
+        "latest_target": {"version": "2.0"},
+        "latest_experimental": {"version": True},
+    }
+    assert AUTO_CONFIG._update_app_version("app", cfg, pkg_info) is True
+    assert cfg["stable"] == ["2.0"]
+    assert "beta" not in cfg
+    # New-app building falls back to "Any"/no beta for non-string versions.
+    new_cfg = AUTO_CONFIG._build_new_app_config({
+        "package": "com.example.app",
+        "name": "Example",
+        "latest_target": {"version": 42},
+        "latest_experimental": {"version": True},
+        "patches": {},
+    })
+    assert new_cfg["stable"] == ["Any"]
+    assert new_cfg["beta"] == []
+
+
+def test_process_ecosystem_tolerates_missing_optional_keys(monkeypatch, tmp_path):
+    """Missing release_patches/fallback keys degrade, never KeyError."""
+    config_path = tmp_path / "kveld9.json"
+    config_path.write_text("{}", encoding="utf-8")
+    calls = []
+
+    def fake_fetch(url, **_kwargs):
+        calls.append(url)
+        return {"patches": []}
+
+    monkeypatch.setattr(AUTO_CONFIG, "fetch_patches_list", fake_fetch)
+    primary = "https://raw.githubusercontent.com/owner/repo/main/patches-list.json"
+    assert AUTO_CONFIG._process_ecosystem(
+        str(config_path), {"url": primary}
+    ) == ({"patches": []}, None)
+    assert calls == [primary]
+    # No primary URL at all: skip cleanly without fetching anything.
+    assert AUTO_CONFIG._process_ecosystem(str(config_path), {}) is None
+    assert AUTO_CONFIG._process_ecosystem(
+        str(config_path), {"url": 123}
+    ) is None
+    assert calls == [primary]
+
+
+def test_extract_pkg_data_uses_strict_experimental_flag():
+    """Primary bucketing shares _target_is_experimental with the dev merge."""
+    payload = {
+        "patches": [{
+            "name": "Example patch",
+            "default": True,
+            "compatiblePackages": [{
+                "packageName": "com.example.app",
+                "name": "Example",
+                "targets": [
+                    {"version": "1.0.0", "isExperimental": "false"},
+                    {
+                        "version": "2.0.0",
+                        "isExperimental": None,
+                        "experimental": True,
+                    },
+                ],
+            }],
+        }]
+    }
+    info = AUTO_CONFIG._extract_pkg_data(payload)["com.example.app"]
+    # The truthy string "false" is a stable target, not experimental...
+    assert info["latest_target"]["version"] == "1.0.0"
+    # ...and the null flag falls back to the legacy experimental key.
+    assert info["latest_experimental"]["version"] == "2.0.0"
+
+
+def test_experimental_targets_skip_non_string_versions():
+    """Numeric/boolean dev versions can never become beta pins."""
+    payload = {
+        "patches": [{
+            "name": "Example patch",
+            "compatiblePackages": [{
+                "packageName": "com.example.app",
+                "targets": [
+                    {"version": 999, "isExperimental": True},
+                    {"version": True, "isExperimental": True},
+                    {"version": "3.0.0", "isExperimental": True},
+                ],
+            }],
+        }]
+    }
+    best = AUTO_CONFIG._experimental_targets_by_package(payload)
+    assert best["com.example.app"]["version"] == "3.0.0"
+
+
 def _exp_patch(pkg, version, experimental=True):
     """Builds a minimal patch carrying one target for merge tests."""
     return {

@@ -116,6 +116,33 @@ def _find_repo_map(script_dir, repo_root):
     return next((p for p in candidates if os.path.exists(p)), None)
 
 
+def _unsafe_url_segment(value):
+    """Returns True when a URL path component is unsafe to interpolate."""
+    return (
+        any(not ch.isprintable() or ch.isspace() for ch in value)
+        or any(ch in value for ch in ("?", "#", "\\", "%"))
+        or any(seg in ("", ".", "..") for seg in value.split("/"))
+    )
+
+
+def _clean_url_component(value, default=""):
+    """Returns a stripped URL path component, or None when unsafe.
+
+    Non-string and empty values fall back to ``default`` instead of
+    being str()-coerced into bogus segments (``True`` -> ``"True"``,
+    ``123`` -> ``"123"``); unsafe strings return None so callers can
+    refuse the expansion rather than interpolating them raw. Every
+    branch/file_path interpolation -- primary, fallback mirrors, and
+    the experimental branch -- goes through this one helper.
+    """
+    if not isinstance(value, str):
+        return default
+    cleaned = value.strip().strip("/")
+    if not cleaned:
+        return default
+    return None if _unsafe_url_segment(cleaned) else cleaned
+
+
 def _repo_raw_url(repo_url, branch, file_path):
     """Expands a repository URL into a raw patches-list URL.
 
@@ -123,8 +150,11 @@ def _repo_raw_url(repo_url, branch, file_path):
     expanded for the forge in use, so a mirror only needs its normal
     repository address. Adding a new mirror therefore never requires
     editing this script, and a forge with a different layout can always
-    supply a full raw URL.
+    supply a full raw URL. Non-string repository URLs and unsafe
+    branch/file_path components expand to "" so callers fail closed.
     """
+    if not isinstance(repo_url, str):
+        return ""
     repo_url = repo_url.strip().rstrip("/")
     if not repo_url:
         return ""
@@ -138,8 +168,10 @@ def _repo_raw_url(repo_url, branch, file_path):
     if "/raw/" in path_lower or "/-/raw/" in path_lower:
         return repo_url
 
-    branch = str(branch or "main").strip("/")
-    file_path = str(file_path or "patches-list.json").strip("/")
+    branch = _clean_url_component(branch, "main")
+    file_path = _clean_url_component(file_path, "patches-list.json")
+    if branch is None or file_path is None:
+        return ""
 
     if not parsed.scheme:
         # Bare GitHub shorthand such as "owner/repo".
@@ -155,15 +187,6 @@ def _repo_raw_url(repo_url, branch, file_path):
     return f"{repo_url}/raw/branch/{branch}/{file_path}"
 
 
-def _unsafe_url_segment(value):
-    """Returns True when a URL path component is unsafe to interpolate."""
-    return (
-        any(not ch.isprintable() or ch.isspace() for ch in value)
-        or any(ch in value for ch in ("?", "#", "\\", "%"))
-        or any(seg in ("", ".", "..") for seg in value.split("/"))
-    )
-
-
 def _parse_experimental_url(info):
     """Returns the expanded experimental-branch URL, or None.
 
@@ -176,26 +199,20 @@ def _parse_experimental_url(info):
     raw_repo_url = info.get("repo_url")
     repo_url = raw_repo_url.strip() if isinstance(raw_repo_url, str) else ""
     raw_branch = info.get("experimental_branch")
-    if not isinstance(raw_branch, str):
-        return None
-    branch = raw_branch.strip().strip("/")
-    if not repo_url or not branch:
-        return None
-    if _unsafe_url_segment(branch):
+    branch = _clean_url_component(raw_branch)
+    if branch is None:
         print(
-            f"  -> Ignoring unsafe experimental_branch {branch!r} "
+            f"  -> Ignoring unsafe experimental_branch {raw_branch!r} "
             "for repository URL expansion."
         )
         return None
+    if not repo_url or not branch:
+        return None
     raw_file_path = info.get("file_path")
-    file_path = (
-        raw_file_path.strip()
-        if isinstance(raw_file_path, str)
-        else ""
-    ) or "patches-list.json"
-    if _unsafe_url_segment(file_path):
+    file_path = _clean_url_component(raw_file_path, "patches-list.json")
+    if file_path is None:
         print(
-            f"  -> Ignoring unsafe file_path {file_path!r} "
+            f"  -> Ignoring unsafe file_path {raw_file_path!r} "
             "for experimental URL expansion."
         )
         return None
@@ -213,19 +230,29 @@ def _parse_fallback_urls(info, branch_override=None):
         raw_urls = [raw_urls]
     if not isinstance(raw_urls, list):
         return []
-    branch = branch_override if branch_override is not None else info.get("branch", "main")
-    raw_file_path = info.get("file_path")
-    file_path = (
-        raw_file_path.strip()
-        if isinstance(raw_file_path, str)
-        else ""
-    ) or "patches-list.json"
-    return [
-        _repo_raw_url(url, branch, file_path)
-        for url in raw_urls
-        if isinstance(url, str)
-        and url.strip().startswith(("https://", "http://"))
-    ]
+    if branch_override is not None:
+        branch = _clean_url_component(branch_override)
+        if not branch:
+            return []
+    else:
+        branch = _clean_url_component(info.get("branch"), "main")
+        if branch is None:
+            return []
+    file_path = _clean_url_component(
+        info.get("file_path"), "patches-list.json"
+    )
+    if file_path is None:
+        return []
+    mirrors = []
+    for url in raw_urls:
+        if not isinstance(url, str):
+            continue
+        if not url.strip().startswith(("https://", "http://")):
+            continue
+        expanded = _repo_raw_url(url, branch, file_path)
+        if expanded:
+            mirrors.append(expanded)
+    return mirrors
 
 
 def _parse_repo_info(name, info, repo_root):
@@ -239,21 +266,41 @@ def _parse_repo_info(name, info, repo_root):
     ignore_patches = info.get("ignore_patches", [])
 
     if "aggregate_repos" in info:
-        urls = [
-            _repo_raw_url(repo, "main", "patches-list.json")
-            for repo in info["aggregate_repos"]
-        ]
+        raw_repos = info.get("aggregate_repos")
+        urls = []
+        if isinstance(raw_repos, list):
+            for repo in raw_repos:
+                if not isinstance(repo, str):
+                    continue
+                expanded = _repo_raw_url(repo, "main", "patches-list.json")
+                if expanded:
+                    urls.append(expanded)
+        else:
+            print(
+                f"  -> Ignoring invalid 'aggregate_repos' list for "
+                f"ecosystem {name!r}."
+            )
         return (
             abs_config_path, urls, release_patches, target_package, target_name,
             ignore_packages, ignore_patches
         )
 
     repo_url = info.get("repo_url")
-    if not repo_url:
+    if not isinstance(repo_url, str) or not repo_url.strip():
         return None, None, False, None, None, [], []
 
-    branch = info.get("branch", "main")
-    file_path = info.get("file_path", "patches-list.json")
+    branch = _clean_url_component(info.get("branch"), "main")
+    file_path = _clean_url_component(
+        info.get("file_path"), "patches-list.json"
+    )
+    if branch is None or file_path is None:
+        print(
+            f"  -> Ignoring unsafe branch/file_path for ecosystem {name!r}."
+        )
+        return (
+            abs_config_path, "", release_patches, target_package, target_name,
+            ignore_packages, ignore_patches
+        )
     url = _repo_raw_url(repo_url, branch, file_path)
     return (
         abs_config_path, url, release_patches, target_package, target_name,
@@ -277,11 +324,9 @@ def load_ecosystems():
                 parsed = _parse_repo_info(name, info, repo_root)
                 abs_path, url, is_rel, tgt_pkg, tgt_name, ignore_pkgs, ignore_pts = parsed
                 if abs_path and url:
-                    raw_branch = info.get("experimental_branch")
                     branch_value = (
-                        raw_branch.strip().strip("/")
-                        if isinstance(raw_branch, str)
-                        else ""
+                        _clean_url_component(info.get("experimental_branch"))
+                        or ""
                     )
                     ecosystems[abs_path] = {
                         "url": url,
@@ -290,7 +335,6 @@ def load_ecosystems():
                         "experimental_fallback_urls": (
                             _parse_fallback_urls(info, branch_value)
                             if branch_value
-                            and not _unsafe_url_segment(branch_value)
                             else []
                         ),
                         "release_patches": is_rel,
@@ -451,9 +495,19 @@ def _normalize_vcodes(raw_vcodes):
     return {}
 
 
+def _strict_version_text(value):
+    """Returns version text only when ``value`` is an actual string.
+
+    Upstream JSON should always carry string versions; numbers and
+    booleans are malformed data, not versions to str()-coerce into
+    pins like "True"/"123" or into ``_parse_version_key`` crashes.
+    """
+    return value.strip() if isinstance(value, str) else ""
+
+
 def _parse_version_key(ver_str):
     """Parse version string sorting stable releases above pre-release tags."""
-    cleaned = ver_str.strip().lstrip("vV")
+    cleaned = _strict_version_text(ver_str).lstrip("vV")
     ver_match = VERSION_SPLIT_RE.match(cleaned)
     if ver_match:
         base_part, suffix = ver_match.group(1), ver_match.group(2).lower()
@@ -484,7 +538,7 @@ def _get_target_sort_key(target):
         raw_values = ()
     codes = [int(v) for v in raw_values if str(v).isdecimal()]
     highest_code = max(codes) if codes else -1
-    ver_str = str(target.get("version") or "")
+    ver_str = _strict_version_text(target.get("version"))
     return (_parse_version_key(ver_str), highest_code)
 
 
@@ -554,7 +608,7 @@ def _process_package(pkg_data, pkg, patch_name, default_enabled, patch_options):
     for target in pkg.get("targets") or []:
         if not isinstance(target, dict):
             continue
-        is_exp = target.get("isExperimental", target.get("experimental", False))
+        is_exp = _target_is_experimental(target)
         bucket = "all_targets_experimental" if is_exp else "all_targets"
         if target not in entry[bucket]:
             entry[bucket].append(target)
@@ -819,19 +873,19 @@ def _update_app_version(app_key, app_cfg, pkg_info):
     latest = pkg_info.get("latest_target")
     if not latest:
         return changed
-    new_version = latest.get("version")
+    new_version = _strict_version_text(latest.get("version"))
     if not new_version:
         return changed
 
     latest_codes = latest.get("versionCodes")
     new_vcodes = _normalize_vcodes(latest_codes)
-    target_list = [str(new_version)]
+    target_list = [new_version]
 
     old_stable = app_cfg.get("stable", [])
     old_version = (
-        str(old_stable[0])
+        _strict_version_text(old_stable[0])
         if isinstance(old_stable, list) and old_stable
-        else None
+        else ""
     )
     if old_version and _parse_version_key(old_version) > _parse_version_key(new_version):
         if app_cfg.get("allow_downgrade"):
@@ -849,7 +903,9 @@ def _update_app_version(app_key, app_cfg, pkg_info):
         changed = True
 
     latest_experimental = pkg_info.get("latest_experimental") or {}
-    experimental_version = str(latest_experimental.get("version") or "").strip()
+    experimental_version = _strict_version_text(
+        latest_experimental.get("version")
+    )
     if experimental_version and app_cfg.get("beta") != [experimental_version]:
         print(
             f"    -> Updating beta version of '{app_key}' to"
@@ -917,10 +973,10 @@ def _unique_app_key(pkg_info, taken_keys):
 def _build_new_app_config(pkg_info):
     """Builds a fresh app config entry from upstream pkg metadata."""
     latest = pkg_info.get("latest_target") or {}
-    version = str(latest.get("version") or "").strip()
+    version = _strict_version_text(latest.get("version"))
     vcodes = _normalize_vcodes(latest.get("versionCodes"))
     experimental = pkg_info.get("latest_experimental") or {}
-    experimental_version = str(experimental.get("version") or "").strip()
+    experimental_version = _strict_version_text(experimental.get("version"))
     patch_options = pkg_info.get("patch_options") or {}
     options = {}
     for name, val in sorted(pkg_info["patches"].items()):
@@ -1028,7 +1084,7 @@ def _process_existing_apps(
         if not new_key:
             print(f"    -> Skipping new package {pkg_name}: could not derive a unique app key.")
             continue
-        concrete_version = bool(str(latest.get("version") or "").strip())
+        concrete_version = bool(_strict_version_text(latest.get("version")))
         print(f"    -> Adding new app '{new_key}' for {pkg_name} (enabled default: {concrete_version}).")
         new_cfg = _build_new_app_config(pkg_info)
         app_configs[new_key] = new_cfg
@@ -1700,9 +1756,11 @@ def _target_is_experimental(target):
 
     Only a literal ``True`` counts: ``isExperimental`` may be present
     with a JSON null, in which case fall back to the legacy
-    ``experimental`` key exactly like ``_process_package`` does with
-    ``target.get(...)`` -- a truthy string like ``"false"`` must
-    never be mistaken for an experimental target.
+    ``experimental`` key -- a truthy string like ``"false"`` must
+    never be mistaken for an experimental target. This single helper
+    classifies targets for both ``_process_package`` (primary
+    bucketing) and ``_experimental_targets_by_package`` (dev merge),
+    so the two paths can never disagree.
     """
     explicit = target.get("isExperimental")
     if explicit is not None:
@@ -1739,9 +1797,10 @@ def _experimental_targets_by_package(patches_data, ignore_patches=None):
             for target in targets:
                 if not isinstance(target, dict):
                     continue
-                if not str(target.get("version") or "").strip():
-                    # A versionless experimental entry cannot pin a
-                    # beta; sorting would silently treat it as lowest.
+                if not _strict_version_text(target.get("version")):
+                    # A versionless (or non-string-version) experimental
+                    # entry cannot pin a beta; sorting would silently
+                    # treat it as lowest.
                     continue
                 if not _target_is_experimental(target):
                     continue
@@ -1795,11 +1854,12 @@ def _fetch_experimental_payload(ecosystem_info):
     sync is never blocked by the experimental branch.
     """
     experimental_url = ecosystem_info.get("experimental_url")
-    if not experimental_url:
+    if not isinstance(experimental_url, str) or not experimental_url.strip():
         return None
+    mirrors = ecosystem_info.get("experimental_fallback_urls")
     urls = [
         experimental_url,
-        *(ecosystem_info.get("experimental_fallback_urls") or []),
+        *(mirrors if isinstance(mirrors, list) else []),
     ]
     kwargs = {
         "release_patches": False,
@@ -1846,8 +1906,16 @@ def _process_ecosystem(config_path, ecosystem_info):
         print(f"Skipping '{config_path}': Config file not found in the repository.")
         return None
 
+    primary_url = ecosystem_info.get("url")
+    if not isinstance(primary_url, str) or not primary_url.strip():
+        print(
+            f"Skipping '{config_path}': No primary source URL configured."
+        )
+        return None
     fallback_urls = ecosystem_info.get("fallback_urls") or []
-    urls = [ecosystem_info["url"], *fallback_urls]
+    if not isinstance(fallback_urls, list):
+        fallback_urls = []
+    urls = [primary_url, *fallback_urls]
 
     for index, url in enumerate(urls):
         if index:
@@ -1857,7 +1925,7 @@ def _process_ecosystem(config_path, ecosystem_info):
             )
         stable_data = fetch_patches_list(
             url,
-            release_patches=ecosystem_info["release_patches"],
+            release_patches=bool(ecosystem_info.get("release_patches", False)),
             target_package=ecosystem_info.get("target_package"),
             target_name=ecosystem_info.get("target_name"),
         )
