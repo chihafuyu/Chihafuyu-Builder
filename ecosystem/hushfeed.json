@@ -186,7 +186,8 @@
                         "options": {
                             "auto_advance": false,
                             "auto_advance_hide_panel_action": false,
-                            "auto_advance_search": false
+                            "auto_advance_search": false,
+                            "auto_scroll_in_menu": false
                         }
                     },
                     "Block author button": {
@@ -225,7 +226,8 @@
                         "enabled": true,
                         "options": {
                             "hide_live_bubble": false,
-                            "hide_wind_down_screens": false
+                            "hide_wind_down_screens": false,
+                            "hide_every_popup": false
                         }
                     },
                     "Camera and microphone indicator": {
@@ -276,7 +278,8 @@
                             "share_any_comment": false,
                             "remember_comments_expanded": false,
                             "hide_comment_like_button": false,
-                            "hide_comment_bar": false
+                            "hide_comment_bar": false,
+                            "hide_comment_to_post_prompt": false
                         }
                     },
                     "Confirm feed interactions": {
@@ -288,7 +291,8 @@
                             "confirm_story_like": false,
                             "confirm_quick_repost": false,
                             "count_likes_follows": false,
-                            "ask_before_actions": false
+                            "ask_before_actions": false,
+                            "count_comments": false
                         }
                     },
                     "Copy bio and IDs": {
@@ -588,7 +592,9 @@
                             "hide_inbox_contacts": false,
                             "hide_inbox_thoughts": false,
                             "hide_inbox_email_banner": false,
-                            "hide_story_upload_card": false
+                            "hide_story_upload_card": false,
+                            "hide_chat_tips": false,
+                            "hide_chat_action_bar": false
                         }
                     },
                     "Hide inbox stories": {
@@ -697,7 +703,9 @@
                             "glass_sheets": false,
                             "hide_quick_comment_bar": false,
                             "glass_edge_light": false,
-                            "glass_bar_motion": false
+                            "glass_bar_motion": false,
+                            "wide_feed_music": false,
+                            "only_full_videos_under_bars": false
                         }
                     },
                     "Hold-and-slide 2x lock": {
@@ -969,7 +977,10 @@
                             "notices_at_top": false,
                             "notice_blur": false,
                             "animated_text_comments": false,
-                            "animated_text_counts": false
+                            "animated_text_counts": false,
+                            "settings_category_grid": false,
+                            "settings_descriptions_under_titles": false,
+                            "vehicle_motion_cues": false
                         }
                     },
                     "Share sheet tools": {
@@ -999,7 +1010,8 @@
                             "country_date_under_caption": false,
                             "show_author_handle": false,
                             "country_date_shadow": false,
-                            "region_flag_with_code": false
+                            "region_flag_with_code": false,
+                            "country_date_fold_country": false
                         }
                     },
                     "Show commenter handle and region": {
@@ -1327,7 +1339,10 @@
                             "notices_at_top": false,
                             "notice_blur": false,
                             "animated_text_comments": false,
-                            "animated_text_counts": false
+                            "animated_text_counts": false,
+                            "settings_category_grid": false,
+                            "settings_descriptions_under_titles": false,
+                            "vehicle_motion_cues": false
                         }
                     },
                     "Trust user certificates": {
@@ -1382,7 +1397,8 @@
                             "country_date_under_caption": false,
                             "country_date_shadow": false,
                             "show_author_handle": false,
-                            "region_flag_with_code": false
+                            "region_flag_with_code": false,
+                            "country_date_fold_country": false
                         }
                     },
                     "Dark mode": {
@@ -1517,7 +1533,9 @@
                             "hide_location_labels": false,
                             "hide_creation_tags": false,
                             "hide_live_entrance": false,
-                            "glass_bar_motion": false
+                            "glass_bar_motion": false,
+                            "wide_feed_music": false,
+                            "only_full_videos_under_bars": false
                         }
                     }
                 },

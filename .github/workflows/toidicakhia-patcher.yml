@@ -34,6 +34,11 @@ name: 🐉 Toidicakhia Ecosystem Patcher
         required: true
         type: boolean
         default: true
+      app_scientific_calculator_991:
+        description: 'Patch scientific-calculator-991'
+        required: true
+        type: boolean
+        default: true
       app_terabox:
         description: 'Patch terabox'
         required: true
@@ -145,6 +150,7 @@ jobs:
       APP_LOCKET_WIDGET: ${{ inputs.app_locket_widget }}
       APP_NETMONSTER: ${{ inputs.app_netmonster }}
       APP_PROXYMAN: ${{ inputs.app_proxyman }}
+      APP_SCIENTIFIC_CALCULATOR_991: ${{ inputs.app_scientific_calculator_991 }}
       APP_TERABOX: ${{ inputs.app_terabox }}
       APP_UNIVERSAL_COPY: ${{ inputs.app_universal_copy }}
       APP_VTVGO: ${{ inputs.app_vtvgo }}
@@ -173,6 +179,9 @@ jobs:
           fi
           if [[ "$APP_PROXYMAN" == "true" ]]; then
             LIST="$LIST,proxyman"
+          fi
+          if [[ "$APP_SCIENTIFIC_CALCULATOR_991" == "true" ]]; then
+            LIST="$LIST,scientific-calculator-991"
           fi
           if [[ "$APP_TERABOX" == "true" ]]; then
             LIST="$LIST,terabox"

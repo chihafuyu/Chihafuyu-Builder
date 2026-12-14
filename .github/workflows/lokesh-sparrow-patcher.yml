@@ -19,6 +19,11 @@ name: 🔗 Lokesh-Sparrow Ecosystem Patcher
         required: true
         type: boolean
         default: false
+      app_cricbuzz:
+        description: 'Patch cricbuzz'
+        required: true
+        type: boolean
+        default: true
       app_doc_scanner:
         description: 'Patch doc-scanner'
         required: true
@@ -147,6 +152,7 @@ jobs:
       APP_1DM: ${{ inputs.app_1dm }}
       APP_ADM: ${{ inputs.app_adm }}
       APP_CHATGPT: ${{ inputs.app_chatgpt }}
+      APP_CRICBUZZ: ${{ inputs.app_cricbuzz }}
       APP_DOC_SCANNER: ${{ inputs.app_doc_scanner }}
       APP_GBOARD: ${{ inputs.app_gboard }}
       APP_GOOGLE_PHOTOS: ${{ inputs.app_google_photos }}
@@ -170,6 +176,9 @@ jobs:
           fi
           if [[ "$APP_CHATGPT" == "true" ]]; then
             LIST="$LIST,chatgpt"
+          fi
+          if [[ "$APP_CRICBUZZ" == "true" ]]; then
+            LIST="$LIST,cricbuzz"
           fi
           if [[ "$APP_DOC_SCANNER" == "true" ]]; then
             LIST="$LIST,doc-scanner"

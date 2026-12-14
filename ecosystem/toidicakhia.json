@@ -49,17 +49,17 @@
                 "package": "com.anetcapture.mock",
                 "search_term": "HTTP Sniffer",
                 "stable": [
-                    "3.0.6-ad_mob"
+                    "3.1.1-ad_mob"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "181",
-                    "armeabi-v7a": "181",
-                    "x86_64": "181",
-                    "x86": "181"
+                    "arm64-v8a": "186",
+                    "armeabi-v7a": "186",
+                    "x86_64": "186",
+                    "x86": "186"
                 },
                 "force_bundle": true
             },
@@ -67,7 +67,7 @@
                 "package": "com.locket.Locket",
                 "search_term": "Locket Widget",
                 "stable": [
-                    "2.2.0"
+                    "2.4.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -102,13 +102,37 @@
                     },
                     "Widget refresh interval": {
                         "enabled": false
+                    },
+                    "App biometric lock": {
+                        "enabled": false
+                    },
+                    "Auto-save sent moments": {
+                        "enabled": false
+                    },
+                    "Custom quick reactions": {
+                        "enabled": false
+                    },
+                    "Disable Play Store auto-updates": {
+                        "enabled": false
+                    },
+                    "Flashlight toggle": {
+                        "enabled": false
+                    },
+                    "Notification privacy shield": {
+                        "enabled": false
+                    },
+                    "Upload size debug": {
+                        "enabled": false
+                    },
+                    "Volume key zoom": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "661",
-                    "armeabi-v7a": "661",
-                    "x86_64": "661",
-                    "x86": "661"
+                    "arm64-v8a": "676",
+                    "armeabi-v7a": "676",
+                    "x86_64": "676",
+                    "x86": "676"
                 },
                 "force_bundle": true
             },
@@ -116,17 +140,17 @@
                 "package": "cz.mroczis.netmonster",
                 "search_term": "NetMonster",
                 "stable": [
-                    "5.4.0"
+                    "5.5.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "287",
-                    "armeabi-v7a": "287",
-                    "x86_64": "287",
-                    "x86": "287"
+                    "arm64-v8a": "289",
+                    "armeabi-v7a": "289",
+                    "x86_64": "289",
+                    "x86": "289"
                 },
                 "force_bundle": true
             },
@@ -145,6 +169,24 @@
                     "armeabi-v7a": "70",
                     "x86_64": "70",
                     "x86": "70"
+                },
+                "force_bundle": true
+            },
+            "scientific-calculator-991": {
+                "package": "advanced.scientific.calculator.calc991.plus",
+                "search_term": "Scientific Calculator 991+",
+                "stable": [
+                    "7.7.8.345"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "20261210",
+                    "armeabi-v7a": "20261210",
+                    "x86_64": "20261210",
+                    "x86": "20261210"
                 },
                 "force_bundle": true
             },
@@ -192,7 +234,7 @@
                 "package": "vn.vtv.vtvgo",
                 "search_term": "VTVGo",
                 "stable": [
-                    "12.12.01"
+                    "12.12.10"
                 ],
                 "beta": [],
                 "strip": true,
@@ -203,13 +245,22 @@
                     },
                     "Trust user certificates": {
                         "enabled": false
+                    },
+                    "Bypass forced updates": {
+                        "enabled": false
+                    },
+                    "Disable Play Store auto-updates": {
+                        "enabled": false
+                    },
+                    "Remove phone-state and legacy storage permissions": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "260941",
-                    "armeabi-v7a": "260941",
-                    "x86_64": "260941",
-                    "x86": "260941"
+                    "arm64-v8a": "260946",
+                    "armeabi-v7a": "260946",
+                    "x86_64": "260946",
+                    "x86": "260946"
                 },
                 "force_bundle": true
             },

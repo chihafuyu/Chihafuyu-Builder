@@ -5,7 +5,7 @@
                 "package": "com.facebook.orca",
                 "search_term": "Messenger",
                 "stable": [
-                    "588.1.0.66.98"
+                    "590.0.0.61.199"
                 ],
                 "force_bundle": false,
                 "strip": true,

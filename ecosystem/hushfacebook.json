@@ -5,11 +5,11 @@
                 "package": "com.facebook.katana",
                 "search_term": "Facebook",
                 "stable": [
-                    "589.0.0.103.55"
+                    "590.1.0.55.111"
                 ],
                 "version_codes": {
-                    "arm64-v8a": "707827137",
-                    "armeabi-v7a": "707827136"
+                    "arm64-v8a": "708024990",
+                    "armeabi-v7a": "708024989"
                 },
                 "force_bundle": true,
                 "strip": true,
@@ -30,6 +30,21 @@
                     "Clone install under another package name": {
                         "enabled": false
                     }
+                }
+            },
+            "facebook-lite": {
+                "package": "com.facebook.lite",
+                "search_term": "Facebook Lite",
+                "stable": [
+                    "542.0.0.7.103"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "517801948",
+                    "armeabi-v7a": "517801963"
                 }
             }
         }
