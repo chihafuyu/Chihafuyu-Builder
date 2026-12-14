@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-# Test modules legitimately exercise private helpers; production keeps the
-# protected-access check enabled.
-# pylint: disable=protected-access
-
 import importlib
 import importlib.util
 import io

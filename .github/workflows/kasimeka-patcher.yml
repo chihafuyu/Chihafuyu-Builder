@@ -1,9 +1,14 @@
 ---
-name: 📸 Akash-Sriram Ecosystem Patcher
+name: 📸 kasimeka Ecosystem Patcher
 
 "on":
   workflow_dispatch:
     inputs:
+      app_busuu:
+        description: 'Patch busuu'
+        required: true
+        type: boolean
+        default: true
       app_google_photos:
         description: 'Patch google-photos'
         required: true
@@ -84,12 +89,16 @@ jobs:
     outputs:
       selected: ${{ steps.build-list.outputs.apps }}
     env:
+      APP_BUSUU: ${{ inputs.app_busuu }}
       APP_GOOGLE_PHOTOS: ${{ inputs.app_google_photos }}
     steps:
       - id: build-list
         run: |
           set -euo pipefail
           LIST=""
+          if [[ "$APP_BUSUU" == "true" ]]; then
+            LIST="$LIST,busuu"
+          fi
           if [[ "$APP_GOOGLE_PHOTOS" == "true" ]]; then
             LIST="$LIST,google-photos"
           fi
@@ -130,7 +139,7 @@ jobs:
       HF_DATASET_ID: ${{ secrets.HF_DATASET_ID }}
       HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}
     with:
-      ecosystem: "Akash-Sriram"
+      ecosystem: "kasimeka"
       apps: ${{ needs.prepare-apps.outputs.selected }}
       architecture: ${{ inputs.architecture }}
       version_selection: ${{ inputs.version_selection }}
@@ -140,9 +149,9 @@ jobs:
       continue_on_error: ${{ inputs.continue_on_error }}
       cli_track: ${{ inputs.cli_track }}
       patches_track: ${{ inputs.patches_track }}
-      repo_url: "Akash-Sriram/morphe-google-photos"
-      custom_patch_filename: "akash-sriram-custom.mpp"
+      repo_url: "kasimeka/morphe-patches"
+      custom_patch_filename: "kasimeka-custom.mpp"
       upload_github_release: ${{ inputs.upload_github_release }}
       upload_huggingface: ${{ inputs.upload_huggingface }}
       send_to_telegram: ${{ inputs.send_to_telegram }}
-      release_tag_prefix: "Akash-Sriram"
+      release_tag_prefix: "kasimeka"

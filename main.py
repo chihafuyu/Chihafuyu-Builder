@@ -204,7 +204,7 @@ def download_apk(ctx: Context, args: Any) -> str | None:
             with AVAILABLE_SCRAPERS[src_name]() as scraper_instance:
                 path = scraper_instance.scrape(ctx)
                 return _finalize_download(ctx, path) if path else None
-        except Exception as err:  # pylint: disable=broad-exception-caught
+        except Exception as err:
             # A crashing tier (including its constructor, e.g. a broken
             # FlareSolverr session) must not abort the remaining
             # fallback sources for this app.

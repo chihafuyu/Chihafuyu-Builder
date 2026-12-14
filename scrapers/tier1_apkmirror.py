@@ -95,7 +95,7 @@ def _make_dummy_response(status_code: int, text: str, url: str) -> requests.Resp
     """Constructs a real requests.Response object for FlareSolverr HTML returns."""
     res = requests.Response()
     res.status_code = status_code
-    res._content = text.encode("utf-8")  # pylint: disable=protected-access
+    res._content = text.encode("utf-8")
     res.url = url
     return res
 

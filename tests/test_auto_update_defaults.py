@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 # Test modules legitimately exercise internal helpers cleanly.
-# pylint: disable=protected-access
 
 import importlib.util
 import json

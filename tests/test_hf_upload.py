@@ -4,7 +4,6 @@ from __future__ import annotations
 
 # The uploader is exercised through its public main() entry point with the
 # HuggingFace client replaced by an in-memory fake.
-# pylint: disable=protected-access
 
 import importlib.util
 import sys

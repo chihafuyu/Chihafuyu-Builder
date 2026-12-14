@@ -1,0 +1,35 @@
+{
+    "kasimeka": {
+        "apps": {
+            "busuu": {
+                "package": "com.busuu.android.enc",
+                "search_term": "Busuu",
+                "stable": [
+                    "32.44.1(1717099)"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
+            },
+            "google-photos": {
+                "package": "com.google.android.apps.photos",
+                "search_term": "Google Photos",
+                "stable": [
+                    "8.3.0.1032258758"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Custom branding": {
+                        "enabled": false
+                    },
+                    "Timeline folder filter": {
+                        "enabled": false
+                    }
+                }
+            }
+        }
+    }
+}
