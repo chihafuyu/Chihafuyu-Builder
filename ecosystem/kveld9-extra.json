@@ -62,7 +62,7 @@
                 "package": "com.instagram.android",
                 "search_term": "Instagram",
                 "stable": [
-                    "456.0.0.53.78"
+                    "458.0.0.58.163"
                 ],
                 "beta": [],
                 "strip": true,
@@ -150,7 +150,7 @@
                 "package": "eu.darken.sdmse",
                 "search_term": "SD Maid SE",
                 "stable": [
-                    "2.2.3-rc0"
+                    "2.3.0-rc0"
                 ],
                 "beta": [],
                 "strip": true,

@@ -33,7 +33,7 @@
                 "package": "com.openai.chatgpt",
                 "search_term": "ChatGPT",
                 "stable": [
-                    "1.2026.335"
+                    "1.2026.342"
                 ],
                 "beta": [],
                 "strip": true,
@@ -56,6 +56,17 @@
                     }
                 },
                 "force_bundle": true
+            },
+            "cricbuzz": {
+                "package": "com.cricbuzz.android",
+                "search_term": "Cricbuzz",
+                "stable": [
+                    "16.12.00"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {}
             },
             "doc-scanner": {
                 "package": "com.cv.docscanner",
@@ -96,7 +107,7 @@
                 "package": "com.google.android.apps.photos",
                 "search_term": "Google Photos",
                 "stable": [
-                    "8.2.1.1030356022"
+                    "8.4.0.1038368332"
                 ],
                 "beta": [],
                 "strip": true,
@@ -127,7 +138,7 @@
                 "package": "com.linkedin.android",
                 "search_term": "LinkedIn",
                 "stable": [
-                    "4.1.1280"
+                    "4.1.1283"
                 ],
                 "beta": [],
                 "strip": true,
@@ -220,6 +231,12 @@
                 "archive_id": "ZeNiX",
                 "options_override": {
                     "GmsCore support (Truecaller)": {
+                        "enabled": false
+                    },
+                    "Hide bottom bar tabs (Truecaller)": {
+                        "enabled": false
+                    },
+                    "Plain caller announcement (Truecaller)": {
                         "enabled": false
                     }
                 },

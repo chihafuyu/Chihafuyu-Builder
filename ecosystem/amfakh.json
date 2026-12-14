@@ -211,7 +211,7 @@
                 "package": "com.github.android",
                 "search_term": "GitHub",
                 "stable": [
-                    "1.287.0"
+                    "1.288.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -219,10 +219,10 @@
                 "options_override": {},
                 "force_bundle": true,
                 "version_codes": {
-                    "arm64-v8a": "958",
-                    "armeabi-v7a": "958",
-                    "x86_64": "958",
-                    "x86": "958"
+                    "arm64-v8a": "959",
+                    "armeabi-v7a": "959",
+                    "x86_64": "959",
+                    "x86": "959"
                 }
             },
             "goodreads": {
@@ -322,7 +322,7 @@
                 "package": "com.linkedin.android",
                 "search_term": "LinkedIn",
                 "stable": [
-                    "4.1.1282.1"
+                    "4.1.1283"
                 ],
                 "beta": [],
                 "strip": true,
@@ -346,10 +346,10 @@
                 },
                 "force_bundle": true,
                 "version_codes": {
-                    "arm64-v8a": "219001",
-                    "armeabi-v7a": "219001",
-                    "x86_64": "219001",
-                    "x86": "219001"
+                    "arm64-v8a": "219100",
+                    "armeabi-v7a": "219100",
+                    "x86_64": "219100",
+                    "x86": "219100"
                 }
             },
             "mazii-japanese-dictionary": {
@@ -435,7 +435,7 @@
                 "package": "com.tuya.smartlife",
                 "search_term": "Smart Life",
                 "stable": [
-                    "7.13.3"
+                    "7.14.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -446,10 +446,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "887",
-                    "armeabi-v7a": "887",
-                    "x86_64": "887",
-                    "x86": "887"
+                    "arm64-v8a": "891",
+                    "armeabi-v7a": "891",
+                    "x86_64": "891",
+                    "x86": "891"
                 },
                 "force_bundle": true
             },
@@ -563,7 +563,7 @@
                 "package": "com.neopawstudio.warunglife",
                 "search_term": "Warung Life Simulator",
                 "stable": [
-                    "1.4.1"
+                    "1.4.2"
                 ],
                 "beta": [],
                 "strip": true,
@@ -574,10 +574,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "60",
-                    "armeabi-v7a": "60",
-                    "x86_64": "60",
-                    "x86": "60"
+                    "arm64-v8a": "64",
+                    "armeabi-v7a": "64",
+                    "x86_64": "64",
+                    "x86": "64"
                 },
                 "force_bundle": true
             },

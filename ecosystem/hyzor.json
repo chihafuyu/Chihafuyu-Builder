@@ -22,17 +22,17 @@
                 "package": "com.calm.android",
                 "search_term": "Calm",
                 "stable": [
-                    "7.6.1"
+                    "7.7.2"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "4120485",
-                    "armeabi-v7a": "4120485",
-                    "x86_64": "4120485",
-                    "x86": "4120485"
+                    "arm64-v8a": "4120489",
+                    "armeabi-v7a": "4120489",
+                    "x86_64": "4120489",
+                    "x86": "4120489"
                 },
                 "force_bundle": true
             },
@@ -40,7 +40,7 @@
                 "package": "com.chess",
                 "search_term": "Chess.com",
                 "stable": [
-                    "4.10.33-googleplay"
+                    "4.10.36-googleplay"
                 ],
                 "beta": [],
                 "strip": true,
@@ -126,7 +126,7 @@
                 "package": "com.teslacoilsw.launcher",
                 "search_term": "Nova Launcher",
                 "stable": [
-                    "90500 (9.0.5)"
+                    "90700 (9.0.7)"
                 ],
                 "beta": [],
                 "strip": true,
@@ -137,27 +137,27 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "90500",
-                    "armeabi-v7a": "90500",
-                    "x86_64": "90500",
-                    "x86": "90500"
+                    "arm64-v8a": "90700",
+                    "armeabi-v7a": "90700",
+                    "x86_64": "90700",
+                    "x86": "90700"
                 }
             },
             "nyt-games": {
                 "package": "com.nytimes.crossword",
                 "search_term": "NYT Games",
                 "stable": [
-                    "6.51.0"
+                    "6.52.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "6428514",
-                    "armeabi-v7a": "6428514",
-                    "x86_64": "6428514",
-                    "x86": "6428514"
+                    "arm64-v8a": "6428639",
+                    "armeabi-v7a": "6428639",
+                    "x86_64": "6428639",
+                    "x86": "6428639"
                 },
                 "force_bundle": true
             },
@@ -165,17 +165,17 @@
                 "package": "com.kevinforeman.nzb360",
                 "search_term": "nzb360",
                 "stable": [
-                    "25.4"
+                    "25.5"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "538",
-                    "armeabi-v7a": "538",
-                    "x86_64": "538",
-                    "x86": "538"
+                    "arm64-v8a": "540",
+                    "armeabi-v7a": "540",
+                    "x86_64": "540",
+                    "x86": "540"
                 }
             },
             "projectivy-launcher": {
@@ -199,7 +199,7 @@
                 "package": "com.urbandroid.sleep",
                 "search_term": "Sleep as Android",
                 "stable": [
-                    "20261125"
+                    "20261206"
                 ],
                 "beta": [],
                 "strip": true,
@@ -210,10 +210,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2311741",
-                    "armeabi-v7a": "2311741",
-                    "x86_64": "2311741",
-                    "x86": "2311741"
+                    "arm64-v8a": "2311760",
+                    "armeabi-v7a": "2311760",
+                    "x86_64": "2311760",
+                    "x86": "2311760"
                 }
             },
             "snorelab": {
@@ -256,34 +256,34 @@
                 "package": "se.hedekonsult.sparkle",
                 "search_term": "Sparkle TV",
                 "stable": [
-                    "2.4.0"
+                    "2.4.1"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "204004",
-                    "armeabi-v7a": "204004",
-                    "x86_64": "204004",
-                    "x86": "204004"
+                    "arm64-v8a": "204011",
+                    "armeabi-v7a": "204011",
+                    "x86_64": "204011",
+                    "x86": "204011"
                 }
             },
             "trakt": {
                 "package": "tv.trakt.trakt",
                 "search_term": "Trakt",
                 "stable": [
-                    "3.31.0"
+                    "3.32.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "456",
-                    "armeabi-v7a": "456",
-                    "x86_64": "456",
-                    "x86": "456"
+                    "arm64-v8a": "457",
+                    "armeabi-v7a": "457",
+                    "x86_64": "457",
+                    "x86": "457"
                 },
                 "force_bundle": true
             }

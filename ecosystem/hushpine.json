@@ -5,7 +5,7 @@
                 "package": "com.ss.android.ttmd.video",
                 "search_term": "PineDrama - Short Dramas",
                 "stable": [
-                    "48.0.4"
+                    "48.2.3"
                 ],
                 "beta": [],
                 "strip": true,
@@ -231,7 +231,8 @@
                             "live_hide_shopping": false,
                             "live_hide_sponsored": false,
                             "live_hide_verified": false,
-                            "hide_ai_cast": false
+                            "hide_ai_cast": false,
+                            "hide_share_guide": false
                         }
                     },
                     "Fit the video to the screen": {
@@ -627,12 +628,6 @@
                     "Hide the risk control CAPTCHA": {
                         "enabled": false
                     },
-                    "Keep unsent messages": {
-                        "enabled": false,
-                        "options": {
-                            "keep_unsent_messages": false
-                        }
-                    },
                     "Long-press controls": {
                         "enabled": true,
                         "options": {
@@ -645,13 +640,19 @@
                         "options": {
                             "stop_video_looping": false
                         }
+                    },
+                    "Clean full screen": {
+                        "enabled": true,
+                        "options": {
+                            "clean_full_screen": false
+                        }
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2024800040",
-                    "armeabi-v7a": "2024800040",
-                    "x86": "2024800040",
-                    "x86_64": "2024800040"
+                    "arm64-v8a": "2024802030",
+                    "armeabi-v7a": "2024802030",
+                    "x86": "2024802030",
+                    "x86_64": "2024802030"
                 },
                 "force_bundle": true
             }
