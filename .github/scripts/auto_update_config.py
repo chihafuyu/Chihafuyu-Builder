@@ -155,25 +155,33 @@ def _repo_raw_url(repo_url, branch, file_path):
     return f"{repo_url}/raw/branch/{branch}/{file_path}"
 
 
+def _unsafe_url_segment(value):
+    """Returns True when a URL path component is unsafe to interpolate."""
+    return (
+        any(not ch.isprintable() or ch.isspace() for ch in value)
+        or any(ch in value for ch in ("?", "#", "\\", "%"))
+        or any(seg in ("", ".", "..") for seg in value.split("/"))
+    )
+
+
 def _parse_experimental_url(info):
     """Returns the expanded experimental-branch URL, or None.
 
     ``experimental_branch`` in repo_map declares a sibling branch of
     the primary repo whose experimental targets feed the beta pin
-    only; the primary branch still owns stable/patches sync.
+    only; the primary branch still owns stable/patches sync. Every
+    config value is type-checked (never str()-coerced) and both the
+    branch and file path pass the same unsafe-segment validation.
     """
-    repo_url = str(info.get("repo_url") or "").strip()
+    raw_repo_url = info.get("repo_url")
+    repo_url = raw_repo_url.strip() if isinstance(raw_repo_url, str) else ""
     raw_branch = info.get("experimental_branch")
     if not isinstance(raw_branch, str):
         return None
     branch = raw_branch.strip().strip("/")
     if not repo_url or not branch:
         return None
-    if (
-        any(not ch.isprintable() or ch.isspace() for ch in branch)
-        or any(ch in branch for ch in ("?", "#", "\\", "%"))
-        or any(seg in ("", ".", "..") for seg in branch.split("/"))
-    ):
+    if _unsafe_url_segment(branch):
         print(
             f"  -> Ignoring unsafe experimental_branch {branch!r} "
             "for repository URL expansion."
@@ -181,20 +189,37 @@ def _parse_experimental_url(info):
         return None
     raw_file_path = info.get("file_path")
     file_path = (
-        str(raw_file_path).strip() if isinstance(raw_file_path, str) else ""
+        raw_file_path.strip()
+        if isinstance(raw_file_path, str)
+        else ""
     ) or "patches-list.json"
+    if _unsafe_url_segment(file_path):
+        print(
+            f"  -> Ignoring unsafe file_path {file_path!r} "
+            "for experimental URL expansion."
+        )
+        return None
     return _repo_raw_url(repo_url, branch, file_path) or None
 
 
-def _parse_fallback_urls(info):
-    """Returns validated, expanded mirror URLs for an ecosystem source."""
+def _parse_fallback_urls(info, branch_override=None):
+    """Returns validated, expanded mirror URLs for an ecosystem source.
+
+    With ``branch_override`` the mirrors expand against that branch
+    instead of the primary one (used for experimental mirrors).
+    """
     raw_urls = info.get("fallback_urls") or []
     if isinstance(raw_urls, str):
         raw_urls = [raw_urls]
     if not isinstance(raw_urls, list):
         return []
-    branch = info.get("branch", "main")
-    file_path = info.get("file_path", "patches-list.json")
+    branch = branch_override if branch_override is not None else info.get("branch", "main")
+    raw_file_path = info.get("file_path")
+    file_path = (
+        raw_file_path.strip()
+        if isinstance(raw_file_path, str)
+        else ""
+    ) or "patches-list.json"
     return [
         _repo_raw_url(url, branch, file_path)
         for url in raw_urls
@@ -252,10 +277,22 @@ def load_ecosystems():
                 parsed = _parse_repo_info(name, info, repo_root)
                 abs_path, url, is_rel, tgt_pkg, tgt_name, ignore_pkgs, ignore_pts = parsed
                 if abs_path and url:
+                    raw_branch = info.get("experimental_branch")
+                    branch_value = (
+                        raw_branch.strip().strip("/")
+                        if isinstance(raw_branch, str)
+                        else ""
+                    )
                     ecosystems[abs_path] = {
                         "url": url,
                         "fallback_urls": _parse_fallback_urls(info),
                         "experimental_url": _parse_experimental_url(info),
+                        "experimental_fallback_urls": (
+                            _parse_fallback_urls(info, branch_value)
+                            if branch_value
+                            and not _unsafe_url_segment(branch_value)
+                            else []
+                        ),
                         "release_patches": is_rel,
                         "target_package": tgt_pkg,
                         "target_name": tgt_name,
@@ -1751,39 +1788,49 @@ def _merge_experimental_targets(
 def _fetch_experimental_payload(ecosystem_info):
     """Fetches the optional experimental-branch payload, or None.
 
-    Failures (exceptions, network errors returning None, invalid
-    shapes) are logged and degrade to primary-only beta targets;
-    the primary sync is never blocked by the experimental branch.
+    Tries the primary experimental URL first, then any experimental
+    mirror URLs, mirroring the primary fallback chain. Every failure
+    (exceptions, network errors returning None, invalid shapes) is
+    logged and degrades to primary-only beta targets; the primary
+    sync is never blocked by the experimental branch.
     """
     experimental_url = ecosystem_info.get("experimental_url")
     if not experimental_url:
         return None
+    urls = [
+        experimental_url,
+        *(ecosystem_info.get("experimental_fallback_urls") or []),
+    ]
+    kwargs = {
+        "release_patches": False,
+        "target_package": ecosystem_info.get("target_package"),
+        "target_name": ecosystem_info.get("target_name"),
+    }
+    for index, url in enumerate(urls):
+        if index:
+            print(
+                f"  -> Experimental source unavailable; trying "
+                f"mirror {index}/{len(urls) - 1}: {url}"
+            )
+        else:
+            print(f"  -> Fetching experimental targets from {url}...")
+        try:
+            experimental_data = fetch_patches_list(url, **kwargs)
+        except Exception as err:
+            print(f"  -> Experimental fetch failed ({err}); trying next.")
+            continue
+        if experimental_data is None:
+            print("  -> Experimental fetch returned no data; trying next.")
+            continue
+        if not _is_patches_payload(experimental_data):
+            print("  -> Invalid experimental payload; trying next.")
+            continue
+        return experimental_data
     print(
-        f"  -> Fetching experimental targets from {experimental_url}..."
+        "  -> Experimental branch unavailable on all sources; "
+        "continuing with primary beta targets only."
     )
-    try:
-        experimental_data = fetch_patches_list(
-            experimental_url,
-            release_patches=False,
-            target_package=ecosystem_info.get("target_package"),
-            target_name=ecosystem_info.get("target_name"),
-        )
-    except Exception as err:
-        print(
-            f"  -> Experimental fetch failed ({err}); continuing "
-            "with primary beta targets only."
-        )
-        return None
-    if experimental_data is None:
-        print(
-            "  -> Experimental fetch returned no data; continuing "
-            "with primary beta targets only."
-        )
-        return None
-    if not _is_patches_payload(experimental_data):
-        print("  -> Invalid experimental payload; ignoring it.")
-        return None
-    return experimental_data
+    return None
 
 
 def _process_ecosystem(config_path, ecosystem_info):

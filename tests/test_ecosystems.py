@@ -293,6 +293,29 @@ def test_parse_experimental_url_expands_dev_branch():
         "https://raw.githubusercontent.com/MorpheApp/"
         "morphe-patches/dev/patches-list.json"
     )
+    # Non-string repo_url values are ignored, never str()-coerced.
+    for unsafe_repo in (True, 123):
+        assert AUTO_CONFIG._parse_experimental_url({
+            "repo_url": unsafe_repo,
+            "experimental_branch": "dev",
+        }) is None
+    # Unsafe file_path values are rejected like unsafe branches.
+    for unsafe_path in ("a?b.json", "a#b.json", "../x.json", "a\\b.json", "a%20b.json"):
+        assert AUTO_CONFIG._parse_experimental_url({
+            "repo_url": "MorpheApp/morphe-patches",
+            "experimental_branch": "dev",
+            "file_path": unsafe_path,
+        }) is None
+    # Mirror URLs expand against the experimental branch on request.
+    assert AUTO_CONFIG._parse_fallback_urls(
+        {
+            "fallback_urls": ["https://mirror.example/owner/repo"],
+            "branch": "main",
+        },
+        "dev",
+    ) == [
+        "https://mirror.example/owner/repo/raw/branch/dev/patches-list.json"
+    ]
 
 
 def _exp_patch(pkg, version, experimental=True):
@@ -504,3 +527,35 @@ def test_process_ecosystem_experimental_failure_keeps_primary(
     monkeypatch.setattr(AUTO_CONFIG, "fetch_patches_list", invalid_fetch)
     result = AUTO_CONFIG._process_ecosystem(str(config_path), info)
     assert result == ({"patches": []}, None)
+
+
+def test_process_ecosystem_experimental_falls_back_to_mirror(
+    monkeypatch, tmp_path
+):
+    """A dead primary experimental URL retries declared mirrors."""
+    config_path = tmp_path / "morphe.json"
+    config_path.write_text("{}", encoding="utf-8")
+    primary = "https://raw.githubusercontent.com/owner/repo/main/patches-list.json"
+    experimental = (
+        "https://raw.githubusercontent.com/owner/repo/dev/patches-list.json"
+    )
+    mirror = "https://mirror.example/owner/repo/raw/branch/dev/patches-list.json"
+    calls = []
+
+    def fake_fetch(url, **_kwargs):
+        calls.append(url)
+        if url == experimental:
+            raise RuntimeError("primary dev unavailable")
+        return {"patches": []}
+
+    monkeypatch.setattr(AUTO_CONFIG, "fetch_patches_list", fake_fetch)
+    info = {
+        "url": primary,
+        "fallback_urls": [],
+        "experimental_url": experimental,
+        "experimental_fallback_urls": [mirror],
+        "release_patches": False,
+    }
+    result = AUTO_CONFIG._process_ecosystem(str(config_path), info)
+    assert result == ({"patches": []}, {"patches": []})
+    assert calls == [primary, experimental, mirror]
