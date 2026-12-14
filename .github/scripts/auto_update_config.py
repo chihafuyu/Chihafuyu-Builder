@@ -163,13 +163,16 @@ def _parse_experimental_url(info):
     only; the primary branch still owns stable/patches sync.
     """
     repo_url = str(info.get("repo_url") or "").strip()
-    branch = str(info.get("experimental_branch") or "").strip().strip("/")
+    raw_branch = info.get("experimental_branch")
+    if not isinstance(raw_branch, str):
+        return None
+    branch = raw_branch.strip().strip("/")
     if not repo_url or not branch:
         return None
     if (
-        any(ch.isspace() for ch in branch)
-        or ".." in branch.split("/")
+        any(not ch.isprintable() or ch.isspace() for ch in branch)
         or any(ch in branch for ch in ("?", "#", "\\", "%"))
+        or any(seg in ("", ".", "..") for seg in branch.split("/"))
     ):
         print(
             f"  -> Ignoring unsafe experimental_branch {branch!r} "
@@ -1658,14 +1661,16 @@ def _is_patches_payload(data):
 def _target_is_experimental(target):
     """Returns True only for an explicitly experimental target.
 
-    ``isExperimental`` may be present with a JSON null; in that case
-    fall back to the legacy ``experimental`` key exactly like
-    ``_process_package`` does, instead of treating null as False.
+    Only a literal ``True`` counts: ``isExperimental`` may be present
+    with a JSON null, in which case fall back to the legacy
+    ``experimental`` key exactly like ``_process_package`` does with
+    ``target.get(...)`` -- a truthy string like ``"false"`` must
+    never be mistaken for an experimental target.
     """
     explicit = target.get("isExperimental")
     if explicit is not None:
-        return bool(explicit)
-    return bool(target.get("experimental", False))
+        return explicit is True
+    return target.get("experimental", False) is True
 
 
 def _experimental_targets_by_package(patches_data, ignore_patches=None):

@@ -270,7 +270,16 @@ def test_parse_experimental_url_expands_dev_branch():
         "dev#frag",
         "dev\\x",
         "dev%2f..",
+        "foo//bar",
+        "./dev",
+        "dev\x01x",
     ):
+        assert AUTO_CONFIG._parse_experimental_url({
+            "repo_url": "MorpheApp/morphe-patches",
+            "experimental_branch": unsafe,
+        }) is None
+    # Non-string branch values are ignored, never str()-coerced.
+    for unsafe in (True, 123):
         assert AUTO_CONFIG._parse_experimental_url({
             "repo_url": "MorpheApp/morphe-patches",
             "experimental_branch": unsafe,
@@ -390,6 +399,17 @@ def test_merge_experimental_targets_only_raises_beta():
     bare["com.example.app"]["latest_experimental"] = {}
     assert AUTO_CONFIG._merge_experimental_targets(bare, versionless_dev) == 0
     assert bare["com.example.app"]["latest_experimental"] == {}
+
+    # Only a literal True counts as experimental; truthy strings do not.
+    assert AUTO_CONFIG._target_is_experimental(
+        {"isExperimental": "false"}
+    ) is False
+    assert AUTO_CONFIG._target_is_experimental(
+        {"isExperimental": None, "experimental": "yes"}
+    ) is False
+    assert AUTO_CONFIG._target_is_experimental(
+        {"isExperimental": None, "experimental": True}
+    ) is True
 
     # Malformed non-list shapes degrade to no targets, never crash.
     for malformed in (
