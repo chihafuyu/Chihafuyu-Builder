@@ -17,8 +17,15 @@ def probe_and_download(
     allowed_statuses: tuple[int, ...] = (200,),
     skip_probe: bool = False,
     referer: str = "",
+    suppress_probe_404: bool = False,
 ) -> str | None:
-    """Standardized probe and download helper for scraper tiers."""
+    """Standardized probe and download helper for scraper tiers.
+
+    ``suppress_probe_404`` is for callers probing several candidate
+    URLs where a 404 is an expected miss (e.g. trying vault file
+    extensions): the caller reports the overall miss itself, so a
+    per-candidate warning would only look like an error.
+    """
     ctx.limiter.wait()
 
     if not skip_probe:
@@ -29,7 +36,11 @@ def probe_and_download(
             return None
 
         if res.status_code not in allowed_statuses:
-            print(f"[WARN] {source_name} probe returned HTTP {res.status_code}")
+            if not (suppress_probe_404 and res.status_code == 404):
+                print(
+                    f"[WARN] {source_name} probe returned "
+                    f"HTTP {res.status_code}"
+                )
             return None
 
     print(f"[INFO] Downloading from {source_name}...")

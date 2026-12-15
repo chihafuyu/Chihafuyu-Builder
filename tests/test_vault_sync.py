@@ -2001,6 +2001,54 @@ def test_hf_config_env_overrides_across_tier0_and_sync(monkeypatch, tmp_path):
     assert tier0.HuggingfaceScraper._resolve_repo(bad_ctx) is None
 
 
+def test_tier0_extension_probe_misses_are_quiet(monkeypatch, tmp_path, capsys):
+    """Vault extension search must not warn per expected 404 miss.
+
+    Most vault files are bundle containers (e.g. .apks, last in the
+    probe order), so every such app used to print three misleading
+    "probe returned HTTP 404" warnings before downloading fine.
+    """
+    common = importlib.import_module("scrapers._common")
+    monkeypatch.setattr(common, "download_file_stream", lambda *_a, **_k: True)
+
+    class _ApksOnlyScraper:
+        def head(self, url, timeout=10, allow_redirects=True):
+            """Reports 200 only for the .apks vault candidate."""
+            status = 200 if url.endswith(".apks") else 404
+            return SimpleNamespace(status_code=status)
+
+    class _MissingScraper:
+        def head(self, url, timeout=10, allow_redirects=True):
+            """Reports 404 for every vault candidate."""
+            return SimpleNamespace(status_code=404)
+
+    def make_ctx(scraper):
+        return CONTEXT.Context(
+            scraper=scraper,
+            app_data={
+                "package": "com.example.app",
+                "hf_repo": "chihafuyu/ZeNiX",
+            },
+            target_ver="1.0",
+            arch="arm64-v8a",
+            out_dir=str(tmp_path),
+            limiter=CONTEXT.RateLimiter(0.0),
+        )
+
+    ctx = make_ctx(_ApksOnlyScraper())
+    assert tier0.HuggingfaceScraper().scrape(ctx) == ctx.get_out_path(".apks")
+    out = capsys.readouterr().out
+    assert "probe returned HTTP 404" not in out
+    assert "Downloading from HuggingFace Vault" in out
+
+    # A genuine all-extension miss still reports once, at tier level.
+    missing_ctx = make_ctx(_MissingScraper())
+    assert tier0.HuggingfaceScraper().scrape(missing_ctx) is None
+    out = capsys.readouterr().out
+    assert "probe returned HTTP 404" not in out
+    assert "Not found in 'chihafuyu/ZeNiX'." in out
+
+
 def test_vault_download_apkmirror_rejects_wrong_package_and_missing_pkg(
     tmp_path, monkeypatch
 ):

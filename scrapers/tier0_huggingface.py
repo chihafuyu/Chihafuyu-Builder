@@ -56,8 +56,15 @@ class HuggingfaceScraper(BaseScraper):
             dl_link = self._build_url(hf_repo, filename)
             out_path = ctx.get_out_path(ext)
 
+            # Only one extension exists per vault file; 404s for the
+            # other extensions are expected misses, not errors. The
+            # summary below reports a genuine all-extension miss.
             result = probe_and_download(
-                ctx, dl_link, out_path, "HuggingFace Vault"
+                ctx,
+                dl_link,
+                out_path,
+                "HuggingFace Vault",
+                suppress_probe_404=True,
             )
             if result:
                 return result
