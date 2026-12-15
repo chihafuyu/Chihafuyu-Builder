@@ -23,6 +23,55 @@
                 },
                 "force_bundle": true
             },
+            "claude": {
+                "package": "com.anthropic.claude",
+                "search_term": "Claude",
+                "stable": [
+                    "1.261211.51"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Allow screenshots": {
+                        "enabled": false
+                    },
+                    "Bypass TLS exposure check": {
+                        "enabled": false
+                    },
+                    "Bypass forced updates": {
+                        "enabled": false
+                    },
+                    "Disable Play Store auto-updates": {
+                        "enabled": false
+                    },
+                    "Disable Play prompts": {
+                        "enabled": false
+                    },
+                    "Disable telemetry": {
+                        "enabled": false
+                    },
+                    "Enable internal settings": {
+                        "enabled": false
+                    },
+                    "Fake clean Sift device signals": {
+                        "enabled": false
+                    },
+                    "Force OkHttp engine": {
+                        "enabled": false
+                    },
+                    "Trust user certificates": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "26121151",
+                    "armeabi-v7a": "26121151",
+                    "x86_64": "26121151",
+                    "x86": "26121151"
+                },
+                "force_bundle": true
+            },
             "ezviz": {
                 "package": "com.ezviz",
                 "search_term": "EZVIZ",
