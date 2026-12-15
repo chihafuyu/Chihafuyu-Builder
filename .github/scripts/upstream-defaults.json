@@ -54,6 +54,7 @@
     "Fast delete channels": false,
     "Fix unknown mentions": false,
     "Force Krisp fullband noise cancellation": false,
+    "Force mobile notifications": false,
     "Freeze animated stickers": false,
     "Full typing usernames": false,
     "Full-screen chat in landscape": false,
@@ -81,7 +82,7 @@
     "Permissions viewer": false,
     "Personal note badges": false,
     "Pin DMs to top": false,
-    "Platform spoof": false,
+    "Platform & device spoof": false,
     "Prevent voice note cancel": false,
     "Preview servers without joining": false,
     "Quest rewards claim badge": false,
@@ -976,6 +977,7 @@
     "Force max refresh rate": false,
     "Force picture-in-picture": false,
     "Hide promotional prompts": false,
+    "Keep toolbar visible": false,
     "Preserve last active tab": false,
     "Stop background sync wakeups": false,
     "Stop promo notifications": false,
@@ -993,8 +995,10 @@
     "Hide AI chat button": false,
     "Hide ID+ tab": false,
     "Hide Premium tab": false,
+    "Hide Rewards tab": false,
     "Hide SMS tab": false,
-    "Hide Spam tab": false
+    "Hide Spam tab": false,
+    "Skip contacts consent prompt": false
   },
   "heval99/com.fyxtech.muslim": {
     "Hide Ad-Free button": false,
@@ -1020,8 +1024,10 @@
   "heval99/com.mobilefootie.wc2010": {
     "AMOLED black": false,
     "Accent colours": false,
+    "Colour-blind palette": false,
     "Disable live match notification": false,
     "Faster animations": false,
+    "Floating navigation bar": false,
     "GmsCore support": false,
     "Hide betting content": false,
     "Hide competitions": false,
@@ -1034,7 +1040,6 @@
     "Open articles in browser": false,
     "Slower live refresh": false,
     "Spoof signature": false,
-    "Start on Following": false,
     "Turn off animations": false,
     "Use system font": false
   },
@@ -1068,12 +1073,15 @@
     "AMOLED black": false,
     "Accent colours": false,
     "Animation speed": false,
+    "Colour-blind palette": false,
     "Compact match lists": false,
     "Date order": false,
+    "Default match tab": false,
     "Glass navigation bar": false,
     "GmsCore support": false,
     "Hide AI insights": false,
     "Hide TV channels": false,
+    "Hide Ticket Tracker": false,
     "Hide betting content": false,
     "Hide competitions": false,
     "Hide countries": false,
@@ -1091,12 +1099,14 @@
     "Spoof signature": true,
     "Start sport": false,
     "Turn off video autoplay": false,
-    "Unlock developer options": false
+    "Unlock developer options": false,
+    "Use custom font": false
   },
   "heval99/com.truecaller": {
     "Disable Who viewed me": false,
     "Disable call button haptics": false,
     "Fix T9 contact search": false,
+    "Floating navigation bar": false,
     "Hide Assistant tab": false,
     "Hide Blocking tab": false,
     "Hide Messages tab": false,
@@ -1109,6 +1119,7 @@
     "Hide frequently called contacts": false,
     "Hide important senders": false,
     "Hide inbox cards": false,
+    "Hide inbox categories": false,
     "Hide poor network warning": false,
     "Hide profile menu items": false,
     "Hide subscription offers": false,
@@ -1133,7 +1144,10 @@
     "AMOLED black": false,
     "Animation speed": false,
     "Block marketing notifications": true,
+    "Colour-blind palette": false,
+    "Default match tab": false,
     "Force edge-to-edge": false,
+    "Hide TV listings": false,
     "Hide betting content": false,
     "Hide competitions": false,
     "Hide match polls": false,
@@ -1560,6 +1574,7 @@
     "GmsCore support": false
   },
   "hxreborn/com.microsoft.office.outlook": {
+    "Floating navigation bar": false,
     "Summarize messages with AI (BYOK)": false
   },
   "hxreborn/com.musclewiki.macro": {
@@ -2101,6 +2116,18 @@
     "Local files from a server": false,
     "Pin shortcuts on Home": true,
     "Theme colors": true
+  },
+  "toidicakhia/com.anthropic.claude": {
+    "Allow screenshots": false,
+    "Bypass TLS exposure check": false,
+    "Bypass forced updates": false,
+    "Disable Play Store auto-updates": false,
+    "Disable Play prompts": false,
+    "Disable telemetry": false,
+    "Enable internal settings": false,
+    "Fake clean Sift device signals": false,
+    "Force OkHttp engine": false,
+    "Trust user certificates": false
   },
   "toidicakhia/com.cloudflare.onedotonedotonedotone": {
     "Disable SSL pinning": false

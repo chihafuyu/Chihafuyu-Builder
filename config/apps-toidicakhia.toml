@@ -3,6 +3,7 @@
 
 [apps]
 "1-1-1-1" = true
+"claude" = true
 "ezviz" = true
 "http-sniffer" = true
 "locket-widget" = true

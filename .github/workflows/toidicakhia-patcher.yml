@@ -9,6 +9,11 @@ name: 🐉 Toidicakhia Ecosystem Patcher
         required: true
         type: boolean
         default: true
+      app_claude:
+        description: 'Patch claude'
+        required: true
+        type: boolean
+        default: true
       app_ezviz:
         description: 'Patch ezviz'
         required: true
@@ -145,6 +150,7 @@ jobs:
       selected: ${{ steps.build-list.outputs.apps }}
     env:
       APP_1_1_1_1: ${{ inputs.app_1_1_1_1 }}
+      APP_CLAUDE: ${{ inputs.app_claude }}
       APP_EZVIZ: ${{ inputs.app_ezviz }}
       APP_HTTP_SNIFFER: ${{ inputs.app_http_sniffer }}
       APP_LOCKET_WIDGET: ${{ inputs.app_locket_widget }}
@@ -164,6 +170,9 @@ jobs:
           LIST=""
           if [[ "$APP_1_1_1_1" == "true" ]]; then
             LIST="$LIST,1-1-1-1"
+          fi
+          if [[ "$APP_CLAUDE" == "true" ]]; then
+            LIST="$LIST,claude"
           fi
           if [[ "$APP_EZVIZ" == "true" ]]; then
             LIST="$LIST,ezviz"

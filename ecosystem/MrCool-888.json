@@ -35,7 +35,7 @@
                 "package": "ginlemon.flowerfree",
                 "search_term": "Smart Launcher",
                 "stable": [
-                    "6.6 build 030"
+                    "6.6 build 031"
                 ],
                 "beta": [],
                 "strip": true,
@@ -44,6 +44,12 @@
                     "Auto-lock home screen editing": {
                         "enabled": false
                     }
+                },
+                "version_codes": {
+                    "arm64-v8a": "660310",
+                    "armeabi-v7a": "660310",
+                    "x86_64": "660310",
+                    "x86": "660310"
                 }
             },
             "wallpaper-studio": {

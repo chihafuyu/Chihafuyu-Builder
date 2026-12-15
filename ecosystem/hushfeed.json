@@ -5,7 +5,7 @@
                 "package": "com.zhiliaoapp.musically",
                 "search_term": "TikTok",
                 "stable": [
-                    "48.2.1"
+                    "48.2.3"
                 ],
                 "beta": [],
                 "strip": true,
@@ -279,7 +279,8 @@
                             "remember_comments_expanded": false,
                             "hide_comment_like_button": false,
                             "hide_comment_bar": false,
-                            "hide_comment_to_post_prompt": false
+                            "hide_comment_to_post_prompt": false,
+                            "repost_from_comment_menu": false
                         }
                     },
                     "Confirm feed interactions": {
@@ -327,7 +328,8 @@
                             "custom_offline_videos": false,
                             "delete_watched_offline_videos": false,
                             "keep_offline_videos": false,
-                            "offline_best_quality": false
+                            "offline_best_quality": false,
+                            "offline_feed_replay": false
                         }
                     },
                     "Device privacy guard": {
@@ -434,7 +436,9 @@
                             "live_hide_sponsored": false,
                             "live_hide_verified": false,
                             "hide_ai_cast": false,
-                            "hide_playable_games": false
+                            "hide_playable_games": false,
+                            "hide_promote_offers": false,
+                            "own_video_stats": false
                         }
                     },
                     "Feed tab navigation": {
@@ -1047,7 +1051,8 @@
                             "show_profile_video_count": false,
                             "yellow_private_lists": false,
                             "local_other_profiles": false,
-                            "local_other_profile_button": false
+                            "local_other_profile_button": false,
+                            "follow_history": false
                         }
                     },
                     "Show the progress bar": {
@@ -1236,10 +1241,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2024802010",
-                    "armeabi-v7a": "2024802010",
-                    "x86": "2024802010",
-                    "x86_64": "2024802010"
+                    "arm64-v8a": "2024802030",
+                    "armeabi-v7a": "2024802030",
+                    "x86": "2024802030",
+                    "x86_64": "2024802030"
                 }
             },
             "tiktok-lite": {
@@ -1317,7 +1322,9 @@
                             "live_hide_sponsored": false,
                             "live_hide_verified": false,
                             "hide_ai_cast": false,
-                            "hide_playable_games": false
+                            "hide_playable_games": false,
+                            "hide_promote_offers": false,
+                            "own_video_stats": false
                         }
                     },
                     "In-app browser privacy guard": {

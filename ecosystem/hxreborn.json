@@ -350,17 +350,17 @@
                 "package": "com.at.studio",
                 "search_term": "AT Theme Studio",
                 "stable": [
-                    "1.2.0"
+                    "1.3.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "13",
-                    "armeabi-v7a": "13",
-                    "x86_64": "13",
-                    "x86": "13"
+                    "arm64-v8a": "14",
+                    "armeabi-v7a": "14",
+                    "x86_64": "14",
+                    "x86": "14"
                 },
                 "force_bundle": true
             },
@@ -699,7 +699,7 @@
                 "package": "im.thebot.messenger",
                 "search_term": "botim",
                 "stable": [
-                    "4.22.1"
+                    "4.23.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -722,10 +722,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "7177",
-                    "armeabi-v7a": "7177",
-                    "x86_64": "7177",
-                    "x86": "7177"
+                    "arm64-v8a": "7212",
+                    "armeabi-v7a": "7212",
+                    "x86_64": "7212",
+                    "x86": "7212"
                 },
                 "force_bundle": true
             },
@@ -1265,17 +1265,17 @@
                 "package": "com.hapibits.soundlift",
                 "search_term": "Echo Equalizer",
                 "stable": [
-                    "10.3"
+                    "10.4"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "97",
-                    "armeabi-v7a": "97",
-                    "x86_64": "97",
-                    "x86": "97"
+                    "arm64-v8a": "98",
+                    "armeabi-v7a": "98",
+                    "x86_64": "98",
+                    "x86": "98"
                 },
                 "force_bundle": true
             },
@@ -1319,17 +1319,17 @@
                 "package": "com.exiftool.free",
                 "search_term": "ExifTool for photo and video",
                 "stable": [
-                    "5.1.2-gms"
+                    "5.1.5-gms"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "89",
-                    "armeabi-v7a": "89",
-                    "x86_64": "89",
-                    "x86": "89"
+                    "arm64-v8a": "92",
+                    "armeabi-v7a": "92",
+                    "x86_64": "92",
+                    "x86": "92"
                 },
                 "force_bundle": true
             },
@@ -1354,17 +1354,17 @@
                 "package": "com.fddb",
                 "search_term": "Fddb",
                 "stable": [
-                    "v7.10.1-Build-1-gms-release"
+                    "v7.11.1-Build-1-gms-release"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "7100101",
-                    "armeabi-v7a": "7100101",
-                    "x86_64": "7100101",
-                    "x86": "7100101"
+                    "arm64-v8a": "7110101",
+                    "armeabi-v7a": "7110101",
+                    "x86_64": "7110101",
+                    "x86": "7110101"
                 },
                 "force_bundle": true
             },
@@ -1372,17 +1372,17 @@
                 "package": "com.filmish.android",
                 "search_term": "Film(ish)",
                 "stable": [
-                    "1.2.3"
+                    "1.2.4"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "21",
-                    "armeabi-v7a": "21",
-                    "x86_64": "21",
-                    "x86": "21"
+                    "arm64-v8a": "22",
+                    "armeabi-v7a": "22",
+                    "x86_64": "22",
+                    "x86": "22"
                 },
                 "force_bundle": true
             },
@@ -1608,17 +1608,35 @@
                 "package": "co.unstatic.habitify",
                 "search_term": "Habitify",
                 "stable": [
-                    "55.0.0"
+                    "56.0.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "298",
-                    "armeabi-v7a": "298",
-                    "x86_64": "298",
-                    "x86": "298"
+                    "arm64-v8a": "301",
+                    "armeabi-v7a": "301",
+                    "x86_64": "301",
+                    "x86": "301"
+                },
+                "force_bundle": true
+            },
+            "hidden-settings": {
+                "package": "com.ceyhan.sets",
+                "search_term": "Hidden Settings",
+                "stable": [
+                    "7.47"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "1021747",
+                    "armeabi-v7a": "1021747",
+                    "x86_64": "1021747",
+                    "x86": "1021747"
                 },
                 "force_bundle": true
             },
@@ -1702,7 +1720,7 @@
                 "package": "com.xt.retouchoversea",
                 "search_term": "Hypic",
                 "stable": [
-                    "10.4.0"
+                    "10.5.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -1713,10 +1731,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "104080",
-                    "armeabi-v7a": "104080",
-                    "x86_64": "104080",
-                    "x86": "104080"
+                    "arm64-v8a": "105030",
+                    "armeabi-v7a": "105030",
+                    "x86_64": "105030",
+                    "x86": "105030"
                 },
                 "force_bundle": true
             },
@@ -1742,7 +1760,7 @@
                 "package": "com.imo.android.imoim",
                 "search_term": "imo",
                 "stable": [
-                    "2026.11.1031"
+                    "2026.11.1041"
                 ],
                 "beta": [],
                 "strip": true,
@@ -1753,10 +1771,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "26111031",
-                    "armeabi-v7a": "26111031",
-                    "x86_64": "26111031",
-                    "x86": "26111031"
+                    "arm64-v8a": "26111041",
+                    "armeabi-v7a": "26111041",
+                    "x86_64": "26111041",
+                    "x86": "26111041"
                 },
                 "force_bundle": true
             },
@@ -2048,17 +2066,17 @@
                 "package": "com.gymbros.app",
                 "search_term": "Liftoff",
                 "stable": [
-                    "2.18.6"
+                    "2.18.7"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "667",
-                    "armeabi-v7a": "667",
-                    "x86_64": "667",
-                    "x86": "667"
+                    "arm64-v8a": "672",
+                    "armeabi-v7a": "672",
+                    "x86_64": "672",
+                    "x86": "672"
                 },
                 "force_bundle": true
             },
@@ -2088,7 +2106,7 @@
                 "package": "org.localsend.localsend_app",
                 "search_term": "LocalSend",
                 "stable": [
-                    "1.19.0"
+                    "1.19.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -2102,10 +2120,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "65",
-                    "armeabi-v7a": "65",
-                    "x86_64": "65",
-                    "x86": "65"
+                    "arm64-v8a": "66",
+                    "armeabi-v7a": "66",
+                    "x86_64": "66",
+                    "x86": "66"
                 },
                 "force_bundle": true
             },
@@ -2149,17 +2167,17 @@
                 "package": "net.mangatime.app",
                 "search_term": "MangaTime",
                 "stable": [
-                    "1.27.0"
+                    "1.27.2"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "237",
-                    "armeabi-v7a": "237",
-                    "x86_64": "237",
-                    "x86": "237"
+                    "arm64-v8a": "239",
+                    "armeabi-v7a": "239",
+                    "x86_64": "239",
+                    "x86": "239"
                 },
                 "force_bundle": true
             },
@@ -2220,17 +2238,17 @@
                 "package": "tv.medal.recorder",
                 "search_term": "Medal",
                 "stable": [
-                    "7.7.2"
+                    "7.8.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "841",
-                    "armeabi-v7a": "841",
-                    "x86_64": "841",
-                    "x86": "841"
+                    "arm64-v8a": "842",
+                    "armeabi-v7a": "842",
+                    "x86_64": "842",
+                    "x86": "842"
                 },
                 "force_bundle": true
             },
@@ -2260,17 +2278,17 @@
                 "package": "com.adithya.memoneet",
                 "search_term": "MemoNeet",
                 "stable": [
-                    "63.3"
+                    "64.2"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "633",
-                    "armeabi-v7a": "633",
-                    "x86_64": "633",
-                    "x86": "633"
+                    "arm64-v8a": "642",
+                    "armeabi-v7a": "642",
+                    "x86_64": "642",
+                    "x86": "642"
                 },
                 "force_bundle": true
             },
@@ -2295,17 +2313,17 @@
                 "package": "com.klevico.monet",
                 "search_term": "Monet Launcher",
                 "stable": [
-                    "1.1.6"
+                    "1.1.8"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "140",
-                    "armeabi-v7a": "140",
-                    "x86_64": "140",
-                    "x86": "140"
+                    "arm64-v8a": "142",
+                    "armeabi-v7a": "142",
+                    "x86_64": "142",
+                    "x86": "142"
                 },
                 "force_bundle": true
             },
@@ -2835,6 +2853,9 @@
                 "archive_id": "ZeNiX",
                 "options_override": {
                     "Summarize messages with AI (BYOK)": {
+                        "enabled": false
+                    },
+                    "Floating navigation bar": {
                         "enabled": false
                     }
                 },
@@ -3417,17 +3438,17 @@
                 "package": "ch.protonmail.android",
                 "search_term": "Proton Mail",
                 "stable": [
-                    "7.12.13"
+                    "7.12.14"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "19432",
-                    "armeabi-v7a": "19432",
-                    "x86_64": "19432",
-                    "x86": "19432"
+                    "arm64-v8a": "19532",
+                    "armeabi-v7a": "19532",
+                    "x86_64": "19532",
+                    "x86": "19532"
                 }
             },
             "proton-pass": {

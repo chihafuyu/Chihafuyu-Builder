@@ -5,7 +5,7 @@
                 "package": "com.discord",
                 "search_term": "Discord",
                 "stable": [
-                    "355.10 - Stable"
+                    "357.17 - Stable"
                 ],
                 "beta": [],
                 "strip": true,
@@ -212,9 +212,6 @@
                     "Pin DMs to top": {
                         "enabled": false
                     },
-                    "Platform spoof": {
-                        "enabled": false
-                    },
                     "Prevent voice note cancel": {
                         "enabled": false
                     },
@@ -376,13 +373,19 @@
                     },
                     "Quest rewards claim badge": {
                         "enabled": false
+                    },
+                    "Force mobile notifications": {
+                        "enabled": false
+                    },
+                    "Platform & device spoof": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "355010",
-                    "armeabi-v7a": "355010",
-                    "x86_64": "355010",
-                    "x86": "355010"
+                    "arm64-v8a": "357017",
+                    "armeabi-v7a": "357017",
+                    "x86_64": "357017",
+                    "x86": "357017"
                 },
                 "force_bundle": true
             }
