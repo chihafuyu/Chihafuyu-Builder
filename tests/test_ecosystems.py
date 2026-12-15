@@ -86,10 +86,19 @@ def test_bettercord_discord_keeps_account_risk_patches_disabled():
         "Delete without a trace",
         'Edit without "(edited)"',
         "Fast delete channels",
-        "Platform spoof",
     ):
         assert app["options_override"][name]["enabled"] is False, name
         assert "_upstream_default" not in app["options_override"][name], name
+    # Upstream renamed "Platform spoof" to "Platform & device spoof";
+    # either spelling must stay explicitly disabled. If both names
+    # vanish (another rename or removal), this fails so the new
+    # spelling can be reviewed and added here.
+    spoof_entry = app["options_override"].get(
+        "Platform & device spoof"
+    ) or app["options_override"].get("Platform spoof")
+    assert spoof_entry is not None
+    assert spoof_entry["enabled"] is False
+    assert "_upstream_default" not in spoof_entry
     toml_apps = tomllib.loads(
         (REPO_ROOT / "config/apps-Bettercord.toml").read_text(
             encoding="utf-8"
