@@ -27,8 +27,8 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "20002296",
-                    "armeabi-v7a": "20002296"
+                    "arm64-v8a": "20002304",
+                    "armeabi-v7a": "20002304"
                 }
             },
             "smart-launcher": {

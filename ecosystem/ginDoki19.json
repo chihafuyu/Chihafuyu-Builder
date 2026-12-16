@@ -30,17 +30,15 @@
                 "package": "com.adguard.android",
                 "search_term": "AdGuard",
                 "stable": [
-                    "4.16.1"
+                    "4.16.2"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "42421001",
-                    "armeabi-v7a": "42421001",
-                    "x86_64": "42421001",
-                    "x86": "42421001"
+                    "armeabi-v7a": "42422001",
+                    "arm64-v8a": "42422002"
                 }
             },
             "adguard-mini": {
@@ -62,21 +60,6 @@
                     "armeabi-v7a": "30705001",
                     "x86_64": "30705001",
                     "x86": "30705001"
-                }
-            },
-            "apk-decompiler": {
-                "package": "com.apktools.app.decompile",
-                "search_term": "APK Decompiler",
-                "stable": [
-                    "4.12.0"
-                ],
-                "beta": [],
-                "strip": true,
-                "archive_id": "ZeNiX",
-                "options_override": {},
-                "version_codes": {
-                    "arm64-v8a": "4120",
-                    "armeabi-v7a": "4120"
                 }
             },
             "crexify-tv": {
@@ -156,34 +139,6 @@
                     "x86": "11"
                 }
             },
-            "daylio": {
-                "package": "net.daylio",
-                "search_term": "Daylio",
-                "stable": [
-                    "1.72.0"
-                ],
-                "beta": [],
-                "strip": true,
-                "archive_id": "ZeNiX",
-                "options_override": {
-                    "Google Drive backup via MicroG RE": {
-                        "enabled": false
-                    },
-                    "Remove tracking & marketing": {
-                        "enabled": true,
-                        "options": {
-                            "removeSpecialOffers": false
-                        }
-                    }
-                },
-                "version_codes": {
-                    "arm64-v8a": "291",
-                    "armeabi-v7a": "291",
-                    "x86_64": "291",
-                    "x86": "291"
-                },
-                "force_bundle": true
-            },
             "fctv33": {
                 "package": "com.fctv77.app",
                 "search_term": "fctv33",
@@ -205,7 +160,7 @@
                 "package": "com.mxtech.videoplayer.ad",
                 "search_term": "MX Player",
                 "stable": [
-                    "3.4.3"
+                    "3.7.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -222,8 +177,8 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2001003553",
-                    "armeabi-v7a": "2001003553"
+                    "arm64-v8a": "2001003591",
+                    "armeabi-v7a": "2001003591"
                 }
             },
             "playfy-tv": {
@@ -275,21 +230,6 @@
                     "x86": "9"
                 }
             },
-            "quick-rename": {
-                "package": "com.krepelstudio.quickrename",
-                "search_term": "Quick Rename",
-                "stable": [
-                    "7.3"
-                ],
-                "beta": [],
-                "strip": true,
-                "archive_id": "ZeNiX",
-                "options_override": {},
-                "version_codes": {
-                    "armeabi-v7a": "73",
-                    "arm64-v8a": "73"
-                }
-            },
             "sk-tech-tv": {
                 "package": "com.live.sktechtv",
                 "search_term": "SK Tech TV",
@@ -321,7 +261,7 @@
                 "package": "cn.wps.moffice_eng",
                 "search_term": "WPS Office",
                 "stable": [
-                    "26.11.1"
+                    "26.11.2"
                 ],
                 "beta": [],
                 "strip": true,
@@ -340,10 +280,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "1651",
-                    "armeabi-v7a": "1651",
-                    "x86_64": "1651",
-                    "x86": "1651"
+                    "arm64-v8a": "1653",
+                    "armeabi-v7a": "1653",
+                    "x86_64": "1653",
+                    "x86": "1653"
                 }
             },
             "xodo-pdf": {

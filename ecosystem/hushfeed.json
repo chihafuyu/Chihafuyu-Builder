@@ -477,7 +477,8 @@
                             "stretch_video_to_screen": false,
                             "blend_video_to_screen": false,
                             "keep_middle_video_to_screen": false,
-                            "fill_wide_videos": false
+                            "fill_wide_videos": false,
+                            "fit_below_top_tabs": false
                         }
                     },
                     "Foldable split comment view": {

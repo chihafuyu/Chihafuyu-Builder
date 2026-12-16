@@ -61,7 +61,7 @@
                 "package": "com.cricbuzz.android",
                 "search_term": "Cricbuzz",
                 "stable": [
-                    "16.12.00"
+                    "16.13.00"
                 ],
                 "beta": [],
                 "strip": true,
@@ -88,7 +88,7 @@
                 "package": "com.google.android.inputmethod.latin",
                 "search_term": "Gboard",
                 "stable": [
-                    "18.8.3.1022711984-release-arm64-v8a"
+                    "18.8.4.1022711984-release-arm64-v8a"
                 ],
                 "beta": [],
                 "strip": true,
@@ -112,7 +112,20 @@
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {},
+                "options_override": {
+                    "Backup doctor (Google Photos)": {
+                        "enabled": false
+                    },
+                    "Clean shares (Google Photos)": {
+                        "enabled": false
+                    },
+                    "Removable storage (Google Photos)": {
+                        "enabled": false
+                    },
+                    "Storage audit (Google Photos)": {
+                        "enabled": false
+                    }
+                },
                 "force_bundle": true
             },
             "imo": {
@@ -181,7 +194,7 @@
                 "package": "com.Splitwise.SplitwiseMobile",
                 "search_term": "Splitwise",
                 "stable": [
-                    "26.11.3"
+                    "26.12.1"
                 ],
                 "beta": [],
                 "strip": true,
