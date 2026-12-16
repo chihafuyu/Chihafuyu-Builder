@@ -2094,20 +2094,20 @@
   "plyrs1/com.pertaminiku": {
     "Disable Licensing": false
   },
-  "rushiranpise/com.amazon.mShop.android.shopping": {
+  "rushiforai/com.amazon.mShop.android.shopping": {
     "Price history charts": true
   },
-  "rushiranpise/com.cloudflare.onedotonedotonedotone": {
+  "rushiforai/com.cloudflare.onedotonedotonedotone": {
     "Disable SSL Pinning": false
   },
-  "rushiranpise/com.facebook.orca": {
+  "rushiforai/com.facebook.orca": {
     "Spoof package version": false
   },
-  "rushiranpise/com.google.android.apps.photos": {
+  "rushiforai/com.google.android.apps.photos": {
     "AMOLED dark theme": false,
     "Custom branding": false
   },
-  "rushiranpise/in.amazon.mShop.android.shopping": {
+  "rushiforai/in.amazon.mShop.android.shopping": {
     "Price history charts": true
   },
   "spicetify/com.spotify.music": {

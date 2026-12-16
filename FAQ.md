@@ -149,7 +149,7 @@ some-app=1.2.3
 
 ---
 
-## 8. How do I select apps in large ecosystems like `arandomhooman` and `rushiranpise`?
+## 8. How do I select apps in large ecosystems like `arandomhooman` and `rushiforai`?
 
 Because these ecosystems track dozens of apps, the dispatch form uses a **text input** instead of individual checkboxes (to stay under GitHub Actions input limits).
 

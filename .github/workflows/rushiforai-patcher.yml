@@ -1,12 +1,12 @@
 ---
-name: 🚀 Rushiranpise Ecosystem Patcher
+name: 🚀 Rushiforai Ecosystem Patcher
 
 "on":
   workflow_dispatch:
     inputs:
       apps_to_patch:
         description: >-
-          Type "all" to follow config/apps-rushiranpise.toml,
+          Type "all" to follow config/apps-rushiforai.toml,
           or type the name of a specific app (eg: 1weather,3way)
         required: true
         type: string
@@ -98,7 +98,7 @@ jobs:
         id: build-list
         env:
           APPS_RAW: ${{ inputs.apps_to_patch }}
-          ECO_NAME: "rushiranpise"
+          ECO_NAME: "rushiforai"
         run: |
           set -euo pipefail
 
@@ -221,7 +221,7 @@ jobs:
       HF_DATASET_ID: ${{ secrets.HF_DATASET_ID }}
       HF_SOURCE_DATASET_ID: ${{ secrets.HF_SOURCE_DATASET_ID }}
     with:
-      ecosystem: "rushiranpise"
+      ecosystem: "rushiforai"
       apps: ${{ needs.prepare-apps.outputs.selected }}
       architecture: ${{ inputs.architecture }}
       version_selection: ${{ inputs.version_selection }}
@@ -232,8 +232,8 @@ jobs:
       cli_track: ${{ inputs.cli_track }}
       patches_track: ${{ inputs.patches_track }}
       repo_url: "rushiforai/morphe-patches"
-      custom_patch_filename: "rushiranpise-custom.mpp"
+      custom_patch_filename: "rushiforai-custom.mpp"
       upload_github_release: ${{ inputs.upload_github_release }}
       upload_huggingface: ${{ inputs.upload_huggingface }}
       send_to_telegram: ${{ inputs.send_to_telegram }}
-      release_tag_prefix: "rushiranpise"
+      release_tag_prefix: "rushiforai"
