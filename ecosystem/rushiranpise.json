@@ -771,17 +771,17 @@
                 "package": "com.calimoto.calimoto",
                 "search_term": "calimoto",
                 "stable": [
-                    "2026.10.2"
+                    "2026.10.4"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "635",
-                    "armeabi-v7a": "635",
-                    "x86_64": "635",
-                    "x86": "635"
+                    "arm64-v8a": "637",
+                    "armeabi-v7a": "637",
+                    "x86_64": "637",
+                    "x86": "637"
                 }
             },
             "calm": {
@@ -1039,17 +1039,17 @@
                 "package": "com.socialnmobile.dictapps.notepad.color.note",
                 "search_term": "ColorNote",
                 "stable": [
-                    "4.8.8"
+                    "4.9.4"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "2104880",
-                    "armeabi-v7a": "2104880",
-                    "x86_64": "2104880",
-                    "x86": "2104880"
+                    "arm64-v8a": "2104940",
+                    "armeabi-v7a": "2104940",
+                    "x86_64": "2104940",
+                    "x86": "2104940"
                 }
             },
             "countdown-widget": {
@@ -1091,17 +1091,17 @@
                 "package": "com.newsbreak.crimeradar",
                 "search_term": "Crime Radar",
                 "stable": [
-                    "26.42.1"
+                    "26.43.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "26420101",
-                    "armeabi-v7a": "26420101",
-                    "x86_64": "26420101",
-                    "x86": "26420101"
+                    "arm64-v8a": "26430005",
+                    "armeabi-v7a": "26430005",
+                    "x86_64": "26430005",
+                    "x86": "26430005"
                 },
                 "force_bundle": true
             },
@@ -1163,17 +1163,17 @@
                 "package": "com.jndapp.depth.live.wallpaper",
                 "search_term": "Depth Live Wallpaper",
                 "stable": [
-                    "2.1.07"
+                    "2.1.08"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "37",
-                    "armeabi-v7a": "37",
-                    "x86_64": "37",
-                    "x86": "37"
+                    "arm64-v8a": "38",
+                    "armeabi-v7a": "38",
+                    "x86_64": "38",
+                    "x86": "38"
                 },
                 "force_bundle": true
             },
@@ -1348,17 +1348,17 @@
                 "package": "com.flightradar24free",
                 "search_term": "Flightradar24",
                 "stable": [
-                    "11.13.0"
+                    "11.16.1"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "111300000",
-                    "armeabi-v7a": "111300000",
-                    "x86_64": "111300000",
-                    "x86": "111300000"
+                    "arm64-v8a": "111610000",
+                    "armeabi-v7a": "111610000",
+                    "x86_64": "111610000",
+                    "x86": "111610000"
                 },
                 "force_bundle": true
             },
@@ -1420,7 +1420,7 @@
                 "package": "com.google.android.apps.photos",
                 "search_term": "Google Photos",
                 "stable": [
-                    "7.98.0.1001971222"
+                    "7.98.0.1007591100"
                 ],
                 "beta": [],
                 "strip": true,
@@ -1434,10 +1434,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "52589059",
-                    "armeabi-v7a": "52589059",
-                    "x86_64": "52589059",
-                    "x86": "52589059"
+                    "arm64-v8a": "52591199",
+                    "armeabi-v7a": "52591199",
+                    "x86_64": "52591199",
+                    "x86": "52591199"
                 }
             },
             "greenify": {
@@ -1613,17 +1613,17 @@
                 "package": "com.changayaf.inmigreat",
                 "search_term": "Inmigreat",
                 "stable": [
-                    "2.3.87"
+                    "2.3.97"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "780",
-                    "armeabi-v7a": "780",
-                    "x86_64": "780",
-                    "x86": "780"
+                    "arm64-v8a": "790",
+                    "armeabi-v7a": "790",
+                    "x86_64": "790",
+                    "x86": "790"
                 },
                 "force_bundle": true
             },
@@ -1807,17 +1807,17 @@
                 "package": "com.life360.android.safetymapd",
                 "search_term": "Life360",
                 "stable": [
-                    "26.31.6"
+                    "26.45.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "2915100",
-                    "armeabi-v7a": "2915100",
-                    "x86_64": "2915100",
-                    "x86": "2915100"
+                    "arm64-v8a": "2945440",
+                    "armeabi-v7a": "2945440",
+                    "x86_64": "2945440",
+                    "x86": "2945440"
                 },
                 "force_bundle": true
             },
@@ -2272,17 +2272,17 @@
                 "package": "com.particlenews.newsbreak",
                 "search_term": "NewsBreak",
                 "stable": [
-                    "26.43.0"
+                    "26.43.1"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "26430027",
-                    "armeabi-v7a": "26430027",
-                    "x86_64": "26430027",
-                    "x86": "26430027"
+                    "arm64-v8a": "26430103",
+                    "armeabi-v7a": "26430103",
+                    "x86_64": "26430103",
+                    "x86": "26430103"
                 },
                 "force_bundle": true
             },
@@ -2361,17 +2361,17 @@
                 "package": "com.kevinforeman.nzb360",
                 "search_term": "nzb360",
                 "stable": [
-                    "25.2.1"
+                    "25.2.2"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "534",
-                    "armeabi-v7a": "534",
-                    "x86_64": "534",
-                    "x86": "534"
+                    "arm64-v8a": "535",
+                    "armeabi-v7a": "535",
+                    "x86_64": "535",
+                    "x86": "535"
                 }
             },
             "obd-android": {
@@ -3037,17 +3037,17 @@
                 "package": "com.appostrophe.scrl",
                 "search_term": "SCRL",
                 "stable": [
-                    "1.32.1"
+                    "1.33"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "300",
-                    "armeabi-v7a": "300",
-                    "x86_64": "300",
-                    "x86": "300"
+                    "arm64-v8a": "303",
+                    "armeabi-v7a": "303",
+                    "x86_64": "303",
+                    "x86": "303"
                 },
                 "force_bundle": true
             },
@@ -3268,17 +3268,17 @@
                 "package": "com.twtapp",
                 "search_term": "Stargazing Hub",
                 "stable": [
-                    "3.5.4"
+                    "3.6.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "3050406",
-                    "armeabi-v7a": "3050406",
-                    "x86_64": "3050406",
-                    "x86": "3050406"
+                    "arm64-v8a": "3060000",
+                    "armeabi-v7a": "3060000",
+                    "x86_64": "3060000",
+                    "x86": "3060000"
                 },
                 "force_bundle": true
             },
@@ -3376,17 +3376,17 @@
                 "package": "com.makeevapps.tagtracker",
                 "search_term": "Tag Tracker",
                 "stable": [
-                    "1.3.2"
+                    "1.3.5"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "19",
-                    "armeabi-v7a": "19",
-                    "x86_64": "19",
-                    "x86": "19"
+                    "arm64-v8a": "22",
+                    "armeabi-v7a": "22",
+                    "x86_64": "22",
+                    "x86": "22"
                 },
                 "force_bundle": true
             },
