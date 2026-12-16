@@ -953,10 +953,6 @@
     "Browser setup prompts only once": false,
     "Preset browser settings": false
   },
-  "ginDoki19/net.daylio": {
-    "Google Drive backup via MicroG RE": false,
-    "Remove tracking & marketing": true
-  },
   "heval99/app.expert.player": {
     "Enable Premium": false
   },
@@ -1521,7 +1517,8 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
   },
   "hxreborn/com.dealabs.apps.android": {
     "Compact deal cards": false,
@@ -1530,7 +1527,41 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
+  },
+  "hxreborn/com.deepseek.chat": {
+    "AMOLED dark theme": false,
+    "Animated reply text wave": false,
+    "Attach long pasted text as a file": false,
+    "Chat wallpaper": false,
+    "Choose launcher icon": false,
+    "Clear old cached images": false,
+    "Continue paused replies automatically": false,
+    "Copy reply as Markdown": false,
+    "Copy reply reasoning": false,
+    "Custom accent color": false,
+    "Custom assistant avatar": false,
+    "Custom home greeting": false,
+    "Custom instructions": false,
+    "Custom user message color": false,
+    "Disable root checks": false,
+    "Emoji rain on keywords": false,
+    "Export chat database backup": false,
+    "Lift attachment limits": false,
+    "Lift edit and regenerate limits": false,
+    "Open patches from sign-in": false,
+    "Pause patches after a crash": false,
+    "Remove attachment prompt suggestions": false,
+    "Save chat as Markdown file": false,
+    "Show Expert and Vision models": false,
+    "Show chat statistics": false,
+    "Show message details": false,
+    "Show standard home greeting": false,
+    "Spinning home whale logo": false,
+    "Swipe to open settings": false,
+    "Text, math and search defaults": false,
+    "Voice input timing and bitrate": false
   },
   "hxreborn/com.dubox.drive": {
     "Clone app": false,
@@ -1593,7 +1624,8 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
   },
   "hxreborn/com.preisjaeger": {
     "Compact deal cards": false,
@@ -1602,7 +1634,8 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
   },
   "hxreborn/com.sqcom.shangqing": {
     "GmsCore support": false
@@ -1620,7 +1653,8 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
   },
   "hxreborn/com.tippingcanoe.mydealz": {
     "Compact deal cards": false,
@@ -1629,7 +1663,8 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
   },
   "hxreborn/com.tippingcanoe.peppernl": {
     "Compact deal cards": false,
@@ -1638,7 +1673,8 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
   },
   "hxreborn/com.tippingcanoe.pepperpl": {
     "Compact deal cards": false,
@@ -1647,7 +1683,8 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
   },
   "hxreborn/com.tippingcanoe.promodescuentos": {
     "Compact deal cards": false,
@@ -1656,7 +1693,8 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
   },
   "hxreborn/com.tradingview.tradingviewapp": {
     "Floating navigation bar": false,
@@ -1689,6 +1727,10 @@
     "Keep screen on during transfers": false,
     "Overwrite files with same name": false
   },
+  "hxreborn/org.readera": {
+    "Import log-named text files": false,
+    "Pause Read aloud for short sounds": false
+  },
   "hxreborn/se.pepperdeals": {
     "Compact deal cards": false,
     "Disable tracking vendor startup": true,
@@ -1696,7 +1738,8 @@
     "Floating navigation bar": false,
     "Keep event icon": false,
     "Randomize hardware ID": false,
-    "Skip consent screen": true
+    "Skip consent screen": true,
+    "Start on Alerts tab": false
   },
   "hyzor/com.chess": {
     "Clone Chess.com": false
@@ -1980,6 +2023,12 @@
   "lokesh-sparrow/com.cv.docscanner": {
     "GmsCore support (Doc Scanner)": false
   },
+  "lokesh-sparrow/com.google.android.apps.photos": {
+    "Backup doctor (Google Photos)": false,
+    "Clean shares (Google Photos)": false,
+    "Removable storage (Google Photos)": false,
+    "Storage audit (Google Photos)": false
+  },
   "lokesh-sparrow/com.google.android.inputmethod.latin": {
     "Install next to the original (Gboard)": true
   },
@@ -2127,6 +2176,7 @@
     "Enable internal settings": false,
     "Fake clean Sift device signals": false,
     "Force OkHttp engine": false,
+    "MicroG-RE support": false,
     "Trust user certificates": false
   },
   "toidicakhia/com.cloudflare.onedotonedotonedotone": {
@@ -2139,13 +2189,18 @@
     "Bypass SSL pinning": false
   },
   "toidicakhia/com.halo.wifikey.wifilocating": {
-    "Bypass SSL pinning": false
+    "Bypass SSL pinning": false,
+    "MicroG-RE support": false
   },
   "toidicakhia/com.locket.Locket": {
+    "Allow multi-window mode": false,
     "App biometric lock": false,
     "Auto-save sent moments": false,
     "Bypass SSL pinning": false,
+    "Clone app": false,
+    "Compact camera layout for cover screens": false,
     "Custom font": false,
+    "Custom home screen widget": false,
     "Custom quick reactions": false,
     "Default quick reaction": false,
     "Disable Play Store auto-updates": false,
@@ -2189,6 +2244,7 @@
   "toidicakhia/vn.vtv.vtvgo": {
     "Bypass forced updates": false,
     "Disable Play Store auto-updates": false,
+    "MicroG-RE support": false,
     "Remove calendar permissions": false,
     "Remove phone-state and legacy storage permissions": false,
     "Trust user certificates": false
