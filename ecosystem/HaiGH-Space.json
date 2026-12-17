@@ -1,0 +1,362 @@
+{
+    "HaiGH-Space": {
+        "apps": {
+            "chess-patterns": {
+                "package": "com.chesspatterns.app",
+                "search_term": "Chess Patterns",
+                "stable": [
+                    "1.6.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "30",
+                    "armeabi-v7a": "30",
+                    "x86_64": "30",
+                    "x86": "30"
+                },
+                "force_bundle": true
+            },
+            "chill-wallpaper": {
+                "package": "com.chilllive.chillwallpaperproject",
+                "search_term": "Chill Wallpaper",
+                "stable": [
+                    "1.2.7.6"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "10200710",
+                    "armeabi-v7a": "10200710",
+                    "x86_64": "10200710",
+                    "x86": "10200710"
+                },
+                "force_bundle": true
+            },
+            "chineseskill": {
+                "package": "com.chineseskill",
+                "search_term": "ChineseSkill",
+                "stable": [
+                    "6.6.84"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "392",
+                    "armeabi-v7a": "392",
+                    "x86_64": "392",
+                    "x86": "392"
+                },
+                "force_bundle": true
+            },
+            "duolingo": {
+                "package": "com.duolingo",
+                "search_term": "Duolingo",
+                "stable": [
+                    "6.107.4"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Unlimited RampUp time": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2510",
+                    "armeabi-v7a": "2510",
+                    "x86_64": "2510",
+                    "x86": "2510"
+                },
+                "force_bundle": true
+            },
+            "elevate-brain-training": {
+                "package": "com.wonder",
+                "search_term": "Elevate - Brain Training",
+                "stable": [
+                    "5.268.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "3740",
+                    "armeabi-v7a": "3740",
+                    "x86_64": "3740",
+                    "x86": "3740"
+                },
+                "force_bundle": true
+            },
+            "foxit-pdf-editor": {
+                "package": "com.foxit.mobile.pdf.lite",
+                "search_term": "Foxit PDF Editor",
+                "stable": [
+                    "2026.6.0.1026.0325"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "407",
+                    "armeabi-v7a": "407",
+                    "x86_64": "407",
+                    "x86": "407"
+                },
+                "force_bundle": true
+            },
+            "gaminik": {
+                "package": "com.gaminik.i18n",
+                "search_term": "Gaminik",
+                "stable": [
+                    "6.1.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Ad & Tracker Removal": {
+                        "enabled": false
+                    },
+                    "Offline & Local OCR Default": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "843",
+                    "armeabi-v7a": "843",
+                    "x86_64": "843",
+                    "x86": "843"
+                }
+            },
+            "locus-map": {
+                "package": "menion.android.locus",
+                "search_term": "Locus Map",
+                "stable": [
+                    "4.37.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "1229",
+                    "armeabi-v7a": "1229",
+                    "x86_64": "1229",
+                    "x86": "1229"
+                },
+                "force_bundle": true
+            },
+            "lwp": {
+                "package": "com.lb.lwp_plus",
+                "search_term": "LWP+",
+                "stable": [
+                    "3.83"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "283",
+                    "armeabi-v7a": "283",
+                    "x86_64": "283",
+                    "x86": "283"
+                }
+            },
+            "maps-me": {
+                "package": "com.mapswithme.maps.pro",
+                "search_term": "MAPS.ME",
+                "stable": [
+                    "v18.0.72060-googleRelease"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "72060",
+                    "armeabi-v7a": "72060",
+                    "x86_64": "72060",
+                    "x86": "72060"
+                },
+                "force_bundle": true
+            },
+            "niagara-launcher": {
+                "package": "bitpit.launcher",
+                "search_term": "Niagara Launcher",
+                "stable": [
+                    "1.16.41"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "1647",
+                    "armeabi-v7a": "1647",
+                    "x86_64": "1647",
+                    "x86": "1647"
+                }
+            },
+            "nova-launcher": {
+                "package": "com.teslacoilsw.launcher",
+                "search_term": "Nova Launcher",
+                "stable": [
+                    "90400 (9.0.4)"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "90400",
+                    "armeabi-v7a": "90400",
+                    "x86_64": "90400",
+                    "x86": "90400"
+                }
+            },
+            "pitch-trainer": {
+                "package": "com.eartraining.pitchtrainer",
+                "search_term": "Pitch Trainer",
+                "stable": [
+                    "6.7.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "56",
+                    "armeabi-v7a": "56",
+                    "x86_64": "56",
+                    "x86": "56"
+                },
+                "force_bundle": true
+            },
+            "playlingo": {
+                "package": "app.playlingo.android",
+                "search_term": "PlayLingo",
+                "stable": [
+                    "6.44"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "9",
+                    "armeabi-v7a": "9",
+                    "x86_64": "9",
+                    "x86": "9"
+                },
+                "force_bundle": true
+            },
+            "simply-piano": {
+                "package": "com.joytunes.simplypiano",
+                "search_term": "Simply Piano",
+                "stable": [
+                    "7.33.11"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "5294",
+                    "armeabi-v7a": "5294",
+                    "x86_64": "5294",
+                    "x86": "5294"
+                },
+                "force_bundle": true
+            },
+            "tap-translate-screen-ez-screen-translator": {
+                "package": "com.tap_to_translate.snap_translate",
+                "search_term": "Tap Translate Screen - EZ Screen Translator",
+                "stable": [
+                    "1.127"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "127",
+                    "armeabi-v7a": "127",
+                    "x86_64": "127",
+                    "x86": "127"
+                }
+            },
+            "video-converter": {
+                "package": "com.inverseai.video_converter",
+                "search_term": "Video Converter",
+                "stable": [
+                    "20.19.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "6000363",
+                    "armeabi-v7a": "6000363",
+                    "x86_64": "6000363",
+                    "x86": "6000363"
+                },
+                "force_bundle": true
+            },
+            "wish-habit-todo": {
+                "package": "com.habits.todolist.plan.wish",
+                "search_term": "Wish - Habit & Todo",
+                "stable": [
+                    "3.0.21"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "161",
+                    "armeabi-v7a": "161",
+                    "x86_64": "161",
+                    "x86": "161"
+                },
+                "force_bundle": true
+            },
+            "wps-office": {
+                "package": "cn.wps.moffice_eng",
+                "search_term": "WPS Office",
+                "stable": [
+                    "26.11.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Unlock Premium & VIP": {
+                        "enabled": true,
+                        "options": {
+                            "denyAiPrivileges": false,
+                            "reportAdGateOffline": false,
+                            "passSignatureCheck": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1653",
+                    "armeabi-v7a": "1653",
+                    "x86_64": "1653",
+                    "x86": "1653"
+                }
+            }
+        }
+    }
+}

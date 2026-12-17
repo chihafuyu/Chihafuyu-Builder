@@ -1,0 +1,3645 @@
+{
+    "Mobile-Enhancement": {
+        "apps": {
+            "abc-news": {
+                "package": "com.abc.abcnews",
+                "search_term": "ABC News",
+                "stable": [
+                    "8.101.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    },
+                    "Skip ads": {
+                        "enabled": true,
+                        "options": {
+                            "translate": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "53500735",
+                    "armeabi-v7a": "53500735",
+                    "x86_64": "53500735",
+                    "x86": "53500735"
+                },
+                "force_bundle": true
+            },
+            "al-jazeera": {
+                "package": "com.aljazeera.mobile",
+                "search_term": "Al Jazeera",
+                "stable": [
+                    "12.3.0"
+                ],
+                "beta": [
+                    "12.2.0"
+                ],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "23889",
+                    "armeabi-v7a": "23889",
+                    "x86_64": "23889",
+                    "x86": "23889"
+                },
+                "force_bundle": true
+            },
+            "amazon-shopping": {
+                "package": "com.amazon.mShop.android.shopping",
+                "search_term": "Amazon Shopping",
+                "stable": [
+                    "32.20.2.100"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1243262206",
+                    "armeabi-v7a": "1243262206",
+                    "x86_64": "1243262206",
+                    "x86": "1243262206"
+                },
+                "force_bundle": true
+            },
+            "amc": {
+                "package": "com.amcplus.amcfullepisodes",
+                "search_term": "AMC+",
+                "stable": [
+                    "3.10.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "200000306",
+                    "armeabi-v7a": "200000306",
+                    "x86_64": "200000306",
+                    "x86": "200000306"
+                },
+                "force_bundle": true
+            },
+            "ap-news": {
+                "package": "mnn.Android",
+                "search_term": "AP News",
+                "stable": [
+                    "6.32.1 PROD"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "10464",
+                    "armeabi-v7a": "10464",
+                    "x86_64": "10464",
+                    "x86": "10464"
+                },
+                "force_bundle": true
+            },
+            "apple-tv": {
+                "package": "com.apple.atve.androidtv.appletv",
+                "search_term": "Apple TV",
+                "stable": [
+                    "3.0.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Auto-skip": {
+                        "enabled": true,
+                        "options": {
+                            "skipRecaps": false,
+                            "skipIntros": false
+                        }
+                    },
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Disable up next": {
+                        "enabled": false
+                    },
+                    "Force highest quality": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Hide player overlays": {
+                        "enabled": false,
+                        "options": {
+                            "hideHealthWarnings": false
+                        }
+                    }
+                },
+                "force_bundle": true
+            },
+            "bbc-world-news-stories": {
+                "package": "bbc.mobile.news.ww",
+                "search_term": "BBC: World News & Stories",
+                "stable": [
+                    "2026.11.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "10007114",
+                    "armeabi-v7a": "10007114",
+                    "x86_64": "10007114",
+                    "x86": "10007114"
+                },
+                "force_bundle": true
+            },
+            "best-buy": {
+                "package": "com.bestbuy.android",
+                "search_term": "Best Buy",
+                "stable": [
+                    "26.11.10"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2012312346",
+                    "armeabi-v7a": "2012312346",
+                    "x86_64": "2012312346",
+                    "x86": "2012312346"
+                },
+                "force_bundle": true
+            },
+            "beta-maniac": {
+                "package": "it.mirko.beta",
+                "search_term": "Beta Maniac",
+                "stable": [
+                    "0.17.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "161",
+                    "armeabi-v7a": "161",
+                    "x86_64": "161",
+                    "x86": "161"
+                },
+                "force_bundle": true
+            },
+            "bumble": {
+                "package": "com.bumble.app",
+                "search_term": "Bumble",
+                "stable": [
+                    "5.495.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Remove ads": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "4158",
+                    "armeabi-v7a": "4158",
+                    "x86_64": "4158",
+                    "x86": "4158"
+                },
+                "force_bundle": true
+            },
+            "c-span-now": {
+                "package": "org.cspan.app",
+                "search_term": "C-SPAN Now",
+                "stable": [
+                    "1.25.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "force_bundle": true
+            },
+            "cbs-news": {
+                "package": "com.treemolabs.apps.cbsnews",
+                "search_term": "CBS News",
+                "stable": [
+                    "5.20"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                }
+            },
+            "checkout-51": {
+                "package": "com.c51",
+                "search_term": "Checkout 51",
+                "stable": [
+                    "9.22.10"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Dark mode": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Strip affiliate links": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "39425",
+                    "armeabi-v7a": "39425",
+                    "x86_64": "39425",
+                    "x86": "39425"
+                }
+            },
+            "cnbc": {
+                "package": "com.cnbc.client",
+                "search_term": "CNBC",
+                "stable": [
+                    "8.8.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Dark mode": {
+                        "enabled": false
+                    },
+                    "Hide premium promotions": {
+                        "enabled": false
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "force_bundle": true
+            },
+            "cnn": {
+                "package": "com.cnn.mobile.android.phone",
+                "search_term": "CNN",
+                "stable": [
+                    "26.24.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Disable autoplay": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "20579381",
+                    "armeabi-v7a": "20579381",
+                    "x86_64": "20579381",
+                    "x86": "20579381"
+                },
+                "force_bundle": true
+            },
+            "costco": {
+                "package": "com.costco.app.android",
+                "search_term": "Costco",
+                "stable": [
+                    "26.11.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "84976",
+                    "armeabi-v7a": "84976",
+                    "x86_64": "84976",
+                    "x86": "84976"
+                },
+                "force_bundle": true
+            },
+            "cvs": {
+                "package": "com.cvs.launchers.cvs",
+                "search_term": "CVS",
+                "stable": [
+                    "26.11.31"
+                ],
+                "beta": [
+                    "26.11.30"
+                ],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2611311",
+                    "armeabi-v7a": "2611311",
+                    "x86_64": "2611311",
+                    "x86": "2611311"
+                },
+                "force_bundle": true
+            },
+            "dealnews": {
+                "package": "com.dealnews.android.ui",
+                "search_term": "DealNews",
+                "stable": [
+                    "10.7.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "377",
+                    "armeabi-v7a": "377",
+                    "x86_64": "377",
+                    "x86": "377"
+                },
+                "force_bundle": true
+            },
+            "dealseek": {
+                "package": "com.dealseekorg.dealseek",
+                "search_term": "DealSeek",
+                "stable": [
+                    "1.67.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false,
+                        "options": {
+                            "behavioralTracking": false
+                        }
+                    },
+                    "Dark mode": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Hide prompts and pop-ups": {
+                        "enabled": true,
+                        "options": {
+                            "emailScreen": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "523",
+                    "armeabi-v7a": "523",
+                    "x86_64": "523",
+                    "x86": "523"
+                },
+                "force_bundle": true
+            },
+            "disney": {
+                "package": "com.disney.disneyplus",
+                "search_term": "Disney+",
+                "stable": [
+                    "26.21.0+rc3-2026.11.17"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "179487942",
+                    "armeabi-v7a": "179487942",
+                    "x86_64": "179487942",
+                    "x86": "179487942"
+                },
+                "force_bundle": true
+            },
+            "espn": {
+                "package": "com.espn.score_center",
+                "search_term": "ESPN",
+                "stable": [
+                    "8.30.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "27731",
+                    "armeabi-v7a": "27731",
+                    "x86_64": "27731",
+                    "x86": "27731"
+                }
+            },
+            "fandango-at-home": {
+                "package": "air.com.vudu.air.DownloaderTablet",
+                "search_term": "Fandango at Home",
+                "stable": [
+                    "10.24.r009.179279954"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Mask ads": {
+                        "enabled": true,
+                        "options": {
+                            "translate": false
+                        }
+                    }
+                }
+            },
+            "fawesome": {
+                "package": "com.future.moviesByFawesomeAndroidTV",
+                "search_term": "Fawesome",
+                "stable": [
+                    "20.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "200",
+                    "armeabi-v7a": "200",
+                    "x86_64": "200",
+                    "x86": "200"
+                },
+                "force_bundle": true
+            },
+            "fema": {
+                "package": "gov.fema.mobile.android",
+                "search_term": "FEMA",
+                "stable": [
+                    "3.2.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "force_bundle": true
+            },
+            "flipp": {
+                "package": "com.wishabi.flipp",
+                "search_term": "Flipp",
+                "stable": [
+                    "116.2.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1638",
+                    "armeabi-v7a": "1638",
+                    "x86_64": "1638",
+                    "x86": "1638"
+                }
+            },
+            "fox-local": {
+                "package": "com.fox.fts.android",
+                "search_term": "Fox Local",
+                "stable": [
+                    "7.22.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "force_bundle": true
+            },
+            "fox-news": {
+                "package": "com.foxnews.android",
+                "search_term": "Fox News",
+                "stable": [
+                    "5.52.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Enable developer menu": {
+                        "enabled": false
+                    },
+                    "Hide comments and reactions": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2026111901",
+                    "armeabi-v7a": "2026111901",
+                    "x86_64": "2026111901",
+                    "x86": "2026111901"
+                },
+                "force_bundle": true
+            },
+            "fox-one": {
+                "package": "com.fox.foxone",
+                "search_term": "Fox One",
+                "stable": [
+                    "1.28.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "26111903",
+                    "armeabi-v7a": "26111903",
+                    "x86_64": "26111903",
+                    "x86": "26111903"
+                },
+                "force_bundle": true
+            },
+            "hbo-max": {
+                "package": "com.wbd.hbomax",
+                "search_term": "HBO Max",
+                "stable": [
+                    "22.1.0.340"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Force decode capability (experimental)": {
+                        "enabled": false,
+                        "options": {
+                            "aggressive": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Video quality": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1800027770",
+                    "armeabi-v7a": "1800027770",
+                    "x86_64": "1800027770",
+                    "x86": "1800027770"
+                },
+                "force_bundle": true
+            },
+            "hbo-max-2": {
+                "package": "com.wbd.stream",
+                "search_term": "HBO Max",
+                "stable": [
+                    "22.1.0.340"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Force decode capability (experimental)": {
+                        "enabled": false,
+                        "options": {
+                            "aggressive": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Video quality": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1800027770",
+                    "armeabi-v7a": "1800027770",
+                    "x86_64": "1800027770",
+                    "x86": "1800027770"
+                },
+                "force_bundle": true
+            },
+            "hinge": {
+                "package": "co.hinge.app",
+                "search_term": "Hinge",
+                "stable": [
+                    "10.16.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "168201370",
+                    "armeabi-v7a": "168201370",
+                    "x86_64": "168201370",
+                    "x86": "168201370"
+                },
+                "force_bundle": true
+            },
+            "hulu": {
+                "package": "com.hulu.plus",
+                "search_term": "Hulu",
+                "stable": [
+                    "6.34.0+18552420-google"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                }
+            },
+            "justwatch": {
+                "package": "com.justwatch.justwatch",
+                "search_term": "JustWatch",
+                "stable": [
+                    "26.47.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Hide unavailable titles": {
+                        "enabled": false
+                    },
+                    "Hide watched titles": {
+                        "enabled": false
+                    },
+                    "Streaming titles only": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2647001",
+                    "armeabi-v7a": "2647001",
+                    "x86_64": "2647001",
+                    "x86": "2647001"
+                },
+                "force_bundle": true
+            },
+            "kanopy": {
+                "package": "com.kanopy",
+                "search_term": "Kanopy",
+                "stable": [
+                    "6.33.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1038",
+                    "armeabi-v7a": "1038",
+                    "x86_64": "1038",
+                    "x86": "1038"
+                }
+            },
+            "koupon": {
+                "package": "com.kouponai",
+                "search_term": "Koupon",
+                "stable": [
+                    "3.1.9"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false,
+                        "options": {
+                            "behavioralTracking": false
+                        }
+                    },
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "193",
+                    "armeabi-v7a": "193",
+                    "x86_64": "193",
+                    "x86": "193"
+                },
+                "force_bundle": true
+            },
+            "lowe-s": {
+                "package": "com.lowes.android",
+                "search_term": "Lowe's",
+                "stable": [
+                    "26.10.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1438",
+                    "armeabi-v7a": "1438",
+                    "x86_64": "1438",
+                    "x86": "1438"
+                },
+                "force_bundle": true
+            },
+            "mgm": {
+                "package": "com.epix.epix.now",
+                "search_term": "MGM+",
+                "stable": [
+                    "240.0.2026240000"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable MGM+ AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Skip ads": {
+                        "enabled": true,
+                        "options": {
+                            "prerollPromo": false
+                        }
+                    }
+                },
+                "force_bundle": true
+            },
+            "mint-mobile": {
+                "package": "com.uvnv.mintsim",
+                "search_term": "Mint Mobile",
+                "stable": [
+                    "2.3.43"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "401",
+                    "armeabi-v7a": "401",
+                    "x86_64": "401",
+                    "x86": "401"
+                },
+                "force_bundle": true
+            },
+            "mlb": {
+                "package": "com.bamnetworks.mobile.android.gameday.atbat",
+                "search_term": "MLB",
+                "stable": [
+                    "26.22.0.41"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Force highest quality": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide betting odds": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Skip ads": {
+                        "enabled": true,
+                        "options": {
+                            "maskLiveAds": false,
+                            "translate": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "100004811",
+                    "armeabi-v7a": "100004811",
+                    "x86_64": "100004811",
+                    "x86": "100004811"
+                },
+                "force_bundle": true
+            },
+            "moviebase": {
+                "package": "com.moviebase",
+                "search_term": "Moviebase",
+                "stable": [
+                    "7.7.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": true,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "70702",
+                    "armeabi-v7a": "70702",
+                    "x86_64": "70702",
+                    "x86": "70702"
+                },
+                "force_bundle": true
+            },
+            "movies-anywhere": {
+                "package": "com.moviesanywhere.goo",
+                "search_term": "Movies Anywhere",
+                "stable": [
+                    "1.54.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Force highest quality": {
+                        "enabled": false,
+                        "options": {
+                            "uhd": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "46063561",
+                    "armeabi-v7a": "46063561",
+                    "x86_64": "46063561",
+                    "x86": "46063561"
+                },
+                "force_bundle": true
+            },
+            "ms-now": {
+                "package": "com.nbcnews.msnbc.mobile",
+                "search_term": "MS NOW",
+                "stable": [
+                    "14.7.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1405990",
+                    "armeabi-v7a": "1405990",
+                    "x86_64": "1405990",
+                    "x86": "1405990"
+                },
+                "force_bundle": true
+            },
+            "my-verizon": {
+                "package": "com.vzw.hss.myverizon",
+                "search_term": "My Verizon",
+                "stable": [
+                    "22.3.5"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "576",
+                    "armeabi-v7a": "576",
+                    "x86_64": "576",
+                    "x86": "576"
+                },
+                "force_bundle": true
+            },
+            "myat-t": {
+                "package": "com.att.myWireless",
+                "search_term": "myAT&T",
+                "stable": [
+                    "2026.11.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "46524",
+                    "armeabi-v7a": "46524",
+                    "x86_64": "46524",
+                    "x86": "46524"
+                },
+                "force_bundle": true
+            },
+            "mytsa": {
+                "package": "gov.dhs.tsa.mytsa",
+                "search_term": "MyTSA",
+                "stable": [
+                    "5.1.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    }
+                }
+            },
+            "national-forests-grasslands": {
+                "package": "gov.usda.fs.nfg",
+                "search_term": "National Forests & Grasslands",
+                "stable": [
+                    "1.4.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "200",
+                    "armeabi-v7a": "200",
+                    "x86_64": "200",
+                    "x86": "200"
+                },
+                "force_bundle": true
+            },
+            "nba": {
+                "package": "com.nbaimd.gametime.nba2011",
+                "search_term": "NBA",
+                "stable": [
+                    "1.5.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable Ask NBA AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Force highest quality": {
+                        "enabled": false
+                    },
+                    "Hide League Pass upsells": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1005016",
+                    "armeabi-v7a": "1005016",
+                    "x86_64": "1005016",
+                    "x86": "1005016"
+                },
+                "force_bundle": true
+            },
+            "nbc-news": {
+                "package": "com.zumobi.msnbc",
+                "search_term": "NBC News",
+                "stable": [
+                    "15.0.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "force_bundle": true
+            },
+            "netflix": {
+                "package": "com.netflix.mediaclient",
+                "search_term": "Netflix",
+                "stable": [
+                    "9.94.0 build 2 74816"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Auto-skip (experimental)": {
+                        "enabled": false
+                    },
+                    "Browse hidden categories": {
+                        "enabled": false
+                    },
+                    "Disable autoplay": {
+                        "enabled": false
+                    },
+                    "Do not exit the player when paused (experimental)": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Keep playing in the background (experimental)": {
+                        "enabled": false
+                    },
+                    "Keep screen brightness": {
+                        "enabled": false
+                    },
+                    "Picture-in-Picture always on": {
+                        "enabled": false
+                    },
+                    "Remove bottom tabs": {
+                        "enabled": false
+                    },
+                    "Respect rotation lock": {
+                        "enabled": false
+                    },
+                    "Skip ads (experimental)": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "74816",
+                    "armeabi-v7a": "74816",
+                    "x86_64": "74816",
+                    "x86": "74816"
+                },
+                "force_bundle": true
+            },
+            "newsbreak": {
+                "package": "com.particlenews.newsbreak",
+                "search_term": "NewsBreak",
+                "stable": [
+                    "26.49.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide AI summaries": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "26490012",
+                    "armeabi-v7a": "26490012",
+                    "x86_64": "26490012",
+                    "x86": "26490012"
+                },
+                "force_bundle": true
+            },
+            "newsnation": {
+                "package": "com.nexstar.newsnation",
+                "search_term": "NewsNation",
+                "stable": [
+                    "510.3.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1025",
+                    "armeabi-v7a": "1025",
+                    "x86_64": "1025",
+                    "x86": "1025"
+                },
+                "force_bundle": true
+            },
+            "nfl": {
+                "package": "com.gotv.nflgamecenter.us.lite",
+                "search_term": "NFL",
+                "stable": [
+                    "61.0.22"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1357188",
+                    "armeabi-v7a": "1357188",
+                    "x86_64": "1357188",
+                    "x86": "1357188"
+                },
+                "force_bundle": true
+            },
+            "npr": {
+                "package": "org.npr.android.news",
+                "search_term": "NPR",
+                "stable": [
+                    "7.11.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "140979",
+                    "armeabi-v7a": "140979",
+                    "x86_64": "140979",
+                    "x86": "140979"
+                },
+                "force_bundle": true
+            },
+            "nps": {
+                "package": "gov.nps.mobileapp",
+                "search_term": "NPS",
+                "stable": [
+                    "2.16.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "3937",
+                    "armeabi-v7a": "3937",
+                    "x86_64": "3937",
+                    "x86": "3937"
+                },
+                "force_bundle": true
+            },
+            "paramount": {
+                "package": "com.cbs.app",
+                "search_term": "Paramount+",
+                "stable": [
+                    "17.5.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "420001043",
+                    "armeabi-v7a": "420001043",
+                    "x86_64": "420001043",
+                    "x86": "420001043"
+                },
+                "force_bundle": true
+            },
+            "pbs": {
+                "package": "com.pbs.video",
+                "search_term": "PBS",
+                "stable": [
+                    "5.27.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "force_bundle": true
+            },
+            "peacock": {
+                "package": "com.peacocktv.peacockandroid",
+                "search_term": "Peacock",
+                "stable": [
+                    "7.11.25"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "124071125",
+                    "armeabi-v7a": "124071125",
+                    "x86_64": "124071125",
+                    "x86": "124071125"
+                },
+                "force_bundle": true
+            },
+            "plex": {
+                "package": "com.plexapp.android",
+                "search_term": "Plex",
+                "stable": [
+                    "2026.23.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "971050610",
+                    "armeabi-v7a": "971050610",
+                    "x86_64": "971050610",
+                    "x86": "971050610"
+                },
+                "force_bundle": true
+            },
+            "pluto-tv": {
+                "package": "tv.pluto.android",
+                "search_term": "Pluto TV",
+                "stable": [
+                    "17.4.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Skip ads": {
+                        "enabled": true,
+                        "options": {
+                            "translate": false
+                        }
+                    }
+                },
+                "force_bundle": true
+            },
+            "prime-video": {
+                "package": "com.amazon.avod.thirdpartyclient",
+                "search_term": "Prime Video",
+                "stable": [
+                    "3.0.483.1847"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "483001847",
+                    "armeabi-v7a": "483001847",
+                    "x86_64": "483001847",
+                    "x86": "483001847"
+                }
+            },
+            "recreation-gov": {
+                "package": "com.bah.r1smobile",
+                "search_term": "Recreation.gov",
+                "stable": [
+                    "2.2.70"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Show hidden details": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1211",
+                    "armeabi-v7a": "1211",
+                    "x86_64": "1211",
+                    "x86": "1211"
+                },
+                "force_bundle": true
+            },
+            "retailmenot": {
+                "package": "com.whaleshark.retailmenot",
+                "search_term": "RetailMeNot",
+                "stable": [
+                    "10.2.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Block background location": {
+                        "enabled": false
+                    },
+                    "Dark mode": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Remove location access": {
+                        "enabled": false
+                    },
+                    "Strip affiliate links": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "100142",
+                    "armeabi-v7a": "100142",
+                    "x86_64": "100142",
+                    "x86": "100142"
+                },
+                "force_bundle": true
+            },
+            "reuters": {
+                "package": "com.thomsonreuters.reuters",
+                "search_term": "Reuters",
+                "stable": [
+                    "8.1.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Customize bottom bar": {
+                        "enabled": false,
+                        "options": {
+                            "hideMarkets": false,
+                            "hideMyNews": false,
+                            "hideMedia": false
+                        }
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Move Today section": {
+                        "enabled": false
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1795534809",
+                    "armeabi-v7a": "1795534809",
+                    "x86_64": "1795534809",
+                    "x86": "1795534809"
+                },
+                "force_bundle": true
+            },
+            "settings-home": {
+                "package": "com.eet.settings.launcher",
+                "search_term": "Settings Home",
+                "stable": [
+                    "1.6.7"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "100607",
+                    "armeabi-v7a": "100607",
+                    "x86_64": "100607",
+                    "x86": "100607"
+                },
+                "force_bundle": true
+            },
+            "shudder": {
+                "package": "com.dramafever.shudder",
+                "search_term": "Shudder",
+                "stable": [
+                    "10.1.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "force_bundle": true
+            },
+            "siriusxm": {
+                "package": "com.sirius",
+                "search_term": "SiriusXM",
+                "stable": [
+                    "2611.2.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide Howard tab": {
+                        "enabled": false
+                    },
+                    "Hide content": {
+                        "enabled": false,
+                        "options": {
+                            "hideMentions": false
+                        }
+                    },
+                    "Mask live ad breaks": {
+                        "enabled": false,
+                        "options": {
+                            "mutePromos": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1726111300",
+                    "armeabi-v7a": "1726111300",
+                    "x86_64": "1726111300",
+                    "x86": "1726111300"
+                },
+                "force_bundle": true
+            },
+            "slickdeals": {
+                "package": "net.slickdeals.android",
+                "search_term": "Slickdeals",
+                "stable": [
+                    "6.37.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1594",
+                    "armeabi-v7a": "1594",
+                    "x86_64": "1594",
+                    "x86": "1594"
+                }
+            },
+            "south-china-morning-post": {
+                "package": "com.scmp.newspulse",
+                "search_term": "South China Morning Post",
+                "stable": [
+                    "7.2.10"
+                ],
+                "beta": [
+                    "7.2.9"
+                ],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2000395",
+                    "armeabi-v7a": "2000395",
+                    "x86_64": "2000395",
+                    "x86": "2000395"
+                },
+                "force_bundle": true
+            },
+            "starz": {
+                "package": "com.bydeluxe.d3.android.program.starz",
+                "search_term": "Starz",
+                "stable": [
+                    "6.12.3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "4522",
+                    "armeabi-v7a": "4522",
+                    "x86_64": "4522",
+                    "x86": "4522"
+                },
+                "force_bundle": true
+            },
+            "substack": {
+                "package": "com.substack.app",
+                "search_term": "Substack",
+                "stable": [
+                    "3.16.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "116974",
+                    "armeabi-v7a": "116974",
+                    "x86_64": "116974",
+                    "x86": "116974"
+                },
+                "force_bundle": true
+            },
+            "sundance-now": {
+                "package": "com.dramafever.docclub",
+                "search_term": "Sundance Now",
+                "stable": [
+                    "5.0.30.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1031111",
+                    "armeabi-v7a": "1031111",
+                    "x86_64": "1031111",
+                    "x86": "1031111"
+                },
+                "force_bundle": true
+            },
+            "t-life": {
+                "package": "com.tmobile.tuesdays",
+                "search_term": "T-Life",
+                "stable": [
+                    "12.4.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Mask device identity": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "162734",
+                    "armeabi-v7a": "162734",
+                    "x86_64": "162734",
+                    "x86": "162734"
+                },
+                "force_bundle": true
+            },
+            "t-mobile-play": {
+                "package": "com.tmobile.m1",
+                "search_term": "T-Mobile Play",
+                "stable": [
+                    "19.5.2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block TV discovery": {
+                        "enabled": false
+                    },
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Hide stories": {
+                        "enabled": false
+                    }
+                }
+            },
+            "target": {
+                "package": "com.target.ui",
+                "search_term": "Target",
+                "stable": [
+                    "2026.44.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1906002918",
+                    "armeabi-v7a": "1906002918",
+                    "x86_64": "1906002918",
+                    "x86": "1906002918"
+                },
+                "force_bundle": true
+            },
+            "the-daily-wire": {
+                "package": "com.dailywire.thedailywire",
+                "search_term": "The Daily Wire",
+                "stable": [
+                    "3.5.24"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "487",
+                    "armeabi-v7a": "487",
+                    "x86_64": "487",
+                    "x86": "487"
+                },
+                "force_bundle": true
+            },
+            "the-home-depot": {
+                "package": "com.thehomedepot",
+                "search_term": "The Home Depot",
+                "stable": [
+                    "8.2.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "787",
+                    "armeabi-v7a": "787",
+                    "x86_64": "787",
+                    "x86": "787"
+                },
+                "force_bundle": true
+            },
+            "the-new-york-times": {
+                "package": "com.nytimes.android",
+                "search_term": "The New York Times",
+                "stable": [
+                    "12.2.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Incognito reading": {
+                        "enabled": false
+                    },
+                    "Library pass reminder": {
+                        "enabled": false
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "12475331",
+                    "armeabi-v7a": "12475331",
+                    "x86_64": "12475331",
+                    "x86": "12475331"
+                },
+                "force_bundle": true
+            },
+            "the-wall-street-journal": {
+                "package": "wsj.reader_sp",
+                "search_term": "The Wall Street Journal",
+                "stable": [
+                    "15.13.0.44249"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Incognito reading": {
+                        "enabled": false
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "710044249",
+                    "armeabi-v7a": "710044249",
+                    "x86_64": "710044249",
+                    "x86": "710044249"
+                }
+            },
+            "the-washington-post": {
+                "package": "com.washingtonpost.android",
+                "search_term": "The Washington Post",
+                "stable": [
+                    "7.19.0 (3221)"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Hide next article peek": {
+                        "enabled": false
+                    },
+                    "Incognito reading": {
+                        "enabled": false
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2277",
+                    "armeabi-v7a": "2277",
+                    "x86_64": "2277",
+                    "x86": "2277"
+                },
+                "force_bundle": true
+            },
+            "thescore": {
+                "package": "com.fivemobile.thescore",
+                "search_term": "theScore",
+                "stable": [
+                    "26.16.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "40216",
+                    "armeabi-v7a": "40216",
+                    "x86_64": "40216",
+                    "x86": "40216"
+                },
+                "force_bundle": true
+            },
+            "truth-social": {
+                "package": "com.truthsocial.android.app",
+                "search_term": "Truth Social",
+                "stable": [
+                    "1.28.4"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    },
+                    "Show poll results": {
+                        "enabled": false
+                    },
+                    "Show sensitive media": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1281",
+                    "armeabi-v7a": "1281",
+                    "x86_64": "1281",
+                    "x86": "1281"
+                },
+                "force_bundle": true
+            },
+            "tubi": {
+                "package": "com.tubitv",
+                "search_term": "Tubi",
+                "stable": [
+                    "10.48.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1072",
+                    "armeabi-v7a": "1072",
+                    "x86_64": "1072",
+                    "x86": "1072"
+                },
+                "force_bundle": true
+            },
+            "usa-today": {
+                "package": "com.usatoday.android.news",
+                "search_term": "USA TODAY",
+                "stable": [
+                    "8.15.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "force_bundle": true
+            },
+            "visible": {
+                "package": "com.visiblemobile.flagship",
+                "search_term": "Visible",
+                "stable": [
+                    "3.0.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": true,
+                        "options": {
+                            "analytics": false
+                        }
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "300081",
+                    "armeabi-v7a": "300081",
+                    "x86_64": "300081",
+                    "x86": "300081"
+                },
+                "force_bundle": true
+            },
+            "walgreens": {
+                "package": "com.usablenet.mobile.walgreen",
+                "search_term": "Walgreens",
+                "stable": [
+                    "119.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "729119004",
+                    "armeabi-v7a": "729119004",
+                    "x86_64": "729119004",
+                    "x86": "729119004"
+                },
+                "force_bundle": true
+            },
+            "walmart": {
+                "package": "com.walmart.android",
+                "search_term": "Walmart",
+                "stable": [
+                    "26.42.3"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "26420338",
+                    "armeabi-v7a": "26420338",
+                    "x86_64": "26420338",
+                    "x86": "26420338"
+                },
+                "force_bundle": true
+            },
+            "white-house": {
+                "package": "gov.whitehouse.app",
+                "search_term": "White House",
+                "stable": [
+                    "47.7.11"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Hide promotions": {
+                        "enabled": false
+                    },
+                    "Hide social feeds": {
+                        "enabled": false
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "154",
+                    "armeabi-v7a": "154",
+                    "x86_64": "154",
+                    "x86": "154"
+                },
+                "force_bundle": true
+            },
+            "xfinity": {
+                "package": "com.xfinity.digitalhome",
+                "search_term": "Xfinity",
+                "stable": [
+                    "6.16.0-2"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block Advanced Security telemetry": {
+                        "enabled": false
+                    },
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable AI": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "61600002",
+                    "armeabi-v7a": "61600002",
+                    "x86_64": "61600002",
+                    "x86": "61600002"
+                },
+                "force_bundle": true
+            },
+            "xumo-play": {
+                "package": "com.xumo.xumo",
+                "search_term": "Xumo Play",
+                "stable": [
+                    "4.6.21"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Disable auto-updates": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    },
+                    "Skip ads": {
+                        "enabled": true,
+                        "options": {
+                            "maskLiveAds": false,
+                            "translate": false
+                        }
+                    }
+                },
+                "force_bundle": true
+            },
+            "yahoo-finance": {
+                "package": "com.yahoo.mobile.client.android.finance",
+                "search_term": "Yahoo Finance",
+                "stable": [
+                    "26.23.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "1360066084",
+                    "armeabi-v7a": "1360066084",
+                    "x86_64": "1360066084",
+                    "x86": "1360066084"
+                },
+                "force_bundle": true
+            },
+            "yahoo-news": {
+                "package": "com.yahoo.mobile.client.android.yahoo",
+                "search_term": "Yahoo News",
+                "stable": [
+                    "101.0.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Customize bottom bar": {
+                        "enabled": false,
+                        "options": {
+                            "hideTrending": false,
+                            "hideGames": false,
+                            "hideNotifications": false,
+                            "hideSearch": false
+                        }
+                    },
+                    "GmsCore support": {
+                        "enabled": false,
+                        "options": {
+                            "cloneApp": false
+                        }
+                    },
+                    "Route traffic through a proxy": {
+                        "enabled": false
+                    },
+                    "Show unreleased features": {
+                        "enabled": false,
+                        "options": {
+                            "videoTab": false,
+                            "continuousPip": false,
+                            "listen": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2003021876",
+                    "armeabi-v7a": "2003021876",
+                    "x86_64": "2003021876",
+                    "x86": "2003021876"
+                },
+                "force_bundle": true
+            },
+            "youtube-tv": {
+                "package": "com.google.android.apps.youtube.unplugged",
+                "search_term": "YouTube TV",
+                "stable": [
+                    "10.47.0"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block telemetry": {
+                        "enabled": false
+                    },
+                    "Change skip interval": {
+                        "enabled": false
+                    },
+                    "Disable live previews": {
+                        "enabled": false
+                    },
+                    "Hide membership upsell": {
+                        "enabled": false
+                    },
+                    "Hide prompts and promos": {
+                        "enabled": false
+                    },
+                    "Mask live ad breaks": {
+                        "enabled": false,
+                        "options": {
+                            "translate": false
+                        }
+                    },
+                    "Press and hold to speed up": {
+                        "enabled": false
+                    },
+                    "Set playback speed": {
+                        "enabled": false
+                    },
+                    "Start at high quality": {
+                        "enabled": false
+                    },
+                    "Volume and brightness sliders": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "210470010",
+                    "armeabi-v7a": "210470010",
+                    "x86_64": "210470010",
+                    "x86": "210470010"
+                },
+                "force_bundle": true
+            },
+            "zedge-wallpapers-ringtones": {
+                "package": "net.zedge.android",
+                "search_term": "Zedge Wallpapers & Ringtones",
+                "stable": [
+                    "9.46.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Block analytics & tracking": {
+                        "enabled": false
+                    },
+                    "Hide device identifiers": {
+                        "enabled": false,
+                        "options": {
+                            "carrier": false,
+                            "reportWifi": false,
+                            "hideVpn": false,
+                            "wifiNetworks": false,
+                            "bluetooth": false,
+                            "cellTowers": false,
+                            "backgroundLocation": false
+                        }
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "94600100",
+                    "armeabi-v7a": "94600100",
+                    "x86_64": "94600100",
+                    "x86": "94600100"
+                },
+                "force_bundle": true
+            }
+        }
+    }
+}

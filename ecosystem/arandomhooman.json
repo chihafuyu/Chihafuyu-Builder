@@ -479,7 +479,7 @@
                 "package": "com.naver.linewebtoon",
                 "search_term": "WEBTOON",
                 "stable": [
-                    "3.9.5"
+                    "26.121.2"
                 ],
                 "beta": [],
                 "strip": true,

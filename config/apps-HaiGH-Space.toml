@@ -1,0 +1,23 @@
+# Application Configuration
+# Change to `true` to patch, `false` to skip.
+
+[apps]
+"chess-patterns" = true
+"chill-wallpaper" = true
+"chineseskill" = true
+"duolingo" = true
+"elevate-brain-training" = true
+"foxit-pdf-editor" = true
+"gaminik" = true
+"locus-map" = true
+"lwp" = true
+"maps-me" = true
+"niagara-launcher" = true
+"nova-launcher" = true
+"pitch-trainer" = true
+"playlingo" = true
+"simply-piano" = true
+"tap-translate-screen-ez-screen-translator" = true
+"video-converter" = true
+"wish-habit-todo" = true
+"wps-office" = true

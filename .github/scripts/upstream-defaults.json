@@ -136,6 +136,16 @@
   "De-Vanced/com.viber.voip": {
     "Hide navigation buttons": false
   },
+  "HaiGH-Space/cn.wps.moffice_eng": {
+    "Unlock Premium & VIP": true
+  },
+  "HaiGH-Space/com.duolingo": {
+    "Unlimited RampUp time": false
+  },
+  "HaiGH-Space/com.gaminik.i18n": {
+    "Ad & Tracker Removal": false,
+    "Offline & Local OCR Default": false
+  },
   "ImNoammm/com.block.juggle": {
     "Block online access": false,
     "Debug log": false,
@@ -211,6 +221,558 @@
   },
   "Mlkem/com.wongnai.android": {
     "Disable Wongnai Google ads": false
+  },
+  "Mobile-Enhancement/air.com.vudu.air.DownloaderTablet": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Mask ads": true
+  },
+  "Mobile-Enhancement/bbc.mobile.news.ww": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/co.hinge.app": {
+    "Block analytics & tracking": false,
+    "GmsCore support": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.abc.abcnews": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false,
+    "Skip ads": true
+  },
+  "Mobile-Enhancement/com.aljazeera.mobile": {
+    "Block analytics & tracking": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.amazon.avod.thirdpartyclient": {
+    "Block analytics & tracking": false,
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.amazon.mShop.android.shopping": {
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.amcplus.amcfullepisodes": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.apple.atve.androidtv.appletv": {
+    "Auto-skip": true,
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Disable up next": false,
+    "Force highest quality": false,
+    "Hide device identifiers": false,
+    "Hide player overlays": false
+  },
+  "Mobile-Enhancement/com.att.myWireless": {
+    "Block analytics & tracking": true,
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.bah.r1smobile": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Show hidden details": false
+  },
+  "Mobile-Enhancement/com.bamnetworks.mobile.android.gameday.atbat": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Force highest quality": false,
+    "GmsCore support": false,
+    "Hide betting odds": false,
+    "Hide device identifiers": false,
+    "Skip ads": true
+  },
+  "Mobile-Enhancement/com.bestbuy.android": {
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.bumble.app": {
+    "Block analytics & tracking": false,
+    "Hide device identifiers": false,
+    "Remove ads": false
+  },
+  "Mobile-Enhancement/com.bydeluxe.d3.android.program.starz": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.c51": {
+    "Dark mode": false,
+    "Disable auto-updates": false,
+    "GmsCore support": false,
+    "Hide device identifiers": false,
+    "Strip affiliate links": false
+  },
+  "Mobile-Enhancement/com.cbs.app": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.cnbc.client": {
+    "Block analytics & tracking": false,
+    "Dark mode": false,
+    "Hide premium promotions": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.cnn.mobile.android.phone": {
+    "Block analytics & tracking": true,
+    "Disable auto-updates": false,
+    "Disable autoplay": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.costco.app.android": {
+    "Block analytics & tracking": false
+  },
+  "Mobile-Enhancement/com.cvs.launchers.cvs": {
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.dailywire.thedailywire": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "GmsCore support": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.dealnews.android.ui": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.dealseekorg.dealseek": {
+    "Block analytics & tracking": false,
+    "Dark mode": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Hide prompts and pop-ups": true
+  },
+  "Mobile-Enhancement/com.disney.disneyplus": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.dramafever.docclub": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.dramafever.shudder": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.eet.settings.launcher": {
+    "Block analytics & tracking": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.epix.epix.now": {
+    "Block analytics & tracking": false,
+    "Disable MGM+ AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Skip ads": true
+  },
+  "Mobile-Enhancement/com.espn.score_center": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.fivemobile.thescore": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.fox.foxone": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.fox.fts.android": {
+    "Block analytics & tracking": true,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.foxnews.android": {
+    "Block analytics & tracking": true,
+    "Disable auto-updates": false,
+    "Enable developer menu": false,
+    "Hide comments and reactions": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.google.android.apps.youtube.unplugged": {
+    "Block telemetry": false,
+    "Change skip interval": false,
+    "Disable live previews": false,
+    "Hide membership upsell": false,
+    "Hide prompts and promos": false,
+    "Mask live ad breaks": false,
+    "Press and hold to speed up": false,
+    "Set playback speed": false,
+    "Start at high quality": false,
+    "Volume and brightness sliders": false
+  },
+  "Mobile-Enhancement/com.gotv.nflgamecenter.us.lite": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.hulu.plus": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.justwatch.justwatch": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "GmsCore support": false,
+    "Hide device identifiers": false,
+    "Hide unavailable titles": false,
+    "Hide watched titles": false,
+    "Streaming titles only": false
+  },
+  "Mobile-Enhancement/com.kanopy": {
+    "Block analytics & tracking": false
+  },
+  "Mobile-Enhancement/com.kouponai": {
+    "Block analytics & tracking": false,
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "GmsCore support": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.lowes.android": {
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.moviebase": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "GmsCore support": true,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.moviesanywhere.goo": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Force highest quality": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.nbaimd.gametime.nba2011": {
+    "Block analytics & tracking": false,
+    "Disable Ask NBA AI": false,
+    "Disable auto-updates": false,
+    "Force highest quality": false,
+    "Hide League Pass upsells": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.nbcnews.msnbc.mobile": {
+    "Block analytics & tracking": true,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.netflix.mediaclient": {
+    "Auto-skip (experimental)": false,
+    "Browse hidden categories": false,
+    "Disable autoplay": false,
+    "Do not exit the player when paused (experimental)": false,
+    "Hide device identifiers": false,
+    "Keep playing in the background (experimental)": false,
+    "Keep screen brightness": false,
+    "Picture-in-Picture always on": false,
+    "Remove bottom tabs": false,
+    "Respect rotation lock": false,
+    "Skip ads (experimental)": false
+  },
+  "Mobile-Enhancement/com.nexstar.newsnation": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.nytimes.android": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Incognito reading": false,
+    "Library pass reminder": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.particlenews.newsbreak": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "GmsCore support": false,
+    "Hide AI summaries": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.pbs.video": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.peacocktv.peacockandroid": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.plexapp.android": {
+    "Block analytics & tracking": false
+  },
+  "Mobile-Enhancement/com.scmp.newspulse": {
+    "Block analytics & tracking": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.sirius": {
+    "Block analytics & tracking": false,
+    "Hide Howard tab": false,
+    "Hide content": false,
+    "Mask live ad breaks": false
+  },
+  "Mobile-Enhancement/com.substack.app": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "GmsCore support": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.target.ui": {
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.thehomedepot": {
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.thomsonreuters.reuters": {
+    "Block analytics & tracking": false,
+    "Customize bottom bar": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Move Today section": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.tmobile.m1": {
+    "Block TV discovery": false,
+    "Block analytics & tracking": false,
+    "Hide device identifiers": false,
+    "Hide stories": false
+  },
+  "Mobile-Enhancement/com.tmobile.tuesdays": {
+    "Block analytics & tracking": true,
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Mask device identity": false
+  },
+  "Mobile-Enhancement/com.treemolabs.apps.cbsnews": {
+    "Block analytics & tracking": true,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.truthsocial.android.app": {
+    "Block analytics & tracking": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false,
+    "Show poll results": false,
+    "Show sensitive media": false
+  },
+  "Mobile-Enhancement/com.tubitv": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.usablenet.mobile.walgreen": {
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.usatoday.android.news": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.uvnv.mintsim": {
+    "Block analytics & tracking": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.visiblemobile.flagship": {
+    "Block analytics & tracking": true,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.vzw.hss.myverizon": {
+    "Block analytics & tracking": true,
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.walmart.android": {
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.washingtonpost.android": {
+    "Block analytics & tracking": false,
+    "Disable AI": false,
+    "Hide device identifiers": false,
+    "Hide next article peek": false,
+    "Incognito reading": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.wbd.hbomax": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Force decode capability (experimental)": false,
+    "Hide device identifiers": false,
+    "Video quality": false
+  },
+  "Mobile-Enhancement/com.wbd.stream": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Force decode capability (experimental)": false,
+    "Hide device identifiers": false,
+    "Video quality": false
+  },
+  "Mobile-Enhancement/com.whaleshark.retailmenot": {
+    "Block analytics & tracking": false,
+    "Block background location": false,
+    "Dark mode": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Remove location access": false,
+    "Strip affiliate links": false
+  },
+  "Mobile-Enhancement/com.wishabi.flipp": {
+    "Disable auto-updates": false,
+    "GmsCore support": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.xfinity.digitalhome": {
+    "Block Advanced Security telemetry": false,
+    "Block analytics & tracking": false,
+    "Disable AI": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/com.xumo.xumo": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Skip ads": true
+  },
+  "Mobile-Enhancement/com.yahoo.mobile.client.android.finance": {
+    "Block analytics & tracking": false,
+    "GmsCore support": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/com.yahoo.mobile.client.android.yahoo": {
+    "Block analytics & tracking": false,
+    "Customize bottom bar": false,
+    "GmsCore support": false,
+    "Route traffic through a proxy": false,
+    "Show unreleased features": false
+  },
+  "Mobile-Enhancement/com.zumobi.msnbc": {
+    "Block analytics & tracking": true,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/gov.dhs.tsa.mytsa": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false
+  },
+  "Mobile-Enhancement/gov.fema.mobile.android": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/gov.nps.mobileapp": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/gov.usda.fs.nfg": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/gov.whitehouse.app": {
+    "Block analytics & tracking": false,
+    "Hide device identifiers": false,
+    "Hide promotions": false,
+    "Hide social feeds": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/it.mirko.beta": {
+    "GmsCore support": false
+  },
+  "Mobile-Enhancement/mnn.Android": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "GmsCore support": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/net.slickdeals.android": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "GmsCore support": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/net.zedge.android": {
+    "Block analytics & tracking": false,
+    "Hide device identifiers": false
+  },
+  "Mobile-Enhancement/org.cspan.app": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/org.npr.android.news": {
+    "Block analytics & tracking": true,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Route traffic through a proxy": false
+  },
+  "Mobile-Enhancement/tv.pluto.android": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Skip ads": true
+  },
+  "Mobile-Enhancement/wsj.reader_sp": {
+    "Block analytics & tracking": false,
+    "Disable auto-updates": false,
+    "Hide device identifiers": false,
+    "Incognito reading": false,
+    "Route traffic through a proxy": false
   },
   "MrCool-888/com.openbubbles.messaging": {
     "Classic reply menu": false

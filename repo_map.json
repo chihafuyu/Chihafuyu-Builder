@@ -50,6 +50,9 @@
     "ginDoki19": {
         "repo_url": "ginDoki19/GinArena-patch"
     },
+    "HaiGH-Space": {
+        "repo_url": "HaiGH-Space/morphe-patches"
+    },
     "heval99": {
         "repo_url": "heval99/Heval-Morphe-Patches"
     },
@@ -142,6 +145,9 @@
     },
     "Mlkem": {
         "repo_url": "Mlkem/Morphe"
+    },
+    "Mobile-Enhancement": {
+        "repo_url": "semicoloncolonel/mobile-enhancement-patches"
     },
     "morphe": {
         "repo_url": "MorpheApp/morphe-patches",

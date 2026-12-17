@@ -335,7 +335,7 @@
                 "package": "com.w3schools.app.prod",
                 "search_term": "W3Schools",
                 "stable": [
-                    "1.0.11"
+                    "1.0.12"
                 ],
                 "beta": [],
                 "strip": true,
@@ -418,7 +418,13 @@
                         "enabled": false
                     }
                 },
-                "force_bundle": true
+                "force_bundle": true,
+                "version_codes": {
+                    "arm64-v8a": "900",
+                    "armeabi-v7a": "900",
+                    "x86_64": "900",
+                    "x86": "900"
+                }
             },
             "wedj": {
                 "package": "com.pioneerdj.WeDJ",
