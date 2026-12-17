@@ -5,14 +5,14 @@
                 "package": "com.tumblr",
                 "search_term": "Tumblr",
                 "stable": [
-                    "47.5.0.107"
+                    "47.6.0.109"
                 ],
                 "beta": [],
                 "version_codes": {
-                    "arm64-v8a": "1470500107",
-                    "armeabi-v7a": "1470500107",
-                    "x86": "1470500107",
-                    "x86_64": "1470500107"
+                    "arm64-v8a": "1470600109",
+                    "armeabi-v7a": "1470600109",
+                    "x86": "1470600109",
+                    "x86_64": "1470600109"
                 },
                 "strip": true,
                 "force_bundle": true,

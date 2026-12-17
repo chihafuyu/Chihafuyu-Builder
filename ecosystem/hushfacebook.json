@@ -36,15 +36,15 @@
                 "package": "com.facebook.lite",
                 "search_term": "Facebook Lite",
                 "stable": [
-                    "542.0.0.7.103"
+                    "543.0.0.6.108"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "517801948",
-                    "armeabi-v7a": "517801963"
+                    "arm64-v8a": "517902000",
+                    "armeabi-v7a": "517902008"
                 }
             }
         }
