@@ -4,7 +4,7 @@
 [apps]
 "abc-news" = true
 "al-jazeera" = true
-"amazon-shopping" = true
+"amazon-shopping" = false
 "amc" = true
 "ap-news" = true
 "apple-tv" = true
@@ -44,8 +44,8 @@
 "moviebase" = true
 "movies-anywhere" = true
 "ms-now" = true
-"my-verizon" = true
-"myat-t" = true
+"my-verizon" = false
+"myat-t" = false
 "mytsa" = true
 "national-forests-grasslands" = true
 "nba" = true
@@ -73,8 +73,8 @@
 "starz" = true
 "substack" = true
 "sundance-now" = true
-"t-life" = true
-"t-mobile-play" = true
+"t-life" = false
+"t-mobile-play" = false
 "target" = true
 "the-daily-wire" = true
 "the-home-depot" = true
@@ -86,11 +86,11 @@
 "tubi" = true
 "usa-today" = true
 "visible" = true
-"walgreens" = true
-"walmart" = true
+"walgreens" = false
+"walmart" = false
 "white-house" = true
-"xfinity" = true
-"xumo-play" = true
+"xfinity" = false
+"xumo-play" = false
 "yahoo-finance" = true
 "yahoo-news" = true
 "youtube-tv" = true
