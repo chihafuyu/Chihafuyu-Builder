@@ -136,6 +136,16 @@
   "De-Vanced/com.viber.voip": {
     "Hide navigation buttons": false
   },
+  "HaiGH-Space/cn.wps.moffice_eng": {
+    "Unlock Premium & VIP": true
+  },
+  "HaiGH-Space/com.duolingo": {
+    "Unlimited RampUp time": false
+  },
+  "HaiGH-Space/com.gaminik.i18n": {
+    "Ad & Tracker Removal": false,
+    "Offline & Local OCR Default": false
+  },
   "ImNoammm/com.block.juggle": {
     "Block online access": false,
     "Debug log": false,
