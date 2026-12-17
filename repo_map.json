@@ -146,6 +146,9 @@
     "Mlkem": {
         "repo_url": "Mlkem/Morphe"
     },
+    "Mobile-Enhancement": {
+        "repo_url": "semicoloncolonel/mobile-enhancement-patches"
+    },
     "morphe": {
         "repo_url": "MorpheApp/morphe-patches",
         "experimental_branch": "dev"

@@ -797,3 +797,62 @@ def test_process_ecosystem_experimental_falls_back_to_mirror(
     result = AUTO_CONFIG._process_ecosystem(str(config_path), info)
     assert result == ({"patches": []}, {"patches": []})
     assert calls == [primary, experimental, mirror]
+
+
+def test_mobile_enhancement_matches_patches_list_wiring():
+    """Mobile-Enhancement config, TOML, workflow, and repo_map agree.
+
+    The ecosystem mirrors semicoloncolonel/mobile-enhancement-patches
+    under the hyphenated slug (a literal space would break release
+    tags); with far more apps than the checkbox limit the workflow
+    is the text-input style driven by the TOML.
+    """
+    eco_name = "Mobile-Enhancement"
+    repo_map = json.loads(
+        (REPO_ROOT / "repo_map.json").read_text(encoding="utf-8")
+    )
+    assert repo_map[eco_name]["repo_url"] == (
+        "semicoloncolonel/mobile-enhancement-patches"
+    )
+
+    apps = json.loads(
+        (REPO_ROOT / f"ecosystem/{eco_name}.json").read_text(encoding="utf-8")
+    )[eco_name]["apps"]
+    assert apps
+    for app in apps.values():
+        assert app["package"] and app["search_term"] and app["stable"]
+        assert all(
+            isinstance(value, str) and value for value in app["stable"]
+        )
+        for value in (app.get("version_codes") or {}).values():
+            assert str(value).isdecimal()
+        for entry in (app.get("options_override") or {}).values():
+            assert "_upstream_default" not in entry
+    assert apps["netflix"]["package"] == "com.netflix.mediaclient"
+    assert apps["disney"]["package"] == "com.disney.disneyplus"
+    assert apps["hulu"]["package"] == "com.hulu.plus"
+    assert apps["plex"]["package"] == "com.plexapp.android"
+
+    toml_apps = tomllib.loads(
+        (REPO_ROOT / f"config/apps-{eco_name}.toml").read_text(
+            encoding="utf-8"
+        )
+    )["apps"]
+    assert set(toml_apps) == set(apps)
+
+    workflow = (
+        REPO_ROOT / f".github/workflows/{eco_name}-patcher.yml"
+    ).read_text(encoding="utf-8")
+    assert "apps_to_patch:" in workflow
+    assert 'ECO_NAME: "Mobile-Enhancement"' in workflow
+    assert 'ecosystem: "Mobile-Enhancement"' in workflow
+    assert 'repo_url: "semicoloncolonel/mobile-enhancement-patches"' in workflow
+    assert 'custom_patch_filename: "mobile-enhancement-custom.mpp"' in workflow
+    assert 'release_tag_prefix: "Mobile-Enhancement"' in workflow
+
+    defaults = json.loads(
+        (REPO_ROOT / ".github/scripts/upstream-defaults.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert any(key.startswith("Mobile-Enhancement/") for key in defaults)
