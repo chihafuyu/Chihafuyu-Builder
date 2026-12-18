@@ -187,7 +187,7 @@ jobs:
             TOML_PATH="$TOML_CONFIG" \\
             ECO_NAME="$ECO" \\
             APPS_RAW="$APPS_RAW" \\
-            python3 -c "
+            python3 - <<'PYEOF'
           import os, json, sys
 
           try:
@@ -255,7 +255,8 @@ jobs:
               sys.exit(1)
 
           print(','.join(selected))
-          ")
+          PYEOF
+          )
 
           if [ -z "$SELECTED" ]; then
             echo "::error::No apps selected."
