@@ -164,6 +164,14 @@ The authoritative app list is `config/apps-{ecosystem}.toml`; this FAQ does not 
 finch, poweramp, webtoon
 ```
 
+The dispatch form hints at this format as `(eg: <app-key>,<app-key>)`. The angle-bracket parts are placeholders, not text to type literally: replace each `<app-key>` with a real app key copied from `config/apps-<ecosystem>.toml` (the same keys used in `ecosystem/<ecosystem>.json`), separated by commas and nothing else — no brackets, no quotes:
+
+```text
+1weather,acalendar
+```
+
+Copy each key exactly as written in the TOML. If a key is wrong or belongs to another ecosystem, the run stops and prints the valid keys for that ecosystem. Listing the same key twice is harmless — duplicates are processed only once.
+
 > In the source-vault workflow, a blank **App keys** field is equivalent to `all`. See [Q10](#10-do-i-have-to-list-every-app-in-app-keys-for-the-source-vault).
 
 ---
