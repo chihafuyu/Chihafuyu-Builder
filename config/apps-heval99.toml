@@ -63,6 +63,7 @@
 "librera" = true
 "listonic" = true
 "livescore" = false
+"lwp" = true
 "mail-com" = false
 "mango-launcher" = false
 "minimalist-launcher" = false
@@ -110,6 +111,7 @@
 "viaplay" = false
 "weather-underground" = true
 "wemuslim" = true
+"wenote" = true
 "wink" = true
 "yahoo-sports" = false
 "yara-kids" = true

@@ -4,11 +4,6 @@ name: ⚡ Andrewliang25 Ecosystem Patcher
 "on":
   workflow_dispatch:
     inputs:
-      app_facebook:
-        description: 'Patch facebook'
-        required: true
-        type: boolean
-        default: true
       app_line:
         description: 'Patch line'
         required: true
@@ -89,16 +84,12 @@ jobs:
     outputs:
       selected: ${{ steps.build-list.outputs.apps }}
     env:
-      APP_FACEBOOK: ${{ inputs.app_facebook }}
       APP_LINE: ${{ inputs.app_line }}
     steps:
       - id: build-list
         run: |
           set -euo pipefail
           LIST=""
-          if [[ "$APP_FACEBOOK" == "true" ]]; then
-            LIST="$LIST,facebook"
-          fi
           if [[ "$APP_LINE" == "true" ]]; then
             LIST="$LIST,line"
           fi

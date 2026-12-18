@@ -127,6 +127,27 @@
                 },
                 "force_bundle": true
             },
+            "google-translate": {
+                "package": "com.google.android.apps.translate",
+                "search_term": "Google Translate",
+                "stable": [
+                    "10.44.66.1019099605.2-release"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Add microG-RE support": {
+                        "enabled": false,
+                        "options": {
+                            "keepIconAndName": false
+                        }
+                    },
+                    "Black theme": {
+                        "enabled": false
+                    }
+                }
+            },
             "home-up": {
                 "package": "com.samsung.android.app.homestar",
                 "search_term": "Home Up",
@@ -274,6 +295,18 @@
                 "archive_id": "ZeNiX",
                 "options_override": {}
             },
+            "kayak": {
+                "package": "com.kayak.android",
+                "search_term": "KAYAK",
+                "stable": [
+                    "268.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
+            },
             "lg-gallery": {
                 "package": "com.android.gallery3d",
                 "search_term": "LG Gallery",
@@ -306,6 +339,18 @@
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {}
+            },
+            "momondo": {
+                "package": "com.momondo.flightsearch",
+                "search_term": "momondo",
+                "stable": [
+                    "268.1"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "force_bundle": true
             },
             "moto-app-launcher": {
                 "package": "com.motorola.launcher3",
