@@ -823,12 +823,18 @@
                 "package": "com.external.castle",
                 "search_term": "Castle",
                 "stable": [
-                    "2.1.3"
+                    "2.1.4"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {}
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "161",
+                    "armeabi-v7a": "161",
+                    "x86_64": "161",
+                    "x86": "161"
+                }
             },
             "castle-for-tv": {
                 "package": "com.gxnet.castle.indiatv",
@@ -4209,17 +4215,17 @@
                 "package": "app.symfonik.music.player",
                 "search_term": "Symfonium",
                 "stable": [
-                    "15.1.0"
+                    "16.0.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "127812",
-                    "armeabi-v7a": "127812",
-                    "x86_64": "127812",
-                    "x86": "127812"
+                    "arm64-v8a": "127962",
+                    "armeabi-v7a": "127962",
+                    "x86_64": "127962",
+                    "x86": "127962"
                 },
                 "force_bundle": true
             },
@@ -4928,17 +4934,17 @@
                 "package": "com.htetznaing.zfont2",
                 "search_term": "zFont 3 - Emoji & Font Changer",
                 "stable": [
-                    "3.9.2.2"
+                    "3.9.2.5-sideload"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "93",
-                    "armeabi-v7a": "93",
-                    "x86_64": "93",
-                    "x86": "93"
+                    "arm64-v8a": "96",
+                    "armeabi-v7a": "96",
+                    "x86_64": "96",
+                    "x86": "96"
                 },
                 "force_bundle": true
             }

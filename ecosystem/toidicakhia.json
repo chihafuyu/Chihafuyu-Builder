@@ -97,6 +97,50 @@
                 },
                 "force_bundle": true
             },
+            "g-navigation": {
+                "package": "com.gnavigation.mobile",
+                "search_term": "G Navigation",
+                "stable": [
+                    "2.8"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {
+                    "Disable app & watch update prompts": {
+                        "enabled": false
+                    },
+                    "Disable telemetry & traffic traces": {
+                        "enabled": false
+                    },
+                    "Ignore single-device forced sign-out": {
+                        "enabled": false
+                    },
+                    "MicroG-RE support": {
+                        "enabled": false
+                    },
+                    "Navigation & UX tweaks": {
+                        "enabled": false,
+                        "options": {
+                            "autoAcceptPrivacyConsent": false,
+                            "forceRoadSignDisplay": false
+                        }
+                    },
+                    "Unlock Huawei Health host": {
+                        "enabled": false
+                    },
+                    "Unlock Mi Fitness host & watch models": {
+                        "enabled": false
+                    }
+                },
+                "version_codes": {
+                    "arm64-v8a": "2130",
+                    "armeabi-v7a": "2130",
+                    "x86_64": "2130",
+                    "x86": "2130"
+                },
+                "force_bundle": true
+            },
             "http-sniffer": {
                 "package": "com.anetcapture.mock",
                 "search_term": "HTTP Sniffer",
@@ -119,7 +163,7 @@
                 "package": "com.locket.Locket",
                 "search_term": "Locket Widget",
                 "stable": [
-                    "2.5.1"
+                    "2.5.2"
                 ],
                 "beta": [],
                 "strip": true,
@@ -190,13 +234,34 @@
                     },
                     "Custom home screen widget": {
                         "enabled": false
+                    },
+                    "Camera Pro Mode": {
+                        "enabled": false
+                    },
+                    "Custom friend nicknames": {
+                        "enabled": false
+                    },
+                    "Data saver": {
+                        "enabled": false
+                    },
+                    "Friend last locket timestamp": {
+                        "enabled": false
+                    },
+                    "Pure black for OLED screens": {
+                        "enabled": false
+                    },
+                    "Quick snap": {
+                        "enabled": false
+                    },
+                    "Thumbnail and cache cleaner": {
+                        "enabled": false
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "680",
-                    "armeabi-v7a": "680",
-                    "x86_64": "680",
-                    "x86": "680"
+                    "arm64-v8a": "682",
+                    "armeabi-v7a": "682",
+                    "x86_64": "682",
+                    "x86": "682"
                 },
                 "force_bundle": true
             },

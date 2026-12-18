@@ -190,7 +190,7 @@
                 "package": "com.genius.android",
                 "search_term": "Genius",
                 "stable": [
-                    "8.2.3.5414"
+                    "8.3.0.5506"
                 ],
                 "beta": [],
                 "strip": true,
@@ -201,10 +201,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "80230",
-                    "armeabi-v7a": "80230",
-                    "x86_64": "80230",
-                    "x86": "80230"
+                    "arm64-v8a": "80301",
+                    "armeabi-v7a": "80301",
+                    "x86_64": "80301",
+                    "x86": "80301"
                 }
             },
             "github": {
@@ -322,7 +322,7 @@
                 "package": "com.linkedin.android",
                 "search_term": "LinkedIn",
                 "stable": [
-                    "4.1.1284"
+                    "4.1.1287"
                 ],
                 "beta": [],
                 "strip": true,
@@ -346,10 +346,10 @@
                 },
                 "force_bundle": true,
                 "version_codes": {
-                    "arm64-v8a": "219200",
-                    "armeabi-v7a": "219200",
-                    "x86_64": "219200",
-                    "x86": "219200"
+                    "arm64-v8a": "219500",
+                    "armeabi-v7a": "219500",
+                    "x86_64": "219500",
+                    "x86": "219500"
                 }
             },
             "mazii-japanese-dictionary": {

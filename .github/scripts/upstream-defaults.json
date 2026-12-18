@@ -1095,6 +1095,9 @@
     "Use registered Maps API key": false,
     "Use registered Telegram API credentials": false
   },
+  "Wagg13Patch/app.igames.ps2": {
+    "Change games folder": false
+  },
   "Wagg13Patch/com.anthropic.claude": {
     "GmsCore support (microG)": false
   },
@@ -1129,9 +1132,14 @@
     "Enable dark mode": true
   },
   "Wagg13Patch/com.tinder": {
+    "Tinder AMOLED Theme": false,
+    "Tinder Chat Privacy": false,
     "Tinder Disable Consent Prompt": false,
     "Tinder Disable Paywall Flow": false,
-    "Tinder Disable Watch-an-Ad Sheet": false
+    "Tinder Disable Watch-an-Ad Sheet": false,
+    "Tinder Glass UI": false,
+    "Tinder Show Liked Names": false,
+    "Tinder Typing Read Proxy": false
   },
   "Wagg13Patch/ir.ilmili.telegraph": {
     "Voice to music": false
@@ -2750,6 +2758,15 @@
   "toidicakhia/com.ezviz": {
     "Bypass SSL pinning": false
   },
+  "toidicakhia/com.gnavigation.mobile": {
+    "Disable app & watch update prompts": false,
+    "Disable telemetry & traffic traces": false,
+    "Ignore single-device forced sign-out": false,
+    "MicroG-RE support": false,
+    "Navigation & UX tweaks": false,
+    "Unlock Huawei Health host": false,
+    "Unlock Mi Fitness host & watch models": false
+  },
   "toidicakhia/com.halo.wifikey.wifilocating": {
     "Bypass SSL pinning": false,
     "MicroG-RE support": false
@@ -2759,20 +2776,27 @@
     "App biometric lock": false,
     "Auto-save sent moments": false,
     "Bypass SSL pinning": false,
+    "Camera Pro Mode": false,
     "Clone app": false,
     "Compact camera layout for cover screens": false,
     "Custom font": false,
+    "Custom friend nicknames": false,
     "Custom home screen widget": false,
     "Custom quick reactions": false,
+    "Data saver": false,
     "Default quick reaction": false,
     "Disable Play Store auto-updates": false,
     "Faster camera shutter": false,
     "Flashlight toggle": false,
     "Force-silent shutter": false,
+    "Friend last locket timestamp": false,
     "Gold colour": false,
     "Keep deleted Lockets": false,
     "Keep unsent messages": false,
     "Notification privacy shield": false,
+    "Pure black for OLED screens": false,
+    "Quick snap": false,
+    "Thumbnail and cache cleaner": false,
     "Unsend any message": false,
     "Upload size debug": false,
     "Volume key zoom": false,
