@@ -78,7 +78,7 @@ name: {workflow_name}
       apps_to_patch:
         description: >-
           Type "all" to follow config/apps-{ecosystem_name}.toml,
-          or type the name of a specific app (eg: 1weather,3way)
+          or type the name of a specific app (eg: <app-key>,<app-key>)
         required: true
         type: string
         default: 'all'
@@ -163,7 +163,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       - name: Validate and Normalize App List
         id: build-list
@@ -204,7 +204,7 @@ jobs:
           toml_path = os.environ['TOML_PATH']
           raw_input = os.environ.get('APPS_RAW', '').strip()
 
-          with open(config_path) as f:
+          with open(config_path, encoding='utf-8') as f:
               valid_apps = json.load(f)[eco]['apps']
 
           selected = []
@@ -236,7 +236,11 @@ jobs:
 
           else:
               print('[INFO] Mode: Manual Input', file=sys.stderr)
-              selected = [a.strip() for a in raw_input.split(',') if a.strip()]
+              selected = list(
+                  dict.fromkeys(
+                      a.strip() for a in raw_input.split(',') if a.strip()
+                  )
+              )
 
           invalid = [app for app in selected if app not in valid_apps]
           if invalid:
