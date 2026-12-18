@@ -4,76 +4,13 @@ name: 🐉 Toidicakhia Ecosystem Patcher
 "on":
   workflow_dispatch:
     inputs:
-      app_1_1_1_1:
-        description: 'Patch 1-1-1-1'
+      apps_to_patch:
+        description: >-
+          Type "all" to follow config/apps-toidicakhia.toml,
+          or type the name of a specific app (eg: 1weather,3way)
         required: true
-        type: boolean
-        default: true
-      app_claude:
-        description: 'Patch claude'
-        required: true
-        type: boolean
-        default: true
-      app_ezviz:
-        description: 'Patch ezviz'
-        required: true
-        type: boolean
-        default: true
-      app_http_sniffer:
-        description: 'Patch http-sniffer'
-        required: true
-        type: boolean
-        default: true
-      app_locket_widget:
-        description: 'Patch locket-widget'
-        required: true
-        type: boolean
-        default: true
-      app_netmonster:
-        description: 'Patch netmonster'
-        required: true
-        type: boolean
-        default: true
-      app_proxyman:
-        description: 'Patch proxyman'
-        required: true
-        type: boolean
-        default: true
-      app_scientific_calculator_991:
-        description: 'Patch scientific-calculator-991'
-        required: true
-        type: boolean
-        default: true
-      app_terabox:
-        description: 'Patch terabox'
-        required: true
-        type: boolean
-        default: true
-      app_universal_copy:
-        description: 'Patch universal-copy'
-        required: true
-        type: boolean
-        default: true
-      app_vtvgo:
-        description: 'Patch vtvgo'
-        required: true
-        type: boolean
-        default: false
-      app_w3schools:
-        description: 'Patch w3schools'
-        required: true
-        type: boolean
-        default: true
-      app_wedj:
-        description: 'Patch wedj'
-        required: true
-        type: boolean
-        default: true
-      app_wifi_master:
-        description: 'Patch wifi-master'
-        required: true
-        type: boolean
-        default: true
+        type: string
+        default: 'all'
       architecture:
         description: 'Target Architecture'
         required: true
@@ -132,7 +69,7 @@ name: 🐉 Toidicakhia Ecosystem Patcher
         default: true
       upload_huggingface:
         description: 'Upload to HuggingFace Dataset'
-        required: false
+        required: true
         type: boolean
         default: false
       send_to_telegram:
@@ -148,76 +85,113 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       selected: ${{ steps.build-list.outputs.apps }}
-    env:
-      APP_1_1_1_1: ${{ inputs.app_1_1_1_1 }}
-      APP_CLAUDE: ${{ inputs.app_claude }}
-      APP_EZVIZ: ${{ inputs.app_ezviz }}
-      APP_HTTP_SNIFFER: ${{ inputs.app_http_sniffer }}
-      APP_LOCKET_WIDGET: ${{ inputs.app_locket_widget }}
-      APP_NETMONSTER: ${{ inputs.app_netmonster }}
-      APP_PROXYMAN: ${{ inputs.app_proxyman }}
-      APP_SCIENTIFIC_CALCULATOR_991: ${{ inputs.app_scientific_calculator_991 }}
-      APP_TERABOX: ${{ inputs.app_terabox }}
-      APP_UNIVERSAL_COPY: ${{ inputs.app_universal_copy }}
-      APP_VTVGO: ${{ inputs.app_vtvgo }}
-      APP_W3SCHOOLS: ${{ inputs.app_w3schools }}
-      APP_WEDJ: ${{ inputs.app_wedj }}
-      APP_WIFI_MASTER: ${{ inputs.app_wifi_master }}
     steps:
-      - id: build-list
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Validate and Normalize App List
+        id: build-list
+        env:
+          APPS_RAW: ${{ inputs.apps_to_patch }}
+          ECO_NAME: "toidicakhia"
         run: |
           set -euo pipefail
-          LIST=""
-          if [[ "$APP_1_1_1_1" == "true" ]]; then
-            LIST="$LIST,1-1-1-1"
-          fi
-          if [[ "$APP_CLAUDE" == "true" ]]; then
-            LIST="$LIST,claude"
-          fi
-          if [[ "$APP_EZVIZ" == "true" ]]; then
-            LIST="$LIST,ezviz"
-          fi
-          if [[ "$APP_HTTP_SNIFFER" == "true" ]]; then
-            LIST="$LIST,http-sniffer"
-          fi
-          if [[ "$APP_LOCKET_WIDGET" == "true" ]]; then
-            LIST="$LIST,locket-widget"
-          fi
-          if [[ "$APP_NETMONSTER" == "true" ]]; then
-            LIST="$LIST,netmonster"
-          fi
-          if [[ "$APP_PROXYMAN" == "true" ]]; then
-            LIST="$LIST,proxyman"
-          fi
-          if [[ "$APP_SCIENTIFIC_CALCULATOR_991" == "true" ]]; then
-            LIST="$LIST,scientific-calculator-991"
-          fi
-          if [[ "$APP_TERABOX" == "true" ]]; then
-            LIST="$LIST,terabox"
-          fi
-          if [[ "$APP_UNIVERSAL_COPY" == "true" ]]; then
-            LIST="$LIST,universal-copy"
-          fi
-          if [[ "$APP_VTVGO" == "true" ]]; then
-            LIST="$LIST,vtvgo"
-          fi
-          if [[ "$APP_W3SCHOOLS" == "true" ]]; then
-            LIST="$LIST,w3schools"
-          fi
-          if [[ "$APP_WEDJ" == "true" ]]; then
-            LIST="$LIST,wedj"
-          fi
-          if [[ "$APP_WIFI_MASTER" == "true" ]]; then
-            LIST="$LIST,wifi-master"
-          fi
-          LIST="${LIST#,}"
-          if [[ -z "$LIST" ]]; then
-            echo "::error::No applications selected!"
+
+          ECO="$ECO_NAME"
+          CONFIG="ecosystem/${ECO}.json"
+          TOML_CONFIG="config/apps-${ECO}.toml"
+
+          if [ ! -f "$CONFIG" ]; then
+            echo "::error::Config not found: $CONFIG"
             exit 1
           fi
+
+          SELECTED=$(
+            CONFIG_PATH="$CONFIG" \
+            TOML_PATH="$TOML_CONFIG" \
+            ECO_NAME="$ECO" \
+            APPS_RAW="$APPS_RAW" \
+            python3 -c "
+          import os, json, sys
+
+          try:
+              import tomllib
+          except ImportError:
+              print(
+                  '::error::Python 3.11+ required for tomllib',
+                  file=sys.stderr
+              )
+              sys.exit(1)
+
+          eco = os.environ['ECO_NAME']
+          config_path = os.environ['CONFIG_PATH']
+          toml_path = os.environ['TOML_PATH']
+          raw_input = os.environ.get('APPS_RAW', '').strip()
+
+          with open(config_path) as f:
+              valid_apps = json.load(f)[eco]['apps']
+
+          selected = []
+
+          if raw_input.lower() == 'all':
+              print(
+                  f'[INFO] Mode: Reading from {toml_path}',
+                  file=sys.stderr
+              )
+              if not os.path.exists(toml_path):
+                  print(
+                      f'::error::TOML file not found: {toml_path}',
+                      file=sys.stderr
+                  )
+                  sys.exit(1)
+
+              with open(toml_path, 'rb') as f:
+                  toml_data = tomllib.load(f)
+
+              apps_dict = toml_data.get('apps', {})
+              selected = [k for k, v in apps_dict.items() if v is True]
+
+              if not selected:
+                  print(
+                      f'::error::No apps enabled in {toml_path}',
+                      file=sys.stderr
+                  )
+                  sys.exit(1)
+
+          else:
+              print('[INFO] Mode: Manual Input', file=sys.stderr)
+              selected = [a.strip() for a in raw_input.split(',') if a.strip()]
+
+          invalid = [app for app in selected if app not in valid_apps]
+          if invalid:
+              print(
+                  f'::error::The following apps were not found in '
+                  f'{config_path}: {invalid}',
+                  file=sys.stderr
+              )
+              print('Valid apps:', file=sys.stderr)
+              for v in sorted(valid_apps):
+                  print(f'  - {v}', file=sys.stderr)
+              sys.exit(1)
+
+          print(','.join(selected))
+          ")
+
+          if [ -z "$SELECTED" ]; then
+            echo "::error::No apps selected."
+            exit 1
+          fi
+
+          echo "Apps to patch: $SELECTED"
+
           {
             echo "apps<<EOF"
-            echo "$LIST"
+            echo "$SELECTED"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
