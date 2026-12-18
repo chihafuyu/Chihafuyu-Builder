@@ -1,39 +1,11 @@
 {
     "andrewliang25": {
         "apps": {
-            "facebook": {
-                "package": "com.facebook.katana",
-                "search_term": "Facebook",
-                "stable": [
-                    "577.0.0.50.72"
-                ],
-                "beta": [],
-                "strip": true,
-                "archive_id": "ZeNiX",
-                "options_override": {
-                    "[General] AMOLED black theme": {
-                        "enabled": false
-                    },
-                    "[Reels] Picture-in-picture": {
-                        "enabled": false
-                    },
-                    "[Stories] Disable auto advance": {
-                        "enabled": false
-                    },
-                    "[Stories] View stories anonymously": {
-                        "enabled": false
-                    }
-                },
-                "version_codes": {
-                    "arm64-v8a": "474426275"
-                },
-                "force_bundle": true
-            },
             "line": {
                 "package": "jp.naver.line.android",
                 "search_term": "LINE",
                 "stable": [
-                    "26.19.2"
+                    "26.20.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -48,10 +20,10 @@
                 },
                 "force_bundle": true,
                 "version_codes": {
-                    "arm64-v8a": "261920183",
-                    "armeabi-v7a": "261920183",
-                    "x86_64": "261920183",
-                    "x86": "261920183"
+                    "arm64-v8a": "262000117",
+                    "armeabi-v7a": "262000117",
+                    "x86_64": "262000117",
+                    "x86": "262000117"
                 }
             }
         }

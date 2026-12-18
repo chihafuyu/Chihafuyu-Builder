@@ -8,6 +8,7 @@
 "good-lock" = false
 "google-maps" = true
 "google-photos" = false
+"google-translate" = true
 "home-up" = false
 "honor-calculator" = false
 "honor-calendar" = false
@@ -21,9 +22,11 @@
 "honor-video-player" = false
 "honor-weather" = false
 "hyperos-launcher" = false
+"kayak" = true
 "lg-gallery" = false
 "lg-health" = false
 "lg-quickmemo" = false
+"momondo" = true
 "moto-app-launcher" = false
 "nothing-gallery" = false
 "nothing-launcher" = false

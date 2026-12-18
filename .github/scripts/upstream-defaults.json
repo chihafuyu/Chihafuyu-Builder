@@ -1281,12 +1281,6 @@
   "amfakh/mobi.eup.jpnews": {
     "GmsCore support": true
   },
-  "andrewliang25/com.facebook.katana": {
-    "[General] AMOLED black theme": true,
-    "[Reels] Picture-in-picture": true,
-    "[Stories] Disable auto advance": true,
-    "[Stories] View stories anonymously": true
-  },
   "andrewliang25/jp.naver.line.android": {
     "[Fix] Restore biometric login": true,
     "[General] Trust user-installed CAs": false
@@ -1305,6 +1299,10 @@
   },
   "bearinmindcat/com.google.android.apps.photos": {
     "Add microG-RE support": false
+  },
+  "bearinmindcat/com.google.android.apps.translate": {
+    "Add microG-RE support": false,
+    "Black theme": false
   },
   "bearinmindcat/com.google.android.gm": {
     "Add microG-RE support": false,
@@ -1529,6 +1527,9 @@
   "heval99/bitpit.launcher": {
     "Raise widget stack limit": false
   },
+  "heval99/com.adguard.android": {
+    "Log filter update errors": false
+  },
   "heval99/com.bleacherreport.android.teamstream": {
     "Hide betting content": false
   },
@@ -1542,6 +1543,7 @@
     "Force copy and paste": false,
     "Force max refresh rate": false,
     "Force picture-in-picture": false,
+    "Fullscreen mode": false,
     "Hide promotional prompts": false,
     "Keep toolbar visible": false,
     "Preserve last active tab": false,
@@ -1564,6 +1566,7 @@
     "Hide Rewards tab": false,
     "Hide SMS tab": false,
     "Hide Spam tab": false,
+    "Hide caller ID notifications": false,
     "Skip contacts consent prompt": false
   },
   "heval99/com.fyxtech.muslim": {
@@ -1585,9 +1588,11 @@
     "GmsCore support": false
   },
   "heval99/com.livescore": {
+    "Exact times": false,
     "Hide betting content": false
   },
   "heval99/com.mobilefootie.wc2010": {
+    "24-hour time": false,
     "AMOLED black": false,
     "Accent colours": false,
     "Colour-blind palette": false,
@@ -1607,6 +1612,7 @@
     "Slower live refresh": false,
     "Spoof signature": false,
     "Turn off animations": false,
+    "Use custom font": false,
     "Use system font": false
   },
   "heval99/com.outfit7.mytalkingtomfree": {
@@ -1642,7 +1648,9 @@
     "Colour-blind palette": false,
     "Compact match lists": false,
     "Date order": false,
+    "Default competition tab": false,
     "Default match tab": false,
+    "Default team tab": false,
     "Glass navigation bar": false,
     "GmsCore support": false,
     "Hide AI insights": false,
@@ -1653,6 +1661,7 @@
     "Hide countries": false,
     "Hide gambling warning pop-up": false,
     "Hide main tabs": false,
+    "Hide match cards": false,
     "Hide match chat": false,
     "Hide match tabs": false,
     "Hide predictions and challenges": false,
@@ -1668,35 +1677,8 @@
     "Unlock developer options": false,
     "Use custom font": false
   },
-  "heval99/com.truecaller": {
-    "Disable Who viewed me": false,
-    "Disable call button haptics": false,
-    "Fix T9 contact search": false,
-    "Floating navigation bar": false,
-    "Hide Assistant tab": false,
-    "Hide Blocking tab": false,
-    "Hide Messages tab": false,
-    "Hide Premium tab": false,
-    "Hide Scam feed": false,
-    "Hide after-call screen for contacts": false,
-    "Hide business media": false,
-    "Hide call log filters": false,
-    "Hide family button": false,
-    "Hide frequently called contacts": false,
-    "Hide important senders": false,
-    "Hide inbox cards": false,
-    "Hide inbox categories": false,
-    "Hide poor network warning": false,
-    "Hide profile menu items": false,
-    "Hide subscription offers": false,
-    "Restore classic call log": false,
-    "Show caller number in call log": false,
-    "Swap call answer and decline buttons": false,
-    "Tap call history to call": false,
-    "Turn off Ad Campaign Analytics": false,
-    "Use SMS for verification codes": false
-  },
   "heval99/de.motain.iliga": {
+    "Exact times": false,
     "Hide betting content": false
   },
   "heval99/dk.dr.webplayer": {
@@ -1710,6 +1692,7 @@
     "AMOLED black": false,
     "Animation speed": false,
     "Block marketing notifications": true,
+    "Clean shared links": false,
     "Colour-blind palette": false,
     "Default match tab": false,
     "Force edge-to-edge": false,
@@ -1718,8 +1701,13 @@
     "Hide competitions": false,
     "Hide match polls": false,
     "Hide news": false,
+    "Hide team logos": false,
+    "Keep screen on": false,
     "Spoof signature": false,
     "Use system font": false
+  },
+  "heval99/ginlemon.flowerfree": {
+    "Hide hidden apps entry": false
   },
   "heval99/org.mozilla.firefox": {
     "DNS filter": false,

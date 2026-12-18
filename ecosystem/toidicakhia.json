@@ -27,7 +27,7 @@
                 "package": "com.anthropic.claude",
                 "search_term": "Claude",
                 "stable": [
-                    "1.261211.51"
+                    "1.261216.19"
                 ],
                 "beta": [],
                 "strip": true,
@@ -68,10 +68,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "26121151",
-                    "armeabi-v7a": "26121151",
-                    "x86_64": "26121151",
-                    "x86": "26121151"
+                    "arm64-v8a": "26121619",
+                    "armeabi-v7a": "26121619",
+                    "x86_64": "26121619",
+                    "x86": "26121619"
                 },
                 "force_bundle": true
             },
@@ -101,7 +101,7 @@
                 "package": "com.gnavigation.mobile",
                 "search_term": "G Navigation",
                 "stable": [
-                    "2.8"
+                    "2.9"
                 ],
                 "beta": [],
                 "strip": true,
@@ -134,10 +134,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2130",
-                    "armeabi-v7a": "2130",
-                    "x86_64": "2130",
-                    "x86": "2130"
+                    "arm64-v8a": "2148",
+                    "armeabi-v7a": "2148",
+                    "x86_64": "2148",
+                    "x86": "2148"
                 },
                 "force_bundle": true
             },
@@ -323,7 +323,7 @@
                 "package": "com.dubox.drive",
                 "search_term": "TeraBox",
                 "stable": [
-                    "4.30.0"
+                    "4.31.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -334,10 +334,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "712",
-                    "armeabi-v7a": "712",
-                    "x86_64": "712",
-                    "x86": "712"
+                    "arm64-v8a": "714",
+                    "armeabi-v7a": "714",
+                    "x86_64": "714",
+                    "x86": "714"
                 },
                 "force_bundle": true
             },
@@ -345,17 +345,17 @@
                 "package": "com.camel.corp.universalcopy",
                 "search_term": "Universal Copy",
                 "stable": [
-                    "7.2.3"
+                    "8.0.1"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "111",
-                    "armeabi-v7a": "111",
-                    "x86_64": "111",
-                    "x86": "111"
+                    "arm64-v8a": "115",
+                    "armeabi-v7a": "115",
+                    "x86_64": "115",
+                    "x86": "115"
                 },
                 "force_bundle": true
             },
@@ -363,7 +363,7 @@
                 "package": "vn.vtv.vtvgo",
                 "search_term": "VTVGo",
                 "stable": [
-                    "12.12.10"
+                    "12.12.18"
                 ],
                 "beta": [],
                 "strip": true,
@@ -389,10 +389,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "260946",
-                    "armeabi-v7a": "260946",
-                    "x86_64": "260946",
-                    "x86": "260946"
+                    "arm64-v8a": "260950",
+                    "armeabi-v7a": "260950",
+                    "x86_64": "260950",
+                    "x86": "260950"
                 },
                 "force_bundle": true
             },
