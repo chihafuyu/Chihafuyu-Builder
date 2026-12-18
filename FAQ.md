@@ -58,7 +58,7 @@ Set these repository secrets (optional — if `KEYSTORE_BASE64` is omitted or em
 | `KEYSTORE_PASSWORD` | Entry password |
 | `KEYSTORE_SIGNER_NAME` | Signer name embedded in the APK signature |
 
-See [README §2](README.md#2-generate-your-custom-keystore) for the helper scripts (`./generate_keystore.sh` on Linux/macOS/WSL and `.\generate_keystore.ps1` on Windows PowerShell) that generate these.
+See §18 below for the helper scripts (`./generate_keystore.sh` on Linux/macOS/WSL and `.\generate_keystore.ps1` on Windows PowerShell) that generate these.
 
 ### On Termux (Local)
 
@@ -111,7 +111,7 @@ The 7-tier smart downloader will attempt to fetch the APK from any of these sour
 
 Once added to a standard text-input ecosystem it can be dispatched immediately; checkbox ecosystems gain a selectable entry via the next auto-update PR. The two matrix workflows (`piko`, `SysAdminDoc`) build their app list from a hardcoded matrix instead, so new apps there must also be added to the workflow matrix by hand.
 
-To archive the original artifact for the Tier 0 fallback, also set the app to `true` in `config/apps-<ecosystem>.toml` and run the [source vault workflow](README.md#6-fill-the-source-vault-optional).
+To archive the original artifact for the Tier 0 fallback, also set the app to `true` in `config/apps-<ecosystem>.toml` and run the [source vault workflow](#9-what-is-the-fetch-googlag-apps-source-vault-workflow).
 
 ---
 
@@ -172,7 +172,7 @@ finch, poweramp, webtoon
 
 It is a **manual-only** workflow that archives original app artifacts into a HuggingFace dataset used as the Tier 0 fallback source. It does **not** patch, sign, generate `options.json`, or publish patched output.
 
-Run it after changing ecosystem configs when you want the vault to contain the new or updated originals. It is intentionally separate from the ecosystem patcher workflows, and it writes to a different dataset from `HF_DATASET_ID`. See [README §6](README.md#6-fill-the-source-vault-optional) for the full input reference.
+Run it after changing ecosystem configs when you want the vault to contain the new or updated originals. It is intentionally separate from the ecosystem patcher workflows, and it writes to a different dataset from `HF_DATASET_ID`. See §20 below for the full input reference.
 
 ---
 
@@ -282,7 +282,7 @@ Yes. Set `prune_old_versions=false` in the workflow, or omit `--prune-old-versio
 
 The version selected by the run is treated as current. If you pin an older version with `custom_version` while a newer file exists in the vault, enabling pruning will delete the newer file as superseded. Disable pruning whenever an ecosystem intentionally pins older versions, or run the vault per ecosystem with a separate dataset.
 
-See [README §6](README.md#6-fill-the-source-vault-optional) for the full input reference.
+See §20 below for the full input reference.
 
 ---
 
@@ -290,6 +290,7 @@ See [README §6](README.md#6-fill-the-source-vault-optional) for the full input 
 
 Yes. Select `patches_track: Test Artifact`. It reads the newest successful `build_pull_request.yml` run on `dev` from the ecosystem's `repo_url`, then downloads its artifact:
 
+- Only runs whose head repository is the ecosystem's `repo_url` itself are eligible, so fork pull-request artifacts are ignored.
 - Piko uploads a ZIP named `patches-bundle`; the workflow extracts the `.mpp` member.
 - Morphe uploads an `.mpp`-named artifact.
 - If the newest runs have no unexpired artifact, the workflow checks older successful runs.
@@ -301,7 +302,7 @@ If you do not want to manage a PAT, use `Pre-release` (or its `Experimental` ali
 
 > A test build may require newer app versions than the pins in `ecosystem/piko.json`. Non-`Stable` patch tracks (`Pre-release`, `Experimental`, `Custom Local`, `Test Artifact`) check bundle compatibility first and enable `--force` automatically whenever the bundle does not list the pinned target version; if patching still fails, update the ecosystem version or switch back to `Stable`.
 
-See [README §8](README.md#8-use-upstream-test-builds-optional) for setup details.
+See §18 below for the secrets setup.
 
 ---
 
@@ -311,6 +312,239 @@ See [README §8](README.md#8-use-upstream-test-builds-optional) for setup detail
 - **`Experimental` / `Pre-release` fallback:** Selecting `Experimental` (an alias of `Pre-release`) picks the highest pre-release that includes a `.mpp` asset. If an upstream repo has not published any pre-release yet (e.g. `kveld9-extra`), the pipeline logs a `::warning::` and automatically falls back to the latest `Stable` release (keeping `IS_PRERELEASE=false` when the CLI and app version are also stable).
 - **Automatic `--force`:** Non-`Stable` `patches_track` values (`Experimental`, `Pre-release`, `Custom Local`, `Test Artifact`) probe `list-patches` on `Latest Recommended` and pass `--force` only when the bundle does not already declare support for the target version (`Beta`/`Custom` app selections always pass `--force`).
 - **`Custom Local`:** Uses a repository-committed bundle from `Custom-Patches/<ecosystem>-custom.mpp` (always lowercase) without querying upstream releases. Only `ginDoki19`, `hoodles`, `hxreborn`, `kveld9`, `kveld9-extra`, `morphe`, and `piko` ship such a file today; other ecosystems fail fast with "Custom patch not found" until you commit your own bundle under that (lowercase) name.
+
+---
+
+## 18. How do I set up my own copy (template, keystore, Telegram, secrets)?
+
+### Create your repository
+
+Click **Use this template** at the top of the repository to create your own copy.
+
+### Generate your custom keystore
+
+To sign your patched APKs you'll need a cryptographic keystore. Helper scripts are included for Linux/macOS/WSL (`generate_keystore.sh`) and Windows PowerShell (`generate_keystore.ps1`).
+
+**Linux / macOS / WSL:**
+
+1. Open a terminal in the repository folder.
+2. Grant execution permission:
+   ```bash
+   chmod +x generate_keystore.sh
+   ```
+3. Run it:
+   ```bash
+   ./generate_keystore.sh
+   ```
+
+**Windows (PowerShell):**
+
+```powershell
+.\generate_keystore.ps1
+```
+
+Follow the interactive prompts to set your alias, password, and distinguished name (DNAME). Either script produces a `.keystore` file and a single-line Base64 text file (`custom_keystore_base64.txt`) ready for GitHub Secrets. How the pipeline consumes a custom keystore is covered in §3 above.
+
+### Generate a Telegram session string (optional)
+
+To auto-upload patched APKs to Telegram via a user account (instead of a bot token), you'll need a session string.
+
+1. Ensure **Python 3.12 or newer** is installed (CI runs Python 3.15).
+2. Install Kurigram (the maintained Pyrogram fork used by `.github/scripts/tg_upload.py` and `generate_session.py`):
+   ```bash
+   pip install kurigram
+   ```
+3. Run the script:
+   ```bash
+   python generate_session.py
+   ```
+4. Enter your `API_ID` and `API_HASH` (available at `https://my.telegram.org/`).
+5. Follow the Telegram login steps in the terminal.
+6. Copy the session string immediately.
+
+### Set up GitHub Secrets
+
+Configure the following secrets at **Settings → Secrets and variables → Actions**:
+
+| Secret | Description |
+| :--- | :--- |
+| `GH_PAT` | Personal Access Token used by `auto-update-configs.yml` and `convert-to-text-based.yml` to open PRs |
+| `GEMINI_API_KEY` | Google Gemini API key for the automated PR code reviewer |
+| `KEYSTORE_BASE64` | Contents of `custom_keystore_base64.txt` from keystore generation above (optional; falls back to Morphe's default keystore only when omitted entirely. If set, `KEYSTORE_ALIAS` and `KEYSTORE_PASSWORD` must also be set — partial configuration fails fast instead of silently signing with the default key) |
+| `KEYSTORE_ALIAS` | Keystore alias chosen during generation (required together with `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD`) |
+| `KEYSTORE_PASSWORD` | Keystore password chosen during generation (required together with `KEYSTORE_BASE64` and `KEYSTORE_ALIAS`) |
+| `KEYSTORE_SIGNER_NAME` | Signer name passed to the CLI (optional; only used alongside a custom keystore) |
+| `PLAY_EMAIL` | Google Play account email for APK fetching |
+| `PLAY_AAS_TOKEN` | Google Play AAS token for authentication |
+| `DEVICE_PROPERTIES_B64` | Base64-encoded device properties for Play Store emulation |
+| `VT_API_KEY` | VirusTotal API key for scan verification |
+| `HA_API_KEY` | HybridAnalysis API key |
+| `MD_API_KEY` | MetaDefender API key |
+| `HF_DATASET_ID` | HuggingFace dataset that receives **patched** APKs |
+| `HF_TOKEN` | HuggingFace token for patched-output uploads; also the fallback token for the source vault |
+| `HF_SOURCE_TOKEN` | Optional dedicated HuggingFace token for the source vault (falls back to `HF_TOKEN`) |
+| `HF_SOURCE_DATASET_ID` | Optional source-vault dataset override; when blank, each app uses `{hf_user}/{archive_id}`. Patcher workflows forward this secret to the core engine, and the vault workflow reads it directly |
+| `PATCH_SOURCE_TOKEN` | Fine-grained PAT with **Actions: Read** on the upstream patch repository; required for the `Test Artifact` patches track |
+| `API_ID` | Telegram API ID from my.telegram.org |
+| `API_HASH` | Telegram API hash from my.telegram.org |
+| `BOT_TOKEN` | Telegram bot token for bot-mode uploads (takes precedence over `SESSION_STRING` when set) |
+| `SESSION_STRING` | Telegram session string from session generation above for user-account uploads |
+| `CHAT_ID` | Target Telegram channel/group ID or private invite link |
+
+> **⚠️ CRITICAL:** You **must** provide at least one of `VT_API_KEY`, `HA_API_KEY`, or `MD_API_KEY`. The pipeline will fail-fast and abort if no malware scanners are configured.
+
+---
+
+## 19. How do I customize ecosystems and patch sources?
+
+Edit the JSON files under `ecosystem/` (e.g., `arandomhooman.json`, `byehi98.json`) to add, remove, or modify tracked applications. How apps are selected for patching is covered in §4 and §8; patch options in §2.
+
+**For Termux local builds:** if your ecosystem uses complex matrices (like `Piko` or `SysAdminDoc`), place split `JSON` files in the `ecosystem` directory and register them in `repo_map.json`. The Termux script parses this map to build its interactive menu.
+
+**Upstream mirror fallback:** the auto-update config workflow reads `repo_map.json`. Add `fallback_urls` to an ecosystem entry to retry a mirror when the primary source is unavailable. Each entry can be a full raw JSON URL or a normal repository URL; repository URLs are expanded automatically for GitHub, GitLab, and Forgejo/Gitea hosts such as `codeberg.org` and `git.kvkdns.org`. Adding another mirror now only needs a `repo_map.json` edit. `kveld9` and `kveld9-extra` use Codeberg as primary with `git.kvkdns.org` as a mirror fallback.
+
+**Non-GitHub patch releases:** `repo_url` accepts either `owner/repo` (GitHub) or a full `https://host/owner/repo` URL. GitHub keeps using its Releases API; other HTTPS hosts are treated as Gitea/Forgejo and read `/api/v1/repos/{owner}/{repo}/releases`. `patches_track: Experimental` (an alias of `Pre-release`) selects releases marked pre-release and falls back to `Stable` with a warning when none exist, while `Stable` selects non-prerelease releases. Non-`Stable` `patches_track` runs enable `--force` automatically when the bundle does not already list the target version. `hoodles`, `kveld9`, and `kveld9-extra` use this to download their `.mpp` bundles directly from Codeberg. See §17 for how these tracks behave at patch time.
+
+**Legitimate upstream downgrades:** the auto-update config workflow never lowers an app's `stable` version, so a degraded or lagging upstream list cannot regress a config — that is what keeps `piko`'s `twitter-newx` pinned at its manually tracked release while upstream's `patches-list.json` still reports an older one. When upstream deliberately rolls a release back (hxreborn dropped the crashing `3way` 3.1.1 in favour of 3.1.0), set `"allow_downgrade": true` on that app entry and the workflow follows it, syncing `version_codes` to the rolled-back build.
+
+**Matrix workflows need manual app entries:** `piko` and `SysAdminDoc` do not use the standard checkbox/text app selection — they build a hardcoded matrix in their workflow files. New apps for those two ecosystems must be added to the matrix by hand; the auto-update workflow's YAML sync only handles standard checkbox and text-input workflows.
+
+**Custom Local availability:** the `Custom Local` patches track reads `Custom-Patches/<ecosystem>-custom.mpp` (always lowercase) from this repository. Only `ginDoki19`, `hoodles`, `hxreborn`, `kveld9`, `kveld9-extra`, `morphe`, and `piko` ship such a file today; for every other ecosystem the track fails fast with "Custom patch not found" until you commit your own bundle under that (lowercase) name.
+
+---
+
+## 20. Source vault: inputs, safety guarantees, and local CLI
+
+Full input reference for the §9 workflow. How apps are selected is covered in §10; version-mismatch safeguards in §11; bounded runs in §12; secrets in §13.
+
+**Run it:**
+
+1. Open **Actions → 📂 Fetch Googlag Apps (Source Vault) → Run workflow**.
+2. Set **Ecosystems** to one ecosystem (for example `hxreborn`) or `all`.
+3. Leave **App keys** blank to use every `true` app in the selected TOML, or enter an explicit override.
+4. Run once with **Dry run** enabled to review the plan and counts.
+5. Run again with **Dry run** disabled to download, verify, and upload.
+
+| Input | Behavior |
+| :--- | :--- |
+| `version_selection` | `stable` or `beta`; an explicit `custom_version` pin wins. |
+| `download_source` | `auto` tries Google Play first, then APKMirror. |
+| `limit` | Maximum unique artifacts to attempt after already-present files are skipped; `0` means no limit. |
+| `custom_version` | Optional `app=version` pins, for example `1weather=13.1.0`. A single value without `=` applies globally. |
+| `hf_dataset` | Optional single dataset override. Blank uses each app's `{hf_user}/{archive_id}` repo. |
+| `dry_run` | Prints the plan only; no downloads, uploads, scanners, or credentials needed. |
+| `force` | Re-downloads even when the same filename already exists in the vault. |
+| `prune_old_versions` | Enabled by default. After a new artifact uploads successfully, removes older artifacts of the same package in the same dataset. Disable it to keep multiple versions. |
+| `no_upload` | Downloads and verifies locally without uploading. |
+| `keep_files` | Keeps staged files after upload, or after `no_upload`. Files whose upload fails are also left in place for inspection |
+| `strict` | Fails a real run when any selected app cannot be vaulted. |
+
+**Safety guarantees:**
+
+- **Play is primary; APKMirror is fallback.** `apkeep` fetches the latest Play version, so the downloaded artifact's embedded `versionName` is verified. When it does not match the pinned target (or Play fails via `apkeep`) and `version_codes` defines an integer code for the target architecture, `GooglePlayScraper` falls back to `alltechdev/gplay-apk-downloader` (`-v <versionCode>`) and verifies its `versionName` too. If the target version still cannot be verified, the mismatched artifact is discarded and APKMirror is tried in `auto` mode. A mismatched file is never renamed to the target version.
+- **Original containers are preserved.** Files stay APK, XAPK, APKM, or APKS; they are not unwrapped, patched, signed, or relabeled.
+- **Tier 0 naming is exact.** Files use `vault_filename()` (`package_version.ext`), so the patcher can find them later.
+- **Existing files are skipped.** Without `force`, the workflow checks the vault inventory before applying `limit`, which lets repeated bounded runs keep advancing.
+- **Pruning is post-upload and metadata-driven.** Uploads are batched; a failed upload leaves every old remote version untouched (locally staged files are cleaned up unless `keep_files` is set). Only after a replacement upload succeeds are other files whose `vault_manifest.json` entry has the same `package` removed. Filename prefixes are never trusted for ownership, so `com.foo` cannot accidentally delete `com.foo_bar`. Files without manifest metadata, versions targeted by the same run, and unrelated packages are left alone.
+- **A failed or unreadable manifest disables pruning.** The workflow will not guess which files belong to an app, and it merges new entries instead of replacing the existing manifest.
+- **No guessing.** An enabled app with `"stable": ["any"]` or no concrete version is reported as failed. Add a pin through `custom_version` or set a concrete version in the ecosystem JSON.
+
+> **Pruning warning:** the version selected by the run is treated as current. If you pin an older version with `custom_version` while a newer file is already in the vault, the newer file is considered superseded. Set `prune_old_versions=false` when you intentionally keep multiple versions of the same package.
+>
+> Pruning only runs after a replacement upload. If the target file is already present, the workflow reports `already_present` and leaves old files in place; use `force=true` to re-upload the current target and prune, or wait for the next version.
+
+A real run needs `HF_SOURCE_TOKEN` (or `HF_TOKEN`) and at least one malware scanner (`VT_API_KEY`, `HA_API_KEY`, or `MD_API_KEY`). Play credentials are needed for Google Play downloads; without them, `auto` uses APKMirror only and `google_play` alone fails. The workflow starts FlareSolverr automatically for APKMirror. Its image is resolved to the upstream digest and cached by digest, so repeat runs reuse it until a new image is published. Full results are saved as the `vault-sync-summary` artifact.
+
+**Source vault vs. patched output:**
+
+| | Source vault | Patched output |
+| :--- | :--- | :--- |
+| Workflow | Fetch Googlag Apps (Source Vault) | Ecosystem patcher workflows |
+| Contents | Original APK/APKS/XAPK/APKM | Patched, signed APKs |
+| Dataset | `HF_SOURCE_DATASET_ID`, or per-app `{hf_user}/{archive_id}` | `HF_DATASET_ID` |
+| Naming | Tier 0 `package_version.ext` | Patcher output names |
+
+Keep the two datasets separate. Pointing `hf_dataset` or `HF_SOURCE_DATASET_ID` at `HF_DATASET_ID` would mix original and patched files in one repository.
+
+You can also run the same logic locally:
+
+```bash
+python .github/scripts/vault_sync.py --ecosystems hxreborn --apps all --dry-run
+python .github/scripts/vault_sync.py --ecosystems hxreborn --apps all --limit 10 --prune-old-versions
+```
+
+---
+
+## 21. How do I sync upstream ecosystem artifacts to HuggingFace?
+
+Run **Actions → 📦 Fetch Ecosystem Artifacts → Run workflow** manually when you want to mirror upstream release artifacts into the HuggingFace dataset (`HF_SOURCE_DATASET_ID`, defaulting to `chihafuyu/ZeNiX`) under `Patches/`:
+
+- **Ecosystem patch bundles (`.mpp`):** Reads every repository in `repo_map.json` (GitHub, Gitea/Forgejo, and repo-level `fallback_urls`), downloads the latest published **stable** and **dev** (`prerelease`) `.mpp` release bundles, and uploads them to `Patches/<ecosystem>/`.
+- **Companion tools:** Also fetches the latest **stable** and **dev** releases of [`MorpheApp/morphe-desktop`](https://github.com/MorpheApp/morphe-desktop/releases) (`Patches/morphe-desktop/*.jar`) and all `.apk` variants of [`MorpheApp/MicroG-RE`](https://github.com/MorpheApp/MicroG-RE/releases) (`Patches/MicroG-RE/*.apk`).
+- **Scoped pruning & isolated manifest:** Tracks synced files in `Patches/artifacts_manifest.json` so root original APKs and `vault_manifest.json` are never modified. Superseded older versions of a source and track are removed only after all replacement files for that track upload successfully.
+- **Release changelogs:** The release body of each mirrored stable/dev release is saved as markdown — per source at `Patches/<name>/changelogs-stable.md` / `changelogs-dev.md` in the dataset (not manifest-tracked, so pruning never deletes them), and aggregated into local `changelogs-stable.md` / `changelogs-dev.md` files that the workflow also uploads as the `ecosystem-artifacts-changelogs` artifact. Only tracks whose assets actually landed in the dataset (uploaded, already synced, or downloaded locally) get a changelog entry.
+
+You can also run it locally:
+
+```bash
+python .github/scripts/artifact_sync.py --ecosystems all --tools all --dry-run
+python .github/scripts/artifact_sync.py --ecosystems morphe,vortexnode --tools all --no-upload --keep-files
+```
+
+---
+
+## 22. How do I patch locally on Termux / Android?
+
+Patch directly on an Android device without depending on GitHub Actions limits. The Termux builder supports dynamic matrix routing via `repo_map.json` (including `fallback_urls`, Gitea/Forgejo releases such as `codeberg.org` and `git.kvkdns.org`, and `Pre-release` → `Stable` fallback), anti-cache corruption, and GitHub API rate-limit bypass.
+
+### Quick Start
+
+Open Termux and run:
+
+```bash
+apt update && apt full-upgrade -y && apt install curl -y && \
+  bash <(curl -sL https://raw.githubusercontent.com/chihafuyu/Chihafuyu-Builder/main/termux-patch.sh)
+```
+
+### Create a Shortcut (Recommended)
+
+Register `chihafuyu` as a one-word command:
+
+```bash
+echo 'alias chihafuyu="bash <(curl -sL https://raw.githubusercontent.com/chihafuyu/Chihafuyu-Builder/main/termux-patch.sh)"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+From then on, just type `chihafuyu` in Termux to start patching.
+
+### Bypass GitHub API Rate Limits (Optional)
+
+Anonymous GitHub API requests are capped at 60 per hour. A classic personal access token (no scopes required) raises this to 5,000 per hour. Generate one at [GitHub Developer Settings](https://github.com/settings/tokens) and store it once:
+
+```bash
+echo 'export GITHUB_TOKEN="your_ghp_token_here"' >> ~/.bashrc && source ~/.bashrc
+```
+
+---
+
+## 23. How do I run a patcher workflow?
+
+1. Open **Actions** and select the ecosystem patcher workflow (for example, the Morphe or hxreborn patcher).
+2. Click **Run workflow**, pick the branch, and fill in the dispatch form.
+3. Watch the run; signed APKs are uploaded according to your toggle choices (run artifacts, GitHub Release, HuggingFace, and/or Telegram).
+
+Dispatch inputs:
+
+- **Apps** — `all` or a comma-separated list in text-input ecosystems (§8), or per-app checkboxes in checkbox ecosystems.
+- **Architecture** — target ABI (`arm64-v8a` by default).
+- **App Version Selection** — `Latest Recommended`, `Beta`, or `Custom` with a `name=version` pair (§1). **Custom Version Code** can pin an exact code (blank = auto).
+- **Download Source** — `default` follows the smart fallback chain; forcing a specific source (`google_play`, `huggingface`, `apkmirror`, `apkpure`, `archive`) is useful for troubleshooting (§5).
+- **Patches Track** — `Stable`, `Pre-release` (alias `Experimental`), `Custom Local`, or `Test Artifact` (§16, §17).
+- **CLI Track** — `Stable` or `Pre-release` Morphe CLI build.
+- **Upload toggles** — GitHub Release, HuggingFace, and Telegram outputs are independent; enable only where you want the signed APKs delivered.
+- **Continue on error** — debug aid that keeps patching remaining apps after a failure instead of aborting the batch.
+
+> **Note:** at least one malware scanner secret must be configured (§18), or the run fails fast before downloading anything.
 
 ---
 
