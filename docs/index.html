@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+  <title>Chihafuyu Builder — Patch Dashboard</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>🛠️ Chihafuyu Builder</h1>
+    <p class="tagline">Pick apps, dispatch a patcher workflow, and follow the run.</p>
+    <span id="tokenStatus" class="chip">Not connected</span>
+  </header>
+
+  <main class="layout">
+    <aside class="card" aria-labelledby="accessHeading">
+      <h2 id="accessHeading">Access token</h2>
+      <p class="hint">
+        Paste a fine-grained GitHub token with <strong>Actions: Read and write</strong>
+        on this repository. It is stored only in this browser's local storage and
+        sent only to <code>api.github.com</code>. See the FAQ §24 for setup.
+      </p>
+      <label for="tokenInput">GitHub token</label>
+      <input id="tokenInput" type="password" autocomplete="off" spellcheck="false"
+             placeholder="github_pat_…">
+      <div class="button-row">
+        <button id="tokenSave" type="button">Save &amp; verify</button>
+        <button id="tokenClear" type="button" class="secondary">Clear</button>
+      </div>
+      <p id="tokenHint" class="hint" role="status"></p>
+    </aside>
+
+    <div class="column">
+      <section class="card" aria-labelledby="patchHeading">
+        <h2 id="patchHeading">New patch run</h2>
+
+        <label for="ecoSelect">Ecosystem</label>
+        <select id="ecoSelect"></select>
+
+        <div class="apps-head">
+          <h3>Apps <span id="selectedCount" class="count"></span></h3>
+          <div class="button-row compact">
+            <button id="selectAll" type="button" class="secondary">Select all</button>
+            <button id="selectNone" type="button" class="secondary">None</button>
+          </div>
+        </div>
+        <label for="appSearch">Filter apps</label>
+        <input id="appSearch" type="search" placeholder="Filter by key, package, or name…">
+        <div id="appList" class="app-list" role="group" aria-label="Apps"></div>
+        <p id="matrixNote" class="hint" hidden>
+          This workflow uses a fixed build matrix — every configured app is built;
+          app selection is not available for this ecosystem.
+        </p>
+
+        <h3>Options</h3>
+        <div id="inputsContainer" class="inputs-grid"></div>
+
+        <button id="dispatchBtn" type="button" class="primary big">▶ Run patching</button>
+        <p id="dispatchHint" class="hint" role="status">Loading ecosystems…</p>
+      </section>
+
+      <section id="statusCard" class="card" aria-labelledby="statusHeading" hidden>
+        <h2 id="statusHeading">Run status</h2>
+        <div id="runMeta"></div>
+        <div id="jobsList"></div>
+        <div id="annotationsList"></div>
+      </section>
+
+      <section id="resultsCard" class="card" aria-labelledby="resultsHeading" hidden>
+        <h2 id="resultsHeading">Results</h2>
+        <div id="resultsList"></div>
+      </section>
+
+      <section class="card" aria-labelledby="historyHeading">
+        <div class="apps-head">
+          <h2 id="historyHeading">Recent runs</h2>
+          <button id="historyRefresh" type="button" class="secondary">Refresh</button>
+        </div>
+        <p class="hint">Add your token above to load run history and download artifacts.</p>
+        <ul id="historyList" class="history-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <a href="https://github.com/chihafuyu/Chihafuyu-Builder">Repository</a> ·
+    <a href="https://github.com/chihafuyu/Chihafuyu-Builder/blob/main/FAQ.md">FAQ</a> ·
+    Runs execute on GitHub Actions with this repository's secrets; the page never sees them.
+  </footer>
+
+  <noscript><p class="noscript">This dashboard requires JavaScript.</p></noscript>
+</body>
+</html>

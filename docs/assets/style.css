@@ -1,0 +1,395 @@
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --text: #17202a;
+  --muted: #5b6b7a;
+  --border: #d5dde4;
+  --accent: #0b5cad;
+  --accent-text: #ffffff;
+  --ok: #137333;
+  --bad: #b3261e;
+  --warn: #8a5a00;
+  --radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11161b;
+    --card: #1a222b;
+    --text: #e6edf3;
+    --muted: #9fb0c0;
+    --border: #2e3b47;
+    --accent: #3b8beb;
+    --ok: #5fce7f;
+    --bad: #ff8a80;
+    --warn: #ffc857;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+}
+
+.site-header {
+  text-align: center;
+  padding: 1.5rem 1rem 0.5rem;
+}
+
+.site-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.tagline {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.chip.connected {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 1rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1rem;
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.card h3 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 0.6rem 0 0.25rem;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="search"],
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--accent);
+}
+
+button.primary.big {
+  width: 100%;
+  margin-top: 1rem;
+  font-size: 1.05rem;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.button-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.button-row.compact {
+  margin-top: 0;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.apps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.apps-head h3,
+.apps-head h2 {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.count {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+.app-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 0.35rem 1rem;
+  max-height: 320px;
+  overflow-y: auto;
+  margin-top: 0.5rem;
+  padding-right: 0.25rem;
+}
+
+.app-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.2rem 0.35rem;
+  border-radius: 8px;
+}
+
+.app-row:hover {
+  background: var(--bg);
+}
+
+.app-row input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.app-row .app-key {
+  font-weight: 600;
+}
+
+.app-row .app-meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 0.25rem 1rem;
+}
+
+.check-row {
+  display: flex !important;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  font-weight: 400 !important;
+}
+
+.check-row input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.job-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+  margin-top: 0.6rem;
+}
+
+.job-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+
+.step-failed {
+  color: var(--bad);
+}
+
+.step-running {
+  color: var(--accent);
+}
+
+.annotation {
+  border-left: 3px solid var(--warn);
+  padding: 0.25rem 0.6rem;
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.annotation-failure {
+  border-color: var(--bad);
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.history-row .spacer {
+  flex: 1;
+}
+
+.pill {
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.78rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.pill-success {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.pill-failure {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+.pill-running {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.35rem 0;
+}
+
+.result-row .spacer {
+  flex: 1;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+}
+
+a {
+  color: var(--accent);
+}
+
+.site-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 1.5rem 1rem 2.5rem;
+}
+
+.noscript {
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Tablet portrait / small laptops: keep the two-column arrangement. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  }
+}
+
+/* Foldable unfolded (dual-screen landscape): spread columns a little wider. */
+@media (horizontal-viewport-segments: 2) {
+  .layout {
+    max-width: 1240px;
+    gap: 1.5rem;
+    padding-inline: max(1rem, 2vw);
+  }
+}
+
+/* Phones and folded devices: single column, thumb-friendly targets. */
+@media (max-width: 640px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.75rem;
+  }
+
+  .card {
+    padding: 0.85rem 1rem;
+  }
+
+  .app-list {
+    max-height: none;
+  }
+}

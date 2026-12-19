@@ -556,6 +556,43 @@ Dispatch inputs:
 
 ---
 
+## 24. How do I use the web UI (GitHub Pages dashboard)?
+
+The static dashboard in `docs/` mirrors the Actions dispatch forms: pick an ecosystem and apps, adjust the standard options, click **Run patching**, then follow job/step progress on the page. When the run finishes, release assets and downloadable artifacts are listed right on the page.
+
+### Enable GitHub Pages (once)
+
+1. Open **Settings → Pages**.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select branch `main` and folder `/docs`, then save.
+
+The dashboard is then served at `https://chihafuyu.github.io/Chihafuyu-Builder/`.
+
+### Create the token the page needs
+
+The page never sees this repository's secrets — those are only readable by workflows on GitHub's runners. Dispatching from the browser needs your own fine-grained token instead:
+
+1. Go to **Settings → Developer settings → Fine-grained tokens → Generate new token**.
+2. Set **Resource owner** to your account and **Repository access** to *Only select repositories* → `Chihafuyu-Builder`.
+3. Under **Permissions**, grant **Actions: Read and write** (Metadata read-only is granted automatically). Set an expiry you are comfortable with.
+4. Paste the token into the dashboard's **GitHub token** field and click **Save & verify**.
+
+The token is stored only in that browser's local storage, is sent only to `api.github.com`, and can be removed any time with the **Clear** button (or revoked on the GitHub token page). Never commit a token into this repository or share it — a token committed to git stays in history even after deletion.
+
+Without a token the page is read-only: you can browse ecosystems, apps, and recent public run status, but dispatching and artifact downloads stay disabled until you connect.
+
+### After changing ecosystems or workflows
+
+The app catalog comes from the generated `docs/manifest.json`. Regenerate and commit it after ecosystem or patcher-workflow changes:
+
+```bash
+python .github/scripts/generate_pages_manifest.py
+```
+
+> **Note:** a full log stream is not available from the GitHub API while a run is in progress, so the page polls job/step status instead; use the run link on the page for the complete live logs on GitHub.
+
+---
+
 ## 🙋 Still stuck
 
 Open an issue with:

@@ -14,6 +14,10 @@
 
 New here? Everything else — dispatch options, customizing ecosystems, source-vault sync, Termux builds, and troubleshooting — lives in the [FAQ](FAQ.md).
 
+## 🌐 Web UI
+
+A lightweight dashboard in [`docs/`](docs) (served via GitHub Pages) lets you pick apps in the browser and dispatch patcher workflows with your own token. Setup: [FAQ §24](FAQ.md).
+
 ## ✨ Features
 
 - **Multi-source downloads** — Direct, GitHub, HuggingFace vault, APKMirror (via FlareSolverr), Archive.org, APKPure, and Google Play fallback chain.
