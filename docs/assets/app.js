@@ -194,8 +194,15 @@ function renderApps(resetSelection) {
     });
     const keySpan = makeEl("span", "app-key", app.key);
     const stableText = (app.stable || []).join(", ");
-    const meta = makeEl("span", "app-meta", `${app.package} · ${stableText}`);
-    meta.title = app.package;
+    const meta = makeEl("span", "app-meta");
+    const pkgSpan = makeEl("span", "app-pkg", app.package);
+    pkgSpan.title = app.package;
+    const verSpan = makeEl(
+      "span",
+      "app-ver",
+      stableText ? `· ${stableText}` : "",
+    );
+    meta.append(pkgSpan, verSpan);
     row.append(checkbox, keySpan, meta);
     list.append(row);
   }
@@ -231,6 +238,7 @@ function renderInputs() {
     const field = makeEl("div", "");
     const label = makeEl("label", "", input.name);
     if (input.type === "boolean") {
+      field.className = "field-bool";
       label.className = "check-row";
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";

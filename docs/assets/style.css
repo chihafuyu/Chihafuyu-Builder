@@ -219,13 +219,27 @@ button:disabled {
 
 .app-row .app-key {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .app-row .app-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  flex: 1;
+  min-width: 0;
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+.app-row .app-pkg {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-row .app-ver {
+  flex: none;
   white-space: nowrap;
 }
 
@@ -241,6 +255,16 @@ button:disabled {
   gap: 0.55rem;
   min-height: 44px;
   font-weight: 400 !important;
+}
+
+.field-bool {
+  display: flex;
+  align-items: flex-end;
+}
+
+.field-bool .check-row {
+  margin-top: 0;
+  width: 100%;
 }
 
 .check-row input {
