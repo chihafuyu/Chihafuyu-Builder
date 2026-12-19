@@ -167,6 +167,36 @@ function renderEcosystems() {
   });
 }
 
+function customVersionMap() {
+  const control = state.inputControls.get("custom_version");
+  const raw = control ? control.value : "";
+  const versions = new Map();
+  for (const pair of raw.split(",")) {
+    const separator = pair.indexOf("=");
+    if (separator > 0) {
+      versions.set(pair.slice(0, separator).trim(), pair.slice(separator + 1).trim());
+    }
+  }
+  return versions;
+}
+
+function displayVersion(app) {
+  const stableText = (app.stable || []).join(", ");
+  const modeControl = state.inputControls.get("version_selection");
+  const mode = modeControl ? modeControl.value : "";
+  if (mode === "Beta") {
+    const betaText = (app.beta || []).filter(Boolean).join(", ");
+    return betaText || (stableText ? `${stableText} (stable)` : "");
+  }
+  if (mode === "Custom") {
+    const custom = customVersionMap().get(app.key);
+    if (custom) {
+      return custom;
+    }
+  }
+  return stableText;
+}
+
 function renderApps(resetSelection) {
   const eco = currentEco();
   const list = $("appList");
@@ -203,14 +233,14 @@ function renderApps(resetSelection) {
       updateSelectedCount();
     });
     const keySpan = makeEl("span", "app-key", app.key);
-    const stableText = (app.stable || []).join(", ");
+    const versionText = displayVersion(app);
     const meta = makeEl("span", "app-meta");
     const pkgSpan = makeEl("span", "app-pkg", app.package);
     pkgSpan.title = app.package;
     const verSpan = makeEl(
       "span",
       "app-ver",
-      stableText ? `· ${stableText}` : "",
+      versionText ? `· ${versionText}` : "",
     );
     meta.append(pkgSpan, verSpan);
     row.append(checkbox, keySpan, meta);
@@ -280,6 +310,14 @@ function renderInputs() {
       field.append(label, textInput);
     }
     container.append(field);
+  }
+  const versionSelect = state.inputControls.get("version_selection");
+  if (versionSelect) {
+    versionSelect.addEventListener("change", () => renderApps(false));
+  }
+  const customVersion = state.inputControls.get("custom_version");
+  if (customVersion) {
+    customVersion.addEventListener("input", () => renderApps(false));
   }
 }
 

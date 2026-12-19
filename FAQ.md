@@ -583,6 +583,8 @@ Without a token the page is read-only: you can browse ecosystems, apps, and rece
 
 **Theme:** the header **Theme** selector switches between **System** (follows your OS light/dark setting), **Light**, and **Dark**. The choice is stored only in this browser, like the token.
 
+The app list versions follow the selected **Version Selection**: **Beta** shows each app's beta pin (falling back to its stable version, marked `(stable)`, when no beta pin exists), **Custom** shows the version from your `name=version` entry in **Custom Version**, and **Latest Recommended** shows the stable pin.
+
 ### After changing ecosystems or workflows
 
 The app catalog comes from the generated `docs/manifest.json`. Regenerate and commit it after ecosystem or patcher-workflow changes:
