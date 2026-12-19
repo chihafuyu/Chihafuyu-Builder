@@ -1460,6 +1460,7 @@
     "Google login via MicroG-RE": true
   },
   "byehi98/com.nekki.shadowfight": {
+    "Free Enchanting (Shadow Orbs)": false,
     "[Experimental] Play Games via MicroG-RE": false
   },
   "byehi98/com.nekki.vector": {
@@ -2764,7 +2765,6 @@
     "App biometric lock": false,
     "Auto-save sent moments": false,
     "Bypass SSL pinning": false,
-    "Camera Pro Mode": false,
     "Clone app": false,
     "Compact camera layout for cover screens": false,
     "Custom font": false,
