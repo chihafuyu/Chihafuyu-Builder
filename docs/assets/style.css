@@ -123,13 +123,14 @@ select {
 }
 
 button {
-  min-height: 44px;
-  padding: 0.5rem 1rem;
+  min-height: 36px;
+  padding: 0.35rem 0.8rem;
   border: 1px solid var(--accent);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--accent);
   color: var(--accent-text);
   font: inherit;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -141,8 +142,9 @@ button.secondary {
 
 button.primary.big {
   width: 100%;
-  margin-top: 1rem;
-  font-size: 1.05rem;
+  margin-top: 0.85rem;
+  min-height: 42px;
+  font-size: 1rem;
 }
 
 button:disabled {

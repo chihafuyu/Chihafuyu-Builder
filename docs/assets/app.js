@@ -671,13 +671,17 @@ function onEcoChange() {
 
 async function init() {
   try {
-    const response = await fetch("manifest.json");
+    const response = await fetch("manifest.json", { cache: "no-cache" });
     if (!response.ok) {
       throw new Error(`manifest.json failed to load (${response.status})`);
     }
     state.manifest = await response.json();
   } catch (error) {
-    setHint($("dispatchHint"), `Failed to load manifest: ${error.message}`);
+    setHint(
+      $("dispatchHint"),
+      `Failed to load manifest: ${error.message}. ` +
+        "Open this page via its GitHub Pages URL, not as a local file.",
+    );
     return;
   }
   renderEcosystems();
