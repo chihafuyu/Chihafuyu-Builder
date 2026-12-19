@@ -66,7 +66,9 @@ body {
 }
 
 .chip {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   padding: 0.15rem 0.7rem;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -98,8 +100,10 @@ body {
 
 .theme-control select {
   width: auto;
-  min-height: 36px;
-  padding: 0.25rem 0.5rem;
+  min-height: 32px;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
 }
 
 .layout {
