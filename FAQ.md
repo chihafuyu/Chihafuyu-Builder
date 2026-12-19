@@ -593,6 +593,8 @@ The app catalog comes from the generated `docs/manifest.json`. Regenerate and co
 python .github/scripts/generate_pages_manifest.py
 ```
 
+The scheduled auto-update workflow also regenerates the manifest automatically on every run, so routine config updates keep the dashboard current without a manual step.
+
 > **Note:** a full log stream is not available from the GitHub API while a run is in progress, so the page polls job/step status instead; use the run link on the page for the complete live logs on GitHub.
 
 ---
