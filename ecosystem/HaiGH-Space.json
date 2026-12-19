@@ -99,17 +99,17 @@
                 "package": "app.expressiveisland",
                 "search_term": "Expressive Island",
                 "stable": [
-                    "0.1.29"
+                    "0.1.46"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "52",
-                    "armeabi-v7a": "52",
-                    "x86_64": "52",
-                    "x86": "52"
+                    "arm64-v8a": "69",
+                    "armeabi-v7a": "69",
+                    "x86_64": "69",
+                    "x86": "69"
                 },
                 "force_bundle": true
             },

@@ -3248,7 +3248,7 @@
     },
     {
       "name": "BholeyKaBhakt",
-      "workflow": "BholeyKaBhakt-patcher.yml",
+      "workflow": "bholeykabhakt-patcher.yml",
       "workflowName": "🕉️ BholeyKaBhakt Ecosystem Patcher",
       "repoUrl": "BholeyKaBhakt/android-patches-xtra",
       "releaseTagPrefix": "BholeyKaBhakt",
@@ -3826,7 +3826,7 @@
           "package": "com.crazygames.crazygamesapp",
           "searchTerm": "CrazyGames",
           "stable": [
-            "1.7.14"
+            "1.8.1"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -3856,7 +3856,7 @@
           "package": "com.halfbrick.dantheman",
           "searchTerm": "Dan the Man",
           "stable": [
-            "1.14.14"
+            "1.14.16"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -3866,7 +3866,7 @@
           "package": "com.vng.g6.a.zombie",
           "searchTerm": "Dead Target: Offline Games 3D",
           "stable": [
-            "4.186.0"
+            "4.189.0"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -3876,7 +3876,7 @@
           "package": "com.madfingergames.deadtrigger",
           "searchTerm": "Dead Trigger: Survival Shooter",
           "stable": [
-            "2.3.4"
+            "2.3.5"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -3936,7 +3936,7 @@
           "package": "com.martinmagni.fancade",
           "searchTerm": "Fancade",
           "stable": [
-            "1.15.27"
+            "1.15.28"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -3976,7 +3976,7 @@
           "package": "com.halfbrick.fruitninjafree",
           "searchTerm": "Fruit Ninja (Free)",
           "stable": [
-            "3.98.4"
+            "3.98.6"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -4016,7 +4016,7 @@
           "package": "com.dnddream.headsoccer.android",
           "searchTerm": "Head Soccer",
           "stable": [
-            "7.1.12"
+            "8.0.3"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -4026,7 +4026,7 @@
           "package": "com.fingersoft.hillclimb",
           "searchTerm": "Hill Climb Racing",
           "stable": [
-            "1.75.0"
+            "1.75.1"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -4056,7 +4056,7 @@
           "package": "com.pikpok.dr2.play",
           "searchTerm": "Into the Dead 2",
           "stable": [
-            "1.89.1"
+            "1.89.2"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -4076,7 +4076,7 @@
           "package": "com.sadpuppy.lemmings",
           "searchTerm": "Lemmings: Puzzle Survival",
           "stable": [
-            "9.5.1"
+            "9.6.2"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -4096,7 +4096,7 @@
           "package": "com.grandgames.magicsort",
           "searchTerm": "Magic Sort",
           "stable": [
-            "0.0.3630"
+            "0.0.3702"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -4126,7 +4126,7 @@
           "package": "com.blackpanther.ninjaarashi",
           "searchTerm": "Ninja Arashi",
           "stable": [
-            "1.9.3"
+            "1.9.5"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -4136,7 +4136,7 @@
           "package": "com.blackpanther.ninjaarashi2",
           "searchTerm": "Ninja Arashi 2",
           "stable": [
-            "1.9.6"
+            "2.0"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -4146,7 +4146,7 @@
           "package": "com.bpg.ninjaarashi3",
           "searchTerm": "Ninja Arashi 3",
           "stable": [
-            "1.7"
+            "1.9"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -4166,7 +4166,7 @@
           "package": "com.rebelbinary.onlyone",
           "searchTerm": "Only One",
           "stable": [
-            "1.3053"
+            "1.3054"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -4176,7 +4176,7 @@
           "package": "com.artingames.opheliasparadise",
           "searchTerm": "Ophelia's Paradise",
           "stable": [
-            "26.12.6"
+            "26.12.16"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -4286,7 +4286,7 @@
           "package": "com.sega.sonicdash",
           "searchTerm": "Sonic Dash Run",
           "stable": [
-            "10.8.0"
+            "10.9.0"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -4387,16 +4387,6 @@
           "searchTerm": "Vector",
           "stable": [
             "3.1.0"
-          ],
-          "beta": [],
-          "defaultEnabled": false
-        },
-        {
-          "key": "vita-mahjong",
-          "package": "com.vitastudio.mahjong",
-          "searchTerm": "Vita Mahjong",
-          "stable": [
-            "3.50.1"
           ],
           "beta": [],
           "defaultEnabled": false
@@ -6130,7 +6120,7 @@
           "package": "app.expressiveisland",
           "searchTerm": "Expressive Island",
           "stable": [
-            "0.1.29"
+            "0.1.46"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -16193,7 +16183,7 @@
     },
     {
       "name": "PathxmOp",
-      "workflow": "PathxmOp-patcher.yml",
+      "workflow": "pathxmop-patcher.yml",
       "workflowName": "♟️ PathxmOp Ecosystem Patcher",
       "repoUrl": "PrathxmOp/Prathxm-Patches",
       "releaseTagPrefix": "PathxmOp",
@@ -21069,7 +21059,7 @@
           "package": "com.anthropic.claude",
           "searchTerm": "Claude",
           "stable": [
-            "1.261216.19"
+            "1.261217.19"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -21079,7 +21069,7 @@
           "package": "com.ezviz",
           "searchTerm": "EZVIZ",
           "stable": [
-            "7.6.11.1125"
+            "7.6.12.1208"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -21109,7 +21099,17 @@
           "package": "com.locket.Locket",
           "searchTerm": "Locket Widget",
           "stable": [
-            "2.5.2"
+            "2.6.2"
+          ],
+          "beta": [],
+          "defaultEnabled": true
+        },
+        {
+          "key": "nct",
+          "package": "ht.nct",
+          "searchTerm": "NCT",
+          "stable": [
+            "8.5.04"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -21129,7 +21129,17 @@
           "package": "com.proxyman.proxymanandroid",
           "searchTerm": "Proxyman",
           "stable": [
-            "1.33.0"
+            "1.34.0"
+          ],
+          "beta": [],
+          "defaultEnabled": true
+        },
+        {
+          "key": "quickedit-text-editor",
+          "package": "com.rhmsoft.edit",
+          "searchTerm": "QuickEdit Text Editor",
+          "stable": [
+            "1.12.13"
           ],
           "beta": [],
           "defaultEnabled": true
@@ -21159,7 +21169,7 @@
           "package": "com.camel.corp.universalcopy",
           "searchTerm": "Universal Copy",
           "stable": [
-            "8.0.1"
+            "8.0.2"
           ],
           "beta": [],
           "defaultEnabled": true

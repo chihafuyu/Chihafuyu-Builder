@@ -27,7 +27,7 @@
                 "package": "com.anthropic.claude",
                 "search_term": "Claude",
                 "stable": [
-                    "1.261216.19"
+                    "1.261217.19"
                 ],
                 "beta": [],
                 "strip": true,
@@ -68,10 +68,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "26121619",
-                    "armeabi-v7a": "26121619",
-                    "x86_64": "26121619",
-                    "x86": "26121619"
+                    "arm64-v8a": "26121719",
+                    "armeabi-v7a": "26121719",
+                    "x86_64": "26121719",
+                    "x86": "26121719"
                 },
                 "force_bundle": true
             },
@@ -79,7 +79,7 @@
                 "package": "com.ezviz",
                 "search_term": "EZVIZ",
                 "stable": [
-                    "7.6.11.1125"
+                    "7.6.12.1208"
                 ],
                 "beta": [],
                 "strip": true,
@@ -90,10 +90,10 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "2236",
-                    "armeabi-v7a": "2236",
-                    "x86_64": "2236",
-                    "x86": "2236"
+                    "arm64-v8a": "2280",
+                    "armeabi-v7a": "2280",
+                    "x86_64": "2280",
+                    "x86": "2280"
                 },
                 "force_bundle": true
             },
@@ -163,7 +163,7 @@
                 "package": "com.locket.Locket",
                 "search_term": "Locket Widget",
                 "stable": [
-                    "2.5.2"
+                    "2.6.2"
                 ],
                 "beta": [],
                 "strip": true,
@@ -235,9 +235,6 @@
                     "Custom home screen widget": {
                         "enabled": false
                     },
-                    "Camera Pro Mode": {
-                        "enabled": false
-                    },
                     "Custom friend nicknames": {
                         "enabled": false
                     },
@@ -258,10 +255,28 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "682",
-                    "armeabi-v7a": "682",
-                    "x86_64": "682",
-                    "x86": "682"
+                    "arm64-v8a": "688",
+                    "armeabi-v7a": "688",
+                    "x86_64": "688",
+                    "x86": "688"
+                },
+                "force_bundle": true
+            },
+            "nct": {
+                "package": "ht.nct",
+                "search_term": "NCT",
+                "stable": [
+                    "8.5.04"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "297",
+                    "armeabi-v7a": "297",
+                    "x86_64": "297",
+                    "x86": "297"
                 },
                 "force_bundle": true
             },
@@ -287,17 +302,35 @@
                 "package": "com.proxyman.proxymanandroid",
                 "search_term": "Proxyman",
                 "stable": [
-                    "1.33.0"
+                    "1.34.0"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "70",
-                    "armeabi-v7a": "70",
-                    "x86_64": "70",
-                    "x86": "70"
+                    "arm64-v8a": "75",
+                    "armeabi-v7a": "75",
+                    "x86_64": "75",
+                    "x86": "75"
+                },
+                "force_bundle": true
+            },
+            "quickedit-text-editor": {
+                "package": "com.rhmsoft.edit",
+                "search_term": "QuickEdit Text Editor",
+                "stable": [
+                    "1.12.13"
+                ],
+                "beta": [],
+                "strip": true,
+                "archive_id": "ZeNiX",
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "286",
+                    "armeabi-v7a": "286",
+                    "x86_64": "286",
+                    "x86": "286"
                 },
                 "force_bundle": true
             },
@@ -345,17 +378,17 @@
                 "package": "com.camel.corp.universalcopy",
                 "search_term": "Universal Copy",
                 "stable": [
-                    "8.0.1"
+                    "8.0.2"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "115",
-                    "armeabi-v7a": "115",
-                    "x86_64": "115",
-                    "x86": "115"
+                    "arm64-v8a": "116",
+                    "armeabi-v7a": "116",
+                    "x86_64": "116",
+                    "x86": "116"
                 },
                 "force_bundle": true
             },

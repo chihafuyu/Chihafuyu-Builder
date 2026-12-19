@@ -128,7 +128,7 @@
                 "package": "com.crazygames.crazygamesapp",
                 "search_term": "CrazyGames",
                 "stable": [
-                    "1.7.14"
+                    "1.8.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -167,7 +167,7 @@
                 "package": "com.halfbrick.dantheman",
                 "search_term": "Dan the Man",
                 "stable": [
-                    "1.14.14"
+                    "1.14.16"
                 ],
                 "beta": [],
                 "strip": true,
@@ -179,7 +179,7 @@
                 "package": "com.vng.g6.a.zombie",
                 "search_term": "Dead Target: Offline Games 3D",
                 "stable": [
-                    "4.186.0"
+                    "4.189.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -191,13 +191,19 @@
                 "package": "com.madfingergames.deadtrigger",
                 "search_term": "Dead Trigger: Survival Shooter",
                 "stable": [
-                    "2.3.4"
+                    "2.3.5"
                 ],
                 "beta": [],
                 "force_bundle": true,
                 "strip": true,
                 "archive_id": "ZeNiX",
-                "options_override": {}
+                "options_override": {},
+                "version_codes": {
+                    "arm64-v8a": "1",
+                    "armeabi-v7a": "1",
+                    "x86_64": "1",
+                    "x86": "210800214"
+                }
             },
             "document-scanner": {
                 "package": "com.cv.docscanner",
@@ -266,7 +272,7 @@
                 "package": "com.martinmagni.fancade",
                 "search_term": "Fancade",
                 "stable": [
-                    "1.15.27"
+                    "1.15.28"
                 ],
                 "beta": [],
                 "strip": true,
@@ -318,15 +324,15 @@
                 "package": "com.halfbrick.fruitninjafree",
                 "search_term": "Fruit Ninja (Free)",
                 "stable": [
-                    "3.98.4"
+                    "3.98.6"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "90061600",
-                    "armeabi-v7a": "90061600"
+                    "arm64-v8a": "90812500",
+                    "armeabi-v7a": "90812500"
                 },
                 "force_bundle": true
             },
@@ -369,7 +375,7 @@
                 "package": "com.dnddream.headsoccer.android",
                 "search_term": "Head Soccer",
                 "stable": [
-                    "7.1.12"
+                    "8.0.3"
                 ],
                 "beta": [],
                 "strip": true,
@@ -381,7 +387,7 @@
                 "package": "com.fingersoft.hillclimb",
                 "search_term": "Hill Climb Racing",
                 "stable": [
-                    "1.75.0"
+                    "1.75.1"
                 ],
                 "beta": [],
                 "strip": true,
@@ -417,7 +423,7 @@
                 "package": "com.pikpok.dr2.play",
                 "search_term": "Into the Dead 2",
                 "stable": [
-                    "1.89.1"
+                    "1.89.2"
                 ],
                 "beta": [],
                 "strip": true,
@@ -441,7 +447,7 @@
                 "package": "com.sadpuppy.lemmings",
                 "search_term": "Lemmings: Puzzle Survival",
                 "stable": [
-                    "9.5.1"
+                    "9.6.2"
                 ],
                 "beta": [],
                 "strip": true,
@@ -465,7 +471,7 @@
                 "package": "com.grandgames.magicsort",
                 "search_term": "Magic Sort",
                 "stable": [
-                    "0.0.3630"
+                    "0.0.3702"
                 ],
                 "beta": [],
                 "strip": true,
@@ -501,22 +507,22 @@
                 "package": "com.blackpanther.ninjaarashi",
                 "search_term": "Ninja Arashi",
                 "stable": [
-                    "1.9.3"
+                    "1.9.5"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "18",
-                    "armeabi-v7a": "18"
+                    "arm64-v8a": "20",
+                    "armeabi-v7a": "20"
                 }
             },
             "ninja-arashi-2": {
                 "package": "com.blackpanther.ninjaarashi2",
                 "search_term": "Ninja Arashi 2",
                 "stable": [
-                    "1.9.6"
+                    "2.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -527,8 +533,8 @@
                     }
                 },
                 "version_codes": {
-                    "arm64-v8a": "26",
-                    "armeabi-v7a": "26"
+                    "arm64-v8a": "28",
+                    "armeabi-v7a": "28"
                 },
                 "force_bundle": true
             },
@@ -536,15 +542,15 @@
                 "package": "com.bpg.ninjaarashi3",
                 "search_term": "Ninja Arashi 3",
                 "stable": [
-                    "1.7"
+                    "1.9"
                 ],
                 "beta": [],
                 "strip": true,
                 "archive_id": "ZeNiX",
                 "options_override": {},
                 "version_codes": {
-                    "arm64-v8a": "10",
-                    "armeabi-v7a": "10"
+                    "arm64-v8a": "12",
+                    "armeabi-v7a": "12"
                 },
                 "force_bundle": true
             },
@@ -564,7 +570,7 @@
                 "package": "com.rebelbinary.onlyone",
                 "search_term": "Only One",
                 "stable": [
-                    "1.3053"
+                    "1.3054"
                 ],
                 "beta": [],
                 "strip": true,
@@ -576,7 +582,7 @@
                 "package": "com.artingames.opheliasparadise",
                 "search_term": "Ophelia's Paradise",
                 "stable": [
-                    "26.12.6"
+                    "26.12.16"
                 ],
                 "beta": [],
                 "strip": true,
@@ -671,6 +677,9 @@
                 "options_override": {
                     "[Experimental] Play Games via MicroG-RE": {
                         "enabled": false
+                    },
+                    "Free Enchanting (Shadow Orbs)": {
+                        "enabled": false
                     }
                 },
                 "force_bundle": true
@@ -714,7 +723,7 @@
                 "package": "com.sega.sonicdash",
                 "search_term": "Sonic Dash Run",
                 "stable": [
-                    "10.8.0"
+                    "10.9.0"
                 ],
                 "beta": [],
                 "strip": true,
@@ -845,18 +854,6 @@
                         "enabled": false
                     }
                 },
-                "force_bundle": true
-            },
-            "vita-mahjong": {
-                "package": "com.vitastudio.mahjong",
-                "search_term": "Vita Mahjong",
-                "stable": [
-                    "3.50.1"
-                ],
-                "beta": [],
-                "strip": true,
-                "archive_id": "ZeNiX",
-                "options_override": {},
                 "force_bundle": true
             }
         }
