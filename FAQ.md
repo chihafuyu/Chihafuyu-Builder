@@ -581,6 +581,8 @@ The token is stored only in that browser's local storage, is sent only to `api.g
 
 Without a token the page is read-only: you can browse ecosystems, apps, and recent public run status, but dispatching and artifact downloads stay disabled until you connect.
 
+**Theme:** the header **Theme** selector switches between **System** (follows your OS light/dark setting), **Light**, and **Dark**. The choice is stored only in this browser, like the token.
+
 ### After changing ecosystems or workflows
 
 The app catalog comes from the generated `docs/manifest.json`. Regenerate and commit it after ecosystem or patcher-workflow changes:

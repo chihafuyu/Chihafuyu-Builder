@@ -3,6 +3,7 @@
 const API_BASE = "https://api.github.com";
 const REPO = "chihafuyu/Chihafuyu-Builder";
 const TOKEN_STORAGE_KEY = "chihafuyu-builder-pat";
+const THEME_STORAGE_KEY = "chihafuyu-builder-theme";
 const POLL_DELAY_MS = 3000;
 const MAX_POLL_ERRORS = 10;
 
@@ -115,6 +116,15 @@ function storeToken(token) {
     return true;
   } catch (error) {
     return false;
+  }
+}
+
+function applyTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch (error) {
+    // Storage unavailable (private mode): theme applies for this session.
   }
 }
 
@@ -699,6 +709,12 @@ async function init() {
   if (state.token) {
     $("tokenInput").value = state.token;
   }
+
+  const themeSelect = $("themeSelect");
+  themeSelect.value = document.documentElement.dataset.theme || "system";
+  themeSelect.addEventListener("change", (event) => {
+    applyTheme(event.target.value);
+  });
 
   $("tokenSave").addEventListener("click", () => {
     state.token = $("tokenInput").value.trim();

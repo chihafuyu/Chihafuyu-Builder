@@ -1,29 +1,41 @@
+/*
+ * Custom palettes, gentle for long sessions: a warm-paper bright theme
+ * and a soft charcoal-blue dark theme (no pure black/white glare).
+ * light-dark() resolves from the used color scheme, which the theme
+ * picker drives via [data-theme]; plain fallbacks come first for
+ * browsers without light-dark() support.
+ */
 :root {
-  --bg: #f4f6f8;
-  --card: #ffffff;
-  --text: #17202a;
-  --muted: #5b6b7a;
-  --border: #d5dde4;
-  --accent: #0b5cad;
+  color-scheme: light dark;
+  --bg: #f8f6f1;
+  --bg: light-dark(#f8f6f1, #141a21);
+  --card: #fffdf8;
+  --card: light-dark(#fffdf8, #1c242e);
+  --text: #26313c;
+  --text: light-dark(#26313c, #dbe4ee);
+  --muted: #55636e;
+  --muted: light-dark(#55636e, #97a9ba);
+  --border: #e4ddcd;
+  --border: light-dark(#e4ddcd, #2b3947);
+  --accent: #1464c8;
+  --accent: light-dark(#1464c8, #5ea2ef);
   --accent-text: #ffffff;
-  --ok: #137333;
-  --bad: #b3261e;
+  --accent-text: light-dark(#ffffff, #0d1520);
+  --ok: #18794e;
+  --ok: light-dark(#18794e, #6fce8b);
+  --bad: #b3402f;
+  --bad: light-dark(#b3402f, #ff8a7a);
   --warn: #8a5a00;
+  --warn: light-dark(#8a5a00, #e3b341);
   --radius: 14px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #11161b;
-    --card: #1a222b;
-    --text: #e6edf3;
-    --muted: #9fb0c0;
-    --border: #2e3b47;
-    --accent: #3b8beb;
-    --ok: #5fce7f;
-    --bad: #ff8a80;
-    --warn: #ffc857;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
@@ -66,6 +78,28 @@ body {
 .chip.connected {
   color: var(--ok);
   border-color: var(--ok);
+}
+
+.header-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.theme-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.theme-control select {
+  width: auto;
+  min-height: 36px;
+  padding: 0.25rem 0.5rem;
 }
 
 .layout {
