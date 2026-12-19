@@ -150,7 +150,8 @@ function renderEcosystems() {
   const select = $("ecoSelect");
   select.replaceChildren();
   state.manifest.ecosystems.forEach((eco, index) => {
-    const option = makeEl("option", "", `${eco.name} (${eco.apps.length} apps)`);
+    const countLabel = eco.apps.length === 1 ? "1 app" : `${eco.apps.length} apps`;
+    const option = makeEl("option", "", `${eco.name} (${countLabel})`);
     option.value = String(index);
     select.append(option);
   });
